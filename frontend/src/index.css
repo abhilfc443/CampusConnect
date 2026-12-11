@@ -292,7 +292,6 @@
   .assistant-card p { @apply mt-1 text-xs text-rose-50; }
   .event-mini { @apply flex items-center gap-3 overflow-hidden rounded-lg bg-muted/55 p-2; }
   .event-mini img { @apply h-[4.4rem] w-[5.1rem] shrink-0 rounded-md; }
-  .staff-hero { @apply py-5 sm:py-6; }
   .module-art { @apply overflow-hidden; }
   .module-art > img { @apply h-32 w-full sm:h-36; }
 }
@@ -504,3 +503,61 @@
   .trend-point:nth-of-type(even) .trend-date:not(.trend-date-end) { display: none; }
 }
 .trend-point:focus-visible .trend-marker { stroke: hsl(var(--ring)); stroke-width: 2; }
+
+@layer components {
+  .staff-masthead {
+    @apply relative isolate overflow-hidden border px-5 py-6 sm:px-8 sm:py-8;
+    border-radius: var(--radius);
+  }
+  .staff-masthead > img {
+    @apply pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-[45%] object-contain object-right;
+    opacity: .84;
+  }
+  .staff-masthead-copy { @apply max-w-2xl; }
+  .faculty-masthead { background: var(--mocha-gradient); color: var(--mocha-ink); }
+  .faculty-masthead .staff-primary-action { background: #fff9f1; color: var(--mocha-ink); }
+  .faculty-masthead a:not(.staff-primary-action) {
+    background: #fff9f14d;
+    border-color: #24150a80;
+    color: var(--mocha-ink);
+  }
+  .faculty-masthead a:hover { background: #fff9f1; }
+  .faculty-masthead a:focus-visible { --tw-ring-color: var(--mocha-ink); }
+  .admin-masthead {
+    background: linear-gradient(116deg, #241811, #37251a);
+    color: #faf3ec;
+    border-color: #855e43;
+  }
+  .admin-masthead .workspace-label { color: #efcaa6; }
+  .admin-masthead a:not(.gradient-action) { background: #38271d; border-color: #b99a81; color: #faf3ec; }
+  .admin-masthead a:not(.gradient-action):hover { background: #4a3223; }
+  .admin-masthead a:focus-visible { --tw-ring-color: #f2d3b0; }
+  .teaching-layout, .teaching-insights, .operations-insights { @apply grid min-w-0 items-start gap-5; }
+  .operations-department { @apply flex items-start gap-3 py-3; }
+  .operations-department-code {
+    @apply shrink-0 rounded-md bg-accent px-2 py-1 text-xs font-bold text-accent-foreground;
+  }
+  .operations-ticket {
+    @apply flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 transition-colors hover:bg-muted;
+  }
+  .staff-dashboard .product-card:not(.metric-tile) { min-width: 0; }
+  .staff-dashboard .course-tile { border-radius: var(--radius); }
+  .faculty-dashboard .course-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+  .faculty-dashboard .course-cover { background: linear-gradient(145deg, var(--mocha-start), var(--data-tone)); }
+  .faculty-dashboard .course-cover img { filter: grayscale(.72); mix-blend-mode: luminosity; opacity: .88; }
+  .metric-tile.data-rose { --data-tone: var(--chart-rose); }
+  .dark .staff-dashboard .product-card:not(.metric-tile) {
+    background-image: linear-gradient(180deg, hsl(var(--raised)), hsl(var(--card)) 80%);
+  }
+  @media (min-width: 960px) {
+    .teaching-layout { grid-template-columns: minmax(0, 1.7fr) minmax(17rem, 1fr); }
+    .operations-insights { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  }
+  @media (max-width: 950px) {
+    .staff-masthead > img { opacity: .28; }
+  }
+  @media (max-width: 560px) {
+    .staff-masthead > img { width: 68%; opacity: .16; }
+    .staff-dashboard .attendance-columns { gap: .3rem; }
+  }
+}

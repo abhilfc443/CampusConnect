@@ -224,7 +224,7 @@ function DashboardInsights({ admin = false }: { admin?: boolean }) {
   const data = query.data;
   const sessions = data?.attendanceTrend.slice(-6) ?? [];
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
+    <div className={admin ? "operations-insights" : "teaching-insights"}>
       <Card>
         <CardHeader><CardTitle>Recent Attendance</CardTitle><p className="text-xs text-muted-foreground">Recorded sessions in the last 30 days</p></CardHeader>
         <CardContent className="space-y-3">
@@ -248,9 +248,12 @@ function DashboardInsights({ admin = false }: { admin?: boolean }) {
         <CardContent className="divide-y">
           <PanelStatus query={query} empty={!(admin ? data?.departmentStats.length : data?.assignmentSubmissionRates.length)} message="No records to show." />
           {admin ? data?.departmentStats.map((department) => (
-            <div key={department.code} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
-              <span className="font-medium">{department.name}</span>
-              <span className="text-xs text-muted-foreground">{department.students} students · {department.faculty} faculty</span>
+            <div key={department.code} className="operations-department">
+              <span className="operations-department-code">{department.code}</span>
+              <div className="min-w-0">
+                <p className="break-words text-sm font-semibold">{department.name}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{department.students} students · {department.faculty} faculty</p>
+              </div>
             </div>
           )) : data?.assignmentSubmissionRates.slice(0, 5).map((assignment, index) => (
             <div key={assignment.assignment + index} className="py-3">
@@ -260,25 +263,32 @@ function DashboardInsights({ admin = false }: { admin?: boolean }) {
           ))}
         </CardContent>
       </Card>
-      {admin && data && <Card className="lg:col-span-2">
+      {admin && <Card>
         <CardHeader><CardTitle>Campus Engagement and Resolution</CardTitle><p className="text-xs text-muted-foreground">Last 30 days</p></CardHeader>
-        <CardContent className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {[
-            ['Event check-ins', data.engagement.eventCheckIns],
-            ['Announcement reads', data.engagement.announcementsRead],
-            ['Messages sent', data.engagement.messagesSent],
-            ['Average ticket resolution', data.complaintSummary.avgResolutionHours === null ? '—' : data.complaintSummary.avgResolutionHours + ' hr'],
-          ].map(([label, value]) => <div key={label} className="engagement-stat rounded-xl bg-muted p-4"><p className="text-xl font-extrabold tabular-nums">{value}</p><p className="mt-1 text-xs text-muted-foreground">{label}</p></div>)}
+        <CardContent>
+          <PanelStatus query={query} empty={!data} message="No engagement records yet." />
+          {data && <dl className="divide-y">
+            {[
+              ['Event check-ins', data.engagement.eventCheckIns],
+              ['Announcement reads', data.engagement.announcementsRead],
+              ['Messages sent', data.engagement.messagesSent],
+              ['Average ticket resolution', data.complaintSummary.avgResolutionHours === null ? '—' : data.complaintSummary.avgResolutionHours + ' hr'],
+            ].map(([label, value]) => <div key={label} className="flex items-baseline justify-between gap-3 py-3">
+              <dt className="text-sm text-muted-foreground">{label}</dt>
+              <dd className="text-right text-lg font-bold tabular-nums text-primary">{value}</dd>
+            </div>)}
+          </dl>}
         </CardContent>
       </Card>}
-      {admin && data && data.eventRegistrationTrends.length > 0 && (
-        <Card className="lg:col-span-2">
+      {admin && (
+        <Card>
           <CardHeader className="flex-row justify-between gap-2">
             <CardTitle>Event Participation</CardTitle>
             <Link to="/analytics" className="shrink-0 text-xs font-bold text-primary hover:underline">Full report</Link>
           </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
-            {data.eventRegistrationTrends.slice(0, 4).map((event, index) => (
+          <CardContent className="space-y-3">
+            <PanelStatus query={query} empty={!data?.eventRegistrationTrends.length} message="No event participation recorded yet." />
+            {data?.eventRegistrationTrends.slice(0, 4).map((event, index) => (
               <div key={event.title + index} className="event-utilization space-y-2 rounded-xl bg-muted/60 p-3">
                 <p className="text-sm font-bold">{event.title}</p>
                 <Progress value={event.confirmed} max={event.capacity} label={event.title + ' confirmed registrations'} />
@@ -666,6 +676,30 @@ const StudentDashboard: React.FC = () => {
   );
 };
 
+function StaffMetric({ label, value, detail, tone, icon: Icon, pending }: {
+  label: string;
+  value: string | number;
+  detail?: string;
+  tone: string;
+  icon: typeof BookOpen;
+  pending: boolean;
+}) {
+  return (
+    <Card className={'metric-tile data-' + tone}>
+      <CardContent className="p-4 sm:p-5">
+        <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
+          <span>{label}</span>
+          <span className="metric-icon shrink-0" aria-hidden="true"><Icon size={17} /></span>
+        </div>
+        {pending ? <Skeleton className="mt-3 h-8 w-16" /> : (
+          <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{value}</p>
+        )}
+        {detail && <p className="mt-1 text-xs text-muted-foreground">{detail}</p>}
+      </CardContent>
+    </Card>
+  );
+}
+
 const FacultyDashboard: React.FC = () => {
   const { user } = useAuth();
 
@@ -693,92 +727,76 @@ const FacultyDashboard: React.FC = () => {
   );
 
   return (
-    <div className="dashboard-v2 space-y-5">
-      <div className="workspace-hero staff-hero flex flex-col justify-between gap-5 xl:flex-row xl:items-center">
-        <div>
-          <p className="workspace-label mb-2 text-violet-200">Teaching & coursework</p>
+    <div className="dashboard-v2 staff-dashboard faculty-dashboard space-y-6">
+      <header className="staff-masthead faculty-masthead">
+        <img src="/art/mocha-faculty.svg" alt="" width="360" height="180" />
+        <div className="staff-masthead-copy">
+          <p className="workspace-label mb-2">Teaching & coursework</p>
           <h1 className="page-heading lg:text-4xl">Faculty Workspace</h1>
-          <p className="mt-2 text-sm text-violet-100">
-            {user?.fullName} · {user?.facultyProfile?.designation} · {user?.facultyProfile?.department.name}
+          <p className="mt-2 text-sm">
+            {[user?.fullName, user?.facultyProfile?.designation, user?.facultyProfile?.department.name].filter(Boolean).join(' · ')}
           </p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <ActionLink to="/academics?tab=attendance" className="staff-primary-action">Record Attendance <ArrowRight size={15} /></ActionLink>
+            <ActionLink to="/announcements" variant="outline">Announcements</ActionLink>
+            <ActionLink to="/analytics" variant="outline">View Analytics</ActionLink>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <ActionLink to="/academics?tab=attendance" className="workspace-hero-action">Record Attendance</ActionLink>
-          <ActionLink to="/announcements" variant="outline" className="workspace-hero-action">Announcements</ActionLink>
-          <ActionLink to="/analytics" variant="outline" className="workspace-hero-action">View Analytics</ActionLink>
-        </div>
+      </header>
+
+      <div className="grid grid-cols-1 gap-3 min-[560px]:grid-cols-3">
+        <StaffMetric label="Assigned Courses" value={coursesQuery.isError ? '—' : courses?.courses.length ?? '—'}
+          icon={BookOpen} tone="blue" pending={coursesQuery.isPending} />
+        <StaffMetric label="Pending Submissions to Grade" value={assignments && !assignmentsQuery.isError ? pendingToGrade : '—'}
+          icon={ClipboardList} tone="amber" pending={assignmentsQuery.isPending} />
+        <StaffMetric label="Weekly Teaching Slots" value={timetableQuery.isError ? '—' : timetable?.slots.length ?? '—'}
+          icon={Clock} tone="teal" pending={timetableQuery.isPending} />
       </div>
 
-      <div className="grid gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3">
-        <Card>
-          <CardContent className="p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
-              <span>Assigned Courses</span>
-              <span className="metric-icon metric-icon-violet" aria-hidden="true"><BookOpen size={17} /></span>
+      <div className="teaching-layout">
+        <div className="min-w-0 space-y-6">
+          <section aria-labelledby="teaching-courses">
+            <div className="mb-3 flex items-baseline justify-between gap-2">
+              <h2 id="teaching-courses" className="text-lg font-extrabold">Your Assigned Courses</h2>
+              <Link to="/academics" className="text-xs font-bold text-primary hover:underline">Manage courses</Link>
             </div>
-            <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{coursesQuery.isError ? '—' : courses?.courses.length ?? '—'}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
-              <span>Pending Submissions to Grade</span>
-              <ClipboardList className="h-4 w-4 text-amber-600" />
+            <PanelStatus query={coursesQuery} empty={!courses?.courses.length} message="No courses assigned to you." />
+            <div className="course-grid">
+              {courses?.courses.map((course) => (
+                <CourseTile key={course.id} name={course.name} code={course.code}>
+                  {course._count && <p className="text-xs text-muted-foreground">{course._count.enrollments} enrolled · {course._count.assignments} assignments</p>}
+                </CourseTile>
+              ))}
             </div>
-            <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{assignments && !assignmentsQuery.isError ? pendingToGrade : '—'}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
-              <span>Weekly Teaching Slots</span>
-              <Clock className="h-4 w-4 text-emerald-600" />
-            </div>
-            <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{timetableQuery.isError ? '—' : timetable?.slots.length ?? '—'}</p>
-          </CardContent>
-        </Card>
-      </div>
+          </section>
 
-      <section aria-labelledby="teaching-courses">
-        <div className="mb-3 flex items-baseline justify-between gap-2">
-          <h2 id="teaching-courses" className="text-lg font-extrabold">Your Assigned Courses</h2>
-          <Link to="/academics" className="text-xs font-bold text-primary hover:underline">Manage courses</Link>
+          <DashboardInsights />
         </div>
-        <PanelStatus query={coursesQuery} empty={!courses?.courses.length} message="No courses assigned to you." />
-        <div className="course-grid">
-          {courses?.courses.map((course) => (
-            <CourseTile key={course.id} name={course.name} code={course.code}>
-              {course._count && <p className="text-xs text-muted-foreground">{course._count.enrollments} enrolled · {course._count.assignments} assignments</p>}
-            </CourseTile>
-          ))}
-        </div>
-      </section>
+        <aside className="min-w-0 space-y-5" aria-label="Teaching workflow">
+          <Card>
+            <CardHeader><CardTitle>Teaching Schedule</CardTitle></CardHeader>
+            <CardContent>
+              <PanelStatus query={timetableQuery} empty={!timetable?.slots.length} message="No scheduled classes." />
+              {timetable?.slots.length ? <WeeklySchedule slots={timetable.slots} timeline /> : null}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-x-2">
+              <CardTitle>Grading Queue</CardTitle>
+              <Link to="/academics?tab=assignments" className="text-sm text-primary hover:underline">Open coursework</Link>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <PanelStatus query={assignmentsQuery} empty={!pendingToGrade} message="All submitted work is graded." />
+              {assignments?.assignments.filter((assignment) => assignment.submissions.some((submission) => submission.marks === null)).map((assignment) => (
+                <div key={assignment.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
+                  <span className="text-sm font-medium">{assignment.course.code} · {assignment.title}</span>
+                  <Badge variant="warning">{assignment.submissions.filter((submission) => submission.marks === null).length} to grade</Badge>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
 
-      <DashboardInsights />
-      <Card>
-        <CardHeader className="flex-row flex-wrap items-center justify-between gap-x-2">
-          <CardTitle>Grading Queue</CardTitle>
-          <Link to="/academics?tab=assignments" className="text-sm text-primary hover:underline">Open coursework</Link>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <PanelStatus query={assignmentsQuery} empty={!pendingToGrade} message="All submitted work is graded." />
-          {assignments?.assignments.filter((assignment) => assignment.submissions.some((submission) => submission.marks === null)).map((assignment) => (
-            <div key={assignment.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
-              <span className="text-sm font-medium">{assignment.course.code} · {assignment.title}</span>
-              <Badge variant="warning">{assignment.submissions.filter((submission) => submission.marks === null).length} to grade</Badge>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
-
-      <div>
-        <Card>
-          <CardHeader><CardTitle>Teaching Schedule</CardTitle></CardHeader>
-          <CardContent className="divide-y">
-            <PanelStatus query={timetableQuery} empty={!timetable?.slots.length} message="No scheduled classes." />
-            {timetable?.slots.length ? <WeeklySchedule slots={timetable.slots} /> : null}
-          </CardContent>
-        </Card>
+        </aside>
       </div>
     </div>
   );
@@ -810,41 +828,32 @@ const AdminDashboard: React.FC = () => {
   const m = data?.metrics;
 
   return (
-    <div className="dashboard-v2 space-y-5">
-      <div className="workspace-hero staff-hero flex flex-col justify-between gap-5 xl:flex-row xl:items-center">
-        <div>
-          <p className="workspace-label mb-2 text-violet-200">Campus operations</p>
+    <div className="dashboard-v2 staff-dashboard admin-dashboard space-y-6">
+      <header className="staff-masthead admin-masthead">
+        <img src="/art/mocha-administration.svg" alt="" width="360" height="180" />
+        <div className="staff-masthead-copy">
+          <p className="workspace-label mb-2">Campus operations</p>
           <h1 className="page-heading lg:text-4xl">Campus Administration Control Center</h1>
-          <p className="mt-2 text-sm text-violet-100">Real-time operational overview across users, events, and grievance SLAs</p>
+          <p className="mt-2 text-sm">Monitor campus activity, event approvals, and complaint resolution.</p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <ActionLink to="/admin"><ShieldCheck size={16} />Manage Campus</ActionLink>
+            <ActionLink to="/analytics" variant="outline">Full Analytics</ActionLink>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <ActionLink to="/admin" className="workspace-hero-action"><ShieldCheck className="h-4 w-4" />Manage Campus</ActionLink>
-          <ActionLink to="/analytics" variant="outline" className="workspace-hero-action">Full Analytics</ActionLink>
-        </div>
-      </div>
+      </header>
 
-      <div className="grid gap-3 min-[360px]:grid-cols-2 min-[720px]:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 min-[780px]:grid-cols-4">
         {[
-          { label: 'Active Students', value: m?.totalStudents ?? 0, sub: `${m?.departmentsCount ?? 0} departments`, icon: Users, tone: 'blue' },
-          { label: 'Active Faculty', value: m?.totalFaculty ?? 0, sub: `${m?.activeUsers ?? 0} total active users`, icon: BookOpen, tone: 'mint' },
-          { label: 'Upcoming / Pending Events', value: `${m?.upcomingEvents ?? 0} / ${m?.pendingEvents ?? 0}`, sub: 'Pending items require review', icon: CalendarDays, tone: 'violet' },
-          { label: 'Open / Resolved Complaints', value: `${m?.openComplaints ?? 0} / ${m?.resolvedComplaints ?? 0}`, sub: 'Live grievance pipeline', icon: MessageSquareWarning, tone: 'pink' },
-        ].map((card) => {
-          const Icon = card.icon;
-          return (
-            <Card key={card.label} className={'metric-tile data-' + card.tone}>
-              <CardContent className="p-4 sm:p-5">
-                <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
-                  <span>{card.label}</span>
-                  <span className="metric-icon metric-icon-violet" aria-hidden="true"><Icon size={17} /></span>
-                </div>
-                {isPending ? <Skeleton className="h-8 w-24 mt-2" /> : <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{m && !overviewQuery.isError ? card.value : '—'}</p>}
-                <p className="text-[11px] text-muted-foreground mt-1">{m && !overviewQuery.isError && card.sub}</p>
-              </CardContent>
-            </Card>
-          );
-        })}
+          { label: 'Active Students', value: m?.totalStudents, detail: m && `${m.departmentsCount} departments`, icon: Users, tone: 'blue' },
+          { label: 'Active Faculty', value: m?.totalFaculty, detail: m && `${m.activeUsers} total active users`, icon: BookOpen, tone: 'teal' },
+          { label: 'Upcoming Events', value: m?.upcomingEvents, detail: m && `${m.pendingEvents} pending review`, icon: CalendarDays, tone: 'amber' },
+          { label: 'Open Complaints', value: m?.openComplaints, detail: m && `${m.resolvedComplaints} resolved`, icon: MessageSquareWarning, tone: 'rose' },
+        ].map(({ label, value, detail, icon, tone }) => (
+          <StaffMetric key={label} label={label} value={overviewQuery.isError ? '—' : value ?? '—'}
+            detail={overviewQuery.isError ? undefined : detail} icon={icon} tone={tone} pending={isPending} />
+        ))}
       </div>
+      <PanelStatus query={overviewQuery} empty={false} message="" />
 
       <DashboardInsights admin />
 
@@ -857,11 +866,12 @@ const AdminDashboard: React.FC = () => {
           <CardContent className="space-y-2.5">
             <PanelStatus query={overviewQuery} empty={!data?.recentComplaints.length} message="No recent complaints." />
             {(data?.recentComplaints ?? []).map((c) => (
-              <Link key={c.id} to={`/complaints/${c.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 hover:bg-muted/50 transition-colors">
+              <Link key={c.id} to={`/complaints/${c.id}`} className="operations-ticket">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold truncate">{c.ticketNumber} · {c.title}</p>
+                  <p className="text-xs font-medium text-muted-foreground">{c.ticketNumber}</p>
+                  <p className="mt-1 break-words text-sm font-semibold">{c.title}</p>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2">
                   <Badge variant={c.priority === 'CRITICAL' || c.priority === 'HIGH' ? 'danger' : 'neutral'}>{c.priority}</Badge>
                   <Badge variant="default">{c.status.replace(/_/g, ' ')}</Badge>
                 </div>
@@ -884,7 +894,7 @@ const AdminDashboard: React.FC = () => {
                   <span className="text-muted-foreground">({log.entityType})</span>
                   {log.actor && <span className="text-muted-foreground"> · {log.actor.fullName}</span>}
                 </div>
-                <span className="text-[11px] text-muted-foreground">{formatDateTime(log.createdAt)}</span>
+                <time dateTime={log.createdAt} className="text-xs text-muted-foreground">{formatDateTime(log.createdAt)}</time>
               </div>
             ))}
           </CardContent>
