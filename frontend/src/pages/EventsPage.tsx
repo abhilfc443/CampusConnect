@@ -255,7 +255,7 @@ export const EventsPage: React.FC = () => {
             const isFull = evt.registeredCount >= evt.capacity;
 
             return (
-              <Card key={evt.id} className="module-art flex flex-col justify-start">
+              <Card key={evt.id} role="article" aria-label={evt.title} className="module-art flex flex-col justify-start">
                 <SubjectArt image={eventVisual(evt.category)} />
                 <CardContent className="p-5 space-y-3">
                   <div className="flex items-center justify-between gap-2">
@@ -367,11 +367,8 @@ export const EventsPage: React.FC = () => {
       </Modal>
 
       {/* Check-In Scanner / Token Validator Modal */}
-      <Modal open={Boolean(checkInEventId)} onOpenChange={(o) => !o && setCheckInEventId(null)} title="Validate Participant Check-In">
+      <Modal open={Boolean(checkInEventId)} onOpenChange={(o) => !o && setCheckInEventId(null)} title="Validate Participant Check-In" description="Enter or scan a participant’s single-use QR token. Each token can only be redeemed once.">
         <div className="space-y-3">
-          <p className="text-xs text-muted-foreground">
-            Enter or scan the participant's single-use QR token (e.g. CC-EVT-...). Each token can only be redeemed once.
-          </p>
           <div>
             <Label htmlFor="qr-token-input">QR Check-In Token</Label>
             <Input id="qr-token-input" placeholder="CC-EVT-..." value={qrInput} onChange={(e) => setQrInput(e.target.value)} />

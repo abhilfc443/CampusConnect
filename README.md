@@ -61,7 +61,7 @@ See [docs/architecture.md](docs/architecture.md) and [docs/testing-and-erd.md](d
 
 ## 5. Application Screenshots
 
-The product images use the running application against a database of fictional campus records.
+The Mocha release captures show the running application with fictional campus records. Dark mode is the initial default, and the app remembers a user’s light or dark preference.
 
 ![CampusConnect landing page](docs/screenshots/release/landing.webp)
 
@@ -156,7 +156,7 @@ npm run build
 
 ---
 
-Use `PLAYWRIGHT_BASE_URL` for a separate test instance, `PLAYWRIGHT_CHROMIUM_PATH` to select a local Chromium binary, and `E2E_SCREENSHOT_DIR` to redirect captured images. By default, Playwright uses installed Google Chrome.
+Use `PLAYWRIGHT_BASE_URL` for a separate test instance, `PLAYWRIGHT_CHROMIUM_PATH` to select a local Chromium binary, and `E2E_SCREENSHOT_DIR` to redirect captures from `test-results/screenshots`. By default, Playwright uses installed Google Chrome. The suite creates events, complaints, sessions, and attachments. Run it against a disposable demo database. See [testing instructions and release evidence](docs/testing-and-erd.md#3-release-verification) and [project status](PROJECT_STATUS.md).
 
 ## 10. Deployment Guide
 

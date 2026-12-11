@@ -56,3 +56,18 @@ Password-reset token issuance is available for local development. Hosted product
 - Verify the frontend origin and the Socket.IO connection, then send a message between two users.
 - Upload an attachment and confirm an authorized account can download it.
 - Check the student, faculty, and administrator views and confirm production has no demo sign-in panel.
+
+## Release gates
+
+The configuration review is based on the checked-in files and local builds. Verify the real provider environment after an approved staging deployment.
+
+| Gate | Evidence required before public rollout |
+| --- | --- |
+| Database and migrations | Direct Neon TLS connection, migration status up to date, tested recovery, and no fictional demo seed in the production database |
+| Authentication origins | Exact frontend HTTPS origin in `FRONTEND_URL`. Frontend and API custom domains on the same site. Verify secure HTTP-only cookies and refresh rotation after a reload |
+| Runtime and secrets | Node.js 20 or later matching CI. Separate strong JWT secrets. No database, Gemini, or JWT secrets in frontend environment variables |
+| Upload durability | Persistent volume mounted at `uploads` relative to the Render backend working directory. Verify an authorized read after a restart |
+| Realtime | Frontend uses the API origin in `VITE_SOCKET_URL`. Test two authenticated clients and keep the initial service single-instance until a shared adapter is configured |
+| Operations | Bootstrap the first administrator privately. Review the approval state of PR #1 and the current CI checks. If using automatic provider deployments, ensure the selected deployment branch and approval settings match the intended rollout |
+
+`GEMINI_API_KEY` is optional. Leave it empty for the excerpt fallback. The `SMTP_*` variables are reserved and do not enable email by themselves.

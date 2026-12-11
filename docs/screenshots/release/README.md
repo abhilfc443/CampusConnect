@@ -1,17 +1,26 @@
-# CampusConnect release screenshots
+# CampusConnect Mocha release screenshots
 
-Captured with Chromium against the running CampusConnect demo. Desktop interfaces were captured at a 1440×960 viewport with 2× pixel density. The tablet dashboard uses an 834×1112 viewport, and mobile captures use a 390×844 viewport, both at 2× density. All records are fictional.
+Captured in Chromium from the running app on a freshly seeded PostgreSQL demo database. Desktop uses 1440×1040, tablet 820×1180, and mobile 390×844. All records are fictional.
 
-| Area | Desktop | Alternate theme or mobile |
-| --- | --- | --- |
-| Marketing | [Landing page](landing.webp) | [Mobile](mobile-landing.webp) |
-| Authentication | [Login](login.webp), [Activate account](activate-account.webp), [Request reset](forgot-password.webp), [Set password](set-password.webp) | |
-| Student dashboard | [Dark](../../../frontend/public/product/student.webp) | [Light](light-student.webp) · [Tablet](tablet-student.webp) · [Mobile](mobile-student.webp) |
-| Faculty dashboard | [Dark](../../../frontend/public/product/faculty.webp) | [Light](light-faculty.webp) · [Mobile](mobile-faculty.webp) |
-| Administrator dashboard | [Dark](../../../frontend/public/product/administrator.webp) | [Light](light-administrator.webp) · [Mobile](mobile-administrator.webp) |
-| Academics | [Student courses](academics.webp), [Faculty attendance](faculty-academics.webp) | |
-| Campus communications | [Announcements](announcements.webp), [Messages](messages.webp), [Notifications](notifications.webp) | |
-| Campus services | [Events](events.webp), [Grievance desk](complaints.webp), [CampusAI](campus-ai.webp) | |
-| Operations | [Analytics](analytics.webp), [Administration](administration.webp), [Profile and security](profile-security.webp) | |
-
-The previous design is available at [commit ba14168](https://github.com/abhilfc443/CampusConnect/tree/ba14168/docs/screenshots/release). V2 gives courses and attendance the first screen on desktop, uses color primarily for data and actions, and preserves the same course and attendance data when rearranging panels on smaller screens.
+| View | Desktop dark | Desktop light | Tablet dark | Tablet light | Mobile dark | Mobile light |
+| --- | --- | --- | --- | --- | --- | --- |
+| Landing | [Dark](landing.webp) | [Light](light-landing.webp) | [Dark](tablet-landing.webp) | [Light](tablet-light-landing.webp) | [Dark](mobile-landing.webp) | [Light](mobile-light-landing.webp) |
+| Sign in | [Dark](login.webp) | [Light](light-login.webp) | — | — | — | — |
+| Account activation | [Dark](activate-account.webp) | [Light](light-activate-account.webp) | — | — | — | — |
+| Password recovery | [Dark](forgot-password.webp) | [Light](light-forgot-password.webp) | — | — | — | — |
+| Set password | [Dark](set-password.webp) | [Light](light-set-password.webp) | — | — | — | — |
+| Student dashboard | [Dark](student.webp) | [Light](light-student.webp) | [Dark](tablet-student.webp) | [Light](tablet-light-student.webp) | [Dark](mobile-student.webp) | [Light](mobile-light-student.webp) |
+| Faculty dashboard | [Dark](faculty.webp) | [Light](light-faculty.webp) | [Dark](tablet-faculty.webp) | [Light](tablet-light-faculty.webp) | [Dark](mobile-faculty.webp) | [Light](mobile-light-faculty.webp) |
+| Administrator dashboard | [Dark](administrator.webp) | [Light](light-administrator.webp) | [Dark](tablet-administrator.webp) | [Light](tablet-light-administrator.webp) | [Dark](mobile-administrator.webp) | [Light](mobile-light-administrator.webp) |
+| Student academics | [Dark](academics.webp) | [Light](light-academics.webp) | — | — | — | — |
+| Faculty attendance | [Dark](faculty-academics.webp) | [Light](light-faculty-academics.webp) | — | — | — | — |
+| Announcements | [Dark](announcements.webp) | [Light](light-announcements.webp) | — | — | — | — |
+| Events | [Dark](events.webp) | [Light](light-events.webp) | — | — | — | — |
+| Grievance desk | [Dark](complaints.webp) | [Light](light-complaints.webp) | — | — | — | — |
+| Complaint timeline | [Dark](complaint-detail.webp) | [Light](light-complaint-detail.webp) | — | — | — | — |
+| Messaging | [Dark](messages.webp) | [Light](light-messages.webp) | [Dark](tablet-messages.webp) | [Light](tablet-light-messages.webp) | [Dark](mobile-messages.webp) | [Light](mobile-light-messages.webp) |
+| CampusAI | [Dark](campus-ai.webp) | [Light](light-campus-ai.webp) | — | — | — | — |
+| Analytics | [Dark](analytics.webp) | [Light](light-analytics.webp) | [Dark](tablet-analytics.webp) | [Light](tablet-light-analytics.webp) | [Dark](mobile-analytics.webp) | [Light](mobile-light-analytics.webp) |
+| Administration | [Dark](administration.webp) | [Light](light-administration.webp) | — | — | — | — |
+| Profile and security | [Dark](profile-security.webp) | [Light](light-profile-security.webp) | [Dark](tablet-profile-security.webp) | [Light](tablet-light-profile-security.webp) | [Dark](mobile-profile-security.webp) | [Light](mobile-light-profile-security.webp) |
+| Notifications | [Dark](notifications.webp) | [Light](light-notifications.webp) | [Dark](tablet-notifications.webp) | [Light](tablet-light-notifications.webp) | [Dark](mobile-notifications.webp) | [Light](mobile-light-notifications.webp) |

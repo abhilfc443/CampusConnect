@@ -420,6 +420,7 @@
     border-color: #24150a26;
   }
   .student-welcome .workspace-hero-action:hover { background: #faead9; }
+  .student-welcome .workspace-hero-action:focus-visible { --tw-ring-color: var(--mocha-ink); }
   @media (max-width: 850px) {
     .student-welcome-art { width: 58%; opacity: .4; mask-image: linear-gradient(90deg, transparent, black 66%); }
   }
@@ -559,7 +560,7 @@
   .faculty-masthead .staff-primary-action { background: #fff9f1; color: var(--mocha-ink); }
   .faculty-masthead a:not(.staff-primary-action) {
     background: #fff9f14d;
-    border-color: #24150a80;
+    border-color: #24150aa6;
     color: var(--mocha-ink);
   }
   .faculty-masthead a:hover { background: #fff9f1; }

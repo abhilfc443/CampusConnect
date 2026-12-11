@@ -2,7 +2,7 @@ import { test, expect, Page } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
 
-const SCREENSHOT_DIR = process.env.E2E_SCREENSHOT_DIR ?? path.resolve(__dirname, '../docs/screenshots');
+const SCREENSHOT_DIR = process.env.E2E_SCREENSHOT_DIR ?? path.resolve(__dirname, '../test-results/screenshots');
 if (!fs.existsSync(SCREENSHOT_DIR)) {
   fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
 }
@@ -84,57 +84,82 @@ test.describe('CampusConnect End-to-End Workflows', () => {
     await expect(ticketCard.getByText(/IN PROGRESS/i)).toBeVisible();
   });
 
-  test('5, 6, 7: Event creation, Admin approval, Student registration, and QR check-in validation', async ({ page }) => {
-    const evtTitle = `E2E Systems Workshop ${Date.now()}`;
+  test('5, 6, 7: Event creation, Admin approval, Student registration, and QR check-in validation', async ({ browser, baseURL }) => {
+    const contexts = await Promise.all(Array.from({ length: 3 }, () => browser.newContext({ baseURL })));
+    try {
+      const [faculty, admin, student] = await Promise.all(contexts.map((context) => context.newPage()));
+      const title = `E2E Systems Workshop ${Date.now()}`;
 
-    // Faculty proposes event
-    await loginAs(page, 'priya.menon@campusconnect.edu', 'Faculty@123');
-    await page.goto('/events');
-    await page.getByRole('button', { name: /Create Event/i }).click();
-    const modal = page.getByRole('dialog');
-    await modal.locator('input').nth(0).fill(evtTitle);
-    await modal.locator('textarea').fill('Hands-on distributed tracing and observability workshop.');
-    await modal.locator('input').nth(2).fill('CS Seminar Hall 2');
+      await test.step('Sign in once per role in isolated sessions', async () => {
+        await Promise.all([
+          loginAs(faculty, 'priya.menon@campusconnect.edu', 'Faculty@123'),
+          loginAs(admin, 'vikram.rao@campusconnect.edu', 'Admin@123'),
+          loginAs(student, 'aarav.sharma@campusconnect.edu', 'Student@123'),
+        ]);
+      });
 
-    const now = Date.now();
-    const fmt = (ms: number) => new Date(ms).toISOString().slice(0, 16);
-    await modal.locator('input[type="datetime-local"]').nth(0).fill(fmt(now + 48 * 3600 * 1000));
-    await modal.locator('input[type="datetime-local"]').nth(1).fill(fmt(now + 50 * 3600 * 1000));
-    await modal.locator('input[type="datetime-local"]').nth(2).fill(fmt(now + 24 * 3600 * 1000));
-    await modal.getByRole('button', { name: /Submit for Approval/i }).click();
-    await expect(page.getByText(evtTitle)).toBeVisible();
-    await logout(page);
+      await test.step('Faculty creates the event', async () => {
+        await faculty.getByRole('link', { name: 'Campus Events', exact: true }).click();
+        await faculty.getByRole('button', { name: /Create Event/i }).click();
+        const modal = faculty.getByRole('dialog');
+        await modal.getByLabel('Event Title', { exact: true }).fill(title);
+        await modal.getByLabel('Description', { exact: true }).fill('Hands-on distributed tracing and observability workshop.');
+        await modal.getByLabel('Location', { exact: true }).fill('CS Seminar Hall 2');
 
-    // Admin approves event
-    await loginAs(page, 'vikram.rao@campusconnect.edu', 'Admin@123');
-    await page.goto('/events');
-    const card = page.locator('.rounded-xl', { hasText: evtTitle }).first();
-    await card.getByRole('button', { name: 'Approve' }).click();
-    await expect(page.getByText(/Event approved/i)).toBeVisible();
-    await logout(page);
+        const now = Date.now();
+        const localInput = (offsetHours: number) => {
+          const date = new Date(now + offsetHours * 3600 * 1000);
+          return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+        };
+        await modal.getByLabel('Start Time', { exact: true }).fill(localInput(48));
+        await modal.getByLabel('End Time', { exact: true }).fill(localInput(50));
+        await modal.getByLabel('Reg. Deadline', { exact: true }).fill(localInput(24));
+        await modal.getByRole('button', { name: /Submit for Approval/i }).click();
+        await expect(faculty.getByText(title, { exact: true })).toBeVisible();
+      });
 
-    // Student registers and opens QR pass
-    await loginAs(page, 'aarav.sharma@campusconnect.edu', 'Student@123');
-    await page.goto('/events');
-    const studentCard = page.locator('.rounded-xl', { hasText: evtTitle }).first();
-    await studentCard.getByRole('button', { name: /Register Now/i }).click();
-    await expect(studentCard.getByRole('button', { name: /View QR Pass/i })).toBeVisible();
-    await studentCard.getByRole('button', { name: /View QR Pass/i }).click();
+      await test.step('Administrator approves the event', async () => {
+        await admin.getByRole('link', { name: 'Campus Events', exact: true }).click();
+        const card = admin.getByRole('article').filter({ hasText: title });
+        await card.getByRole('button', { name: 'Approve', exact: true }).click();
+        await expect(admin.getByText(/Event approved/i)).toBeVisible();
+      });
 
-    const tokenText = await page.locator('code').textContent();
-    expect(tokenText).toMatch(/^CC-EVT-/);
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'event-qr-pass.png') });
-    await page.getByRole('button', { name: /Close dialog/i }).click();
-    await logout(page);
+      const token = await test.step('Student registers and receives the QR pass', async () => {
+        await student.getByRole('link', { name: 'Campus Events', exact: true }).click();
+        const card = student.getByRole('article').filter({ hasText: title });
+        await card.getByRole('button', { name: /Register Now/i }).click();
+        await expect(card.getByRole('button', { name: /View QR Pass/i })).toBeVisible();
+        await card.getByRole('button', { name: /View QR Pass/i }).click();
+        const pass = student.getByRole('dialog', { name: 'Event Check-In QR Pass' });
+        await expect(pass.locator('code')).toHaveText(/^CC-EVT-/);
+        const text = await pass.locator('code').innerText();
+        await student.screenshot({
+          path: path.join(SCREENSHOT_DIR, 'event-qr-pass.png'),
+          animations: 'disabled',
+          mask: [pass.locator('svg'), pass.locator('code')],
+        });
+        await pass.getByRole('button', { name: 'Close dialog' }).click();
+        return text;
+      });
 
-    // Faculty validates QR check-in
-    await loginAs(page, 'priya.menon@campusconnect.edu', 'Faculty@123');
-    await page.goto('/events');
-    const facCard = page.locator('.rounded-xl', { hasText: evtTitle }).first();
-    await facCard.getByRole('button', { name: /Check-In/i }).click();
-    await page.getByLabel(/QR Check-In Token/i).fill(tokenText!.trim());
-    await page.getByRole('button', { name: /Validate Check-In/i }).click();
-    await expect(page.getByText(/Checked in: Aarav Sharma/i)).toBeVisible();
+      await test.step('Faculty redeems the pass and receives confirmation', async () => {
+        // Reload once after approval/registration to get the current event state.
+        await faculty.reload();
+        const card = faculty.getByRole('article').filter({ hasText: title });
+        await card.getByRole('button', { name: /Check-In/i }).click();
+        const validator = faculty.getByRole('dialog', { name: 'Validate Participant Check-In' });
+        await validator.getByLabel(/QR Check-In Token/i).fill(token);
+        const response = faculty.waitForResponse((result) =>
+          result.request().method() === 'POST' && /\/api\/v1\/events\/[^/]+\/check-in$/.test(result.url()),
+        );
+        await validator.getByRole('button', { name: /Validate Check-In/i }).click();
+        expect((await response).ok()).toBeTruthy();
+        await expect(faculty.getByText(/Checked in: Aarav Sharma/i)).toBeVisible();
+      });
+    } finally {
+      await Promise.all(contexts.map((context) => context.close()));
+    }
   });
 
   test('8, 9: Faculty attendance recording and Student attendance visibility', async ({ page }) => {
@@ -176,6 +201,25 @@ test.describe('CampusConnect End-to-End Workflows', () => {
 
     // Appears in faculty browser in real time without page reload
     await expect(facultyPage.getByText(liveMsg, { exact: true })).toBeVisible();
+
+    const attachmentName = `fictional-campus-notes-${Date.now()}.txt`;
+    const attachmentBody = `CampusConnect release verification artifact: ${attachmentName}`;
+    await studentPage.getByLabel('Attach file').setInputFiles({
+      name: attachmentName,
+      mimeType: 'text/plain',
+      buffer: Buffer.from(attachmentBody),
+    });
+    await studentPage.getByRole('button', { name: 'Send', exact: true }).click();
+    const attachment = facultyPage.getByRole('button', { name: attachmentName, exact: true });
+    await expect(attachment).toBeVisible();
+    const download = facultyPage.waitForEvent('download');
+    await attachment.click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe(attachmentName);
+    const stream = await file.createReadStream();
+    const bytes = [];
+    for await (const chunk of stream) bytes.push(chunk);
+    expect(Buffer.concat(bytes).toString()).toBe(attachmentBody);
     await facultyPage.screenshot({ path: path.join(SCREENSHOT_DIR, 'realtime-messaging.png') });
 
     // CampusAI screenshot
@@ -245,6 +289,34 @@ test.describe('CampusConnect End-to-End Workflows', () => {
       await expect(courses.getByRole('heading', { name: 'Distributed Systems' })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
+  });
+
+  test('Keyboard focus, reduced motion, and the student session survive a reload', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await loginAs(page, 'aarav.sharma@campusconnect.edu', 'Student@123');
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Welcome, Aarav Sharma' })).toBeVisible();
+    const hero = page.locator('.student-welcome');
+    expect(await hero.evaluate((element) => getComputedStyle(element).animationName)).toBe('none');
+    const skipLink = page.getByRole('link', { name: 'Skip to content' });
+    await page.keyboard.press('Tab');
+    await expect(skipLink).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#workspace-main')).toBeFocused();
+
+    await page.getByRole('link', { name: 'Campus Events', exact: true }).click();
+    const openPass = page.getByRole('button', { name: /View QR Pass/i }).first();
+    await openPass.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Event Check-In QR Pass' });
+    await expect(dialog).toBeVisible();
+    const close = dialog.getByRole('button', { name: 'Close dialog' });
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(openPass).toBeFocused();
   });
 
   test('12, 13: Mobile navigation and Role-based access restrictions', async ({ page }) => {
