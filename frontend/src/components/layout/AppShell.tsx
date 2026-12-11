@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
+import * as Dialog from '@radix-ui/react-dialog';
 import * as Popover from '@radix-ui/react-popover';
 import {
   BarChart3,
@@ -87,7 +88,7 @@ export const AppShell: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const { data: notifData } = useQuery({
+  const { data: notifData, isPending: notificationsPending, isError: notificationsFailed, refetch: retryNotifications } = useQuery({
     queryKey: ['notifications'],
     queryFn: async () => {
       const res = await apiRequest<{ notifications: NotificationItem[]; unreadCount: number }>('/notifications?limit=15');
@@ -131,9 +132,10 @@ export const AppShell: React.FC = () => {
   const unreadCount = notifData?.unreadCount ?? 0;
   const notifications = notifData?.notifications ?? [];
 
+  const currentPage = allowedNav.find((item) => location.pathname.startsWith(item.to));
   const SidebarContent = (
     <div className="flex h-full flex-col">
-      <div className="flex h-14 items-center justify-between border-b px-4">
+      <div className="flex h-16 items-center justify-between border-b px-4">
         <Link to="/dashboard" className="focus-visible:outline-none">
           <Logo />
         </Link>
@@ -147,7 +149,8 @@ export const AppShell: React.FC = () => {
         </button>
       </div>
 
-      <nav aria-label="Main navigation" className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+      <nav aria-label="Main navigation" className="flex-1 overflow-y-auto px-3 py-5 space-y-1">
+        <p className="workspace-label mb-3 px-3 text-muted-foreground">Workspace</p>
         {allowedNav.map((item) => {
           const Icon = item.icon;
           return (
@@ -156,10 +159,10 @@ export const AppShell: React.FC = () => {
               to={item.to}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                  'workspace-nav-link relative flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                   isActive
-                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-                    : 'text-slate-600 hover:bg-muted hover:text-foreground dark:text-slate-400'
+                    ? 'bg-accent text-accent-foreground font-semibold'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                 )
               }
             >
@@ -183,42 +186,43 @@ export const AppShell: React.FC = () => {
   );
 
   return (
+    <Dialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
     <div className="min-h-screen flex bg-background text-foreground">
+      <a href="#workspace-main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-card focus:p-3">Skip to content</a>
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-60 shrink-0 border-r bg-card/80 sticky top-0 h-screen">
+      <aside className="hidden lg:block w-56 xl:w-60 shrink-0 border-r bg-card dark:bg-[#131725] sticky top-0 h-screen">
         {SidebarContent}
       </aside>
 
       {/* Mobile Sidebar Drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-slate-950/50" onClick={() => setMobileOpen(false)} />
-          <aside className="relative z-10 w-64 max-w-[80vw] bg-card border-r h-full shadow-xl">
-            {SidebarContent}
-          </aside>
-        </div>
-      )}
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-slate-950/60 lg:hidden" />
+        <Dialog.Content className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] border-r bg-card shadow-xl lg:hidden" aria-describedby={undefined}>
+          <Dialog.Title className="sr-only">Workspace navigation</Dialog.Title>
+          {SidebarContent}
+        </Dialog.Content>
+      </Dialog.Portal>
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 h-14 border-b bg-card/90 backdrop-blur-sm px-4 lg:px-6 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <button
+        <header className="sticky top-0 z-30 h-16 border-b bg-card px-4 lg:px-6 flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <Dialog.Trigger asChild><button
               type="button"
-              onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
               className="lg:hidden rounded-lg border p-2 text-muted-foreground hover:bg-muted"
             >
               <Menu className="h-4 w-4" />
-            </button>
+            </button></Dialog.Trigger>
+            <span className="hidden max-w-52 truncate text-sm font-semibold md:inline">{currentPage?.label}</span>
 
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
-              className="flex items-center gap-2 rounded-lg border bg-background px-3 py-1.5 text-xs text-muted-foreground hover:border-indigo-400 hover:text-foreground transition-colors w-44 sm:w-64"
+              className="flex items-center gap-2 rounded-lg border bg-background px-3 py-1.5 text-xs text-muted-foreground hover:border-indigo-400 hover:text-foreground transition-colors w-10 justify-center sm:w-52"
             >
               <Search className="h-3.5 w-3.5 shrink-0" />
-              <span className="flex-1 text-left truncate">Jump to module...</span>
+              <span className="sr-only sm:not-sr-only sm:flex-1 sm:truncate sm:text-left">Jump to module...</span>
               <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded border bg-muted px-1.5 py-0.5 text-[10px] font-medium">
                 <Command className="h-2.5 w-2.5" />K
               </kbd>
@@ -251,7 +255,7 @@ export const AppShell: React.FC = () => {
                 <Popover.Content
                   align="end"
                   sideOffset={8}
-                  className="z-50 w-80 sm:w-96 rounded-xl border bg-card p-0 shadow-xl"
+                  className="z-50 w-[min(24rem,calc(100vw-1.25rem))] overflow-hidden rounded-xl border bg-card p-0 shadow-xl"
                 >
                   <div className="flex items-center justify-between border-b px-4 py-3">
                     <span className="text-sm font-semibold">Notifications</span>
@@ -267,7 +271,9 @@ export const AppShell: React.FC = () => {
                     )}
                   </div>
                   <div className="max-h-80 overflow-y-auto divide-y">
-                    {notifications.length === 0 ? (
+                    {notificationsPending ? <p role="status" className="p-5 text-sm text-muted-foreground">Loading notifications…</p> :
+                      notificationsFailed ? <div role="alert" className="flex items-center justify-between gap-2 p-4 text-sm"><span>Could not load notifications.</span><Button size="sm" variant="outline" onClick={() => retryNotifications()}>Retry</Button></div> :
+                      notifications.length === 0 ? (
                       <div className="px-4 py-8 text-center text-xs text-muted-foreground">
                         You are all caught up. No notifications yet.
                       </div>
@@ -307,7 +313,7 @@ export const AppShell: React.FC = () => {
             {/* User Profile Dropdown */}
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>
-                <Button variant="outline" size="sm" className="gap-2">
+                <Button variant="outline" size="sm" className="gap-2" aria-label={user?.fullName}>
                   <UserCircle2 className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                   <span className="hidden sm:inline max-w-[120px] truncate">{user?.fullName}</span>
                 </Button>
@@ -342,7 +348,7 @@ export const AppShell: React.FC = () => {
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main id="workspace-main" tabIndex={-1} className="workspace-main min-w-0 flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
           <React.Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading workspace…</p>}>
             <Outlet />
           </React.Suspense>
@@ -395,5 +401,6 @@ export const AppShell: React.FC = () => {
         </div>
       </Modal>
     </div>
+    </Dialog.Root>
   );
 };

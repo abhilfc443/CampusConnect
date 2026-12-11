@@ -3,9 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Eye, EyeOff, Lock, Mail, Sparkles } from 'lucide-react';
+import { BookOpen, CalendarDays, Eye, EyeOff, Lock, Mail, Moon, ShieldCheck, Sparkles, Sun } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { Badge, Button, Card, Input, Label } from '@/components/ui/primitives';
+import { useTheme } from '@/context/ThemeContext';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { ApiError } from '@/lib/api';
@@ -26,6 +27,7 @@ const DEMO_ACCOUNTS = [
 
 export const LoginPage: React.FC = () => {
   const { login } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const { toast } = useToast();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
@@ -59,13 +61,27 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center bg-background px-4 py-10">
-      <div className="mx-auto w-full max-w-md space-y-6">
+    <main className="mx-auto grid min-h-screen max-w-[1400px] items-center gap-8 px-4 py-8 sm:px-8 lg:grid-cols-2 lg:py-12">
+      <aside className="workspace-hero hidden min-h-[36rem] flex-col justify-center gap-5 p-12 lg:flex">
+        <p className="workspace-label text-violet-200">CampusConnect</p>
+        <p className="max-w-md text-5xl font-semibold leading-[1.06] tracking-[-0.06em]">Campus work, all in one place.</p>
+        <ul className="mt-4 space-y-4 text-sm text-violet-100">
+          <li className="flex items-center gap-3"><BookOpen size={18} /> Coursework and teaching</li>
+          <li className="flex items-center gap-3"><CalendarDays size={18} /> Announcements and events</li>
+          <li className="flex items-center gap-3"><ShieldCheck size={18} /> Campus operations and support</li>
+        </ul>
+      </aside>
+      <div className="mx-auto w-full max-w-md space-y-5">
+        <div className="flex justify-end">
+          <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
+            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+          </Button>
+        </div>
         <div className="flex flex-col items-center text-center">
           <Link to="/" className="mb-4">
             <Logo />
           </Link>
-          <h1 className="text-xl font-bold tracking-tight">Sign in to CampusConnect</h1>
+          <h1 className="page-heading">Sign in to CampusConnect</h1>
           <p className="mt-1 text-xs text-muted-foreground">
             Access your Student, Faculty, or Administrator portal
           </p>
@@ -85,6 +101,8 @@ export const LoginPage: React.FC = () => {
                 <Mail className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="email"
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby={errors.email ? "email-error" : undefined}
                   type="email"
                   autoComplete="email"
                   placeholder="name@campusconnect.edu"
@@ -92,7 +110,7 @@ export const LoginPage: React.FC = () => {
                   {...register('email')}
                 />
               </div>
-              {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>}
+              {errors.email && <p id="email-error" className="mt-1 text-xs text-red-600">{errors.email.message}</p>}
             </div>
 
             <div>
@@ -106,6 +124,8 @@ export const LoginPage: React.FC = () => {
                 <Lock className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="password"
+                  aria-invalid={Boolean(errors.password)}
+                  aria-describedby={errors.password ? "password-error" : undefined}
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   placeholder="Enter your password"
@@ -121,7 +141,7 @@ export const LoginPage: React.FC = () => {
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
-              {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
+              {errors.password && <p id="password-error" className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
             </div>
 
             <Button type="submit" className="w-full" disabled={isSubmitting}>
@@ -164,6 +184,6 @@ export const LoginPage: React.FC = () => {
           </div>
         </Card>}
       </div>
-    </div>
+    </main>
   );
 };

@@ -75,3 +75,11 @@ stateDiagram-v2
 - **Local File Storage vs. S3/R2**: Files are saved to `backend/uploads/` and streamed via an authorization-checked Express endpoint (`/api/v1/files/:filename`). This keeps local setup zero-dependency while preserving private access controls; production deployments at scale should swap to object storage (S3/R2) with short-lived signed URLs.
 - **Keyword/Term Retrieval vs. pgvector Embeddings**: Document chunks use keyword extraction + term-overlap scoring in PostgreSQL rather than requiring external vector extensions. This ensures compatibility across standard PostgreSQL, Docker, Neon, and Supabase out of the box, with a clean upgrade path to `pgvector`.
 - **Embedded PostgreSQL Helper for Local Windows Dev**: `backend/scripts/local-pg.mjs` allows running real PostgreSQL 19 locally without Docker, while keeping standard `DATABASE_URL` compatibility for Docker Compose, Neon, and Supabase.
+
+## 9. Workspaces and reporting
+
+The shared shell renders permission-aware navigation, a keyboard-accessible mobile drawer, an in-session notification inbox, and a persisted light or dark theme. Protected routes lazy-load their modules. The marketing page previews screenshots from the isolated, seeded demo.
+
+Student attendance bars and the attendance ring use the same attendance response as Academics. Coursework progress counts assignments with submissions. The weekly picker filters the stored timetable locally. Faculty see their recorded attendance sessions and submission data; administrators see campus-wide reporting. Missing records and request failures have distinct UI states. The analytics trend combines session records using the number of marked students as the denominator, so large and small sessions carry their actual weight.
+
+The hosted production API refuses to start against a database marked by the demo seed unless the backend is explicitly in demo mode. Password-reset writes compare the active token and expiry inside the transaction that clears the token, changes the password, and revokes refresh sessions. The API returns no reset token in production. See the [deployment guide](deployment.md) for database and credential separation.

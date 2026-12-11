@@ -37,6 +37,32 @@ describe('Integration Tests — API Auth, RBAC, Privacy, Concurrency & Persisten
     expect(res.status).toBe(401);
   });
 
+  it('returns field-level validation issues for malformed login input', async () => {
+    const res = await request(app).post('/api/v1/auth/login').send({ email: 'not-an-email', password: '' });
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    expect(res.body.error.details.map(({ path }: { path: string }) => path)).toEqual(['email', 'password']);
+  });
+
+  it('consumes a password reset token at most once under concurrent requests', async () => {
+    const user = await prisma.user.create({
+      data: { email: 'reset-race-' + Date.now() + '@example.test', fullName: 'Fictional Reset Test', status: 'ACTIVE' },
+    });
+    try {
+      const issue = await request(app).post('/api/v1/auth/forgot-password').send({ email: user.email });
+      expect(issue.status).toBe(200);
+      const token = issue.body.data.devResetToken;
+      expect(token).toBeTruthy();
+      const results = await Promise.all([
+        request(app).post('/api/v1/auth/reset-password').send({ token, password: 'FirstPassword1' }),
+        request(app).post('/api/v1/auth/reset-password').send({ token, password: 'SecondPassword2' }),
+      ]);
+      expect(results.map((res) => res.status).sort()).toEqual([200, 400]);
+    } finally {
+      await prisma.user.delete({ where: { id: user.id } });
+    }
+  });
+
   it('prevents students and faculty from accessing Admin endpoints (RBAC)', async () => {
     const sRes = await request(app).get('/api/v1/admin/users').set('Authorization', `Bearer ${studentToken}`);
     expect(sRes.status).toBe(403);

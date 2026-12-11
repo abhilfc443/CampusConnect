@@ -25,6 +25,11 @@ test.describe('CampusConnect End-to-End Workflows', () => {
   test('0. Landing page renders and captures screenshot', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByText(/One intelligent workspace/i)).toBeVisible();
+    const preview = page.getByRole('group', { name: 'Workspace preview' });
+    await preview.getByRole('button', { name: 'Faculty' }).click();
+    await expect(preview.getByRole('button', { name: 'Faculty' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('img', { name: /faculty workspace/i })).toBeVisible();
+    await preview.getByRole('button', { name: 'Student' }).click();
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'landing-page.png'), fullPage: false });
   });
 
@@ -33,7 +38,7 @@ test.describe('CampusConnect End-to-End Workflows', () => {
     await loginAs(page, 'aarav.sharma@campusconnect.edu', 'Student@123');
     await expect(page.getByText(/Welcome, Aarav Sharma/i)).toBeVisible();
     await expect(page.getByText(/Overall Attendance/i)).toBeVisible();
-    await expect(page.getByText(/^\d+(?:\.\d+)?%$/)).toBeVisible();
+    await expect(page.getByText('Overall Attendance', { exact: true }).locator('../..').getByText(/^\d+(?:\.\d+)?%$/)).toBeVisible();
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'student-dashboard.png') });
 
     // 2. Student complaint submission
@@ -192,7 +197,7 @@ test.describe('CampusConnect End-to-End Workflows', () => {
 
     const overview = '**/api/v1/analytics/overview?days=*';
     await page.route(overview, (route) => route.fulfill({ status: 503, json: { success: false } }));
-    await page.getByRole('button', { name: 'View Analytics' }).click();
+    await page.getByRole('link', { name: 'View Analytics' }).click();
     await expect(page.getByRole('heading', { name: 'Campus Analytics & Reporting' })).toBeVisible();
     await expect(page.getByRole('alert')).toContainText('Analytics could not be loaded.');
     await page.unroute(overview);
@@ -200,6 +205,22 @@ test.describe('CampusConnect End-to-End Workflows', () => {
     await expect(page.getByText('Attendance Percentage Trend (%)')).toBeVisible();
     await page.getByLabel('Reporting period').selectOption('7');
     await expect(page.getByText('Messages Sent (7d)')).toBeVisible();
+  });
+
+  test('Demo defaults to dark, saves the light preference, and filters the weekly schedule', async ({ page }) => {
+    await loginAs(page, 'aarav.sharma@campusconnect.edu', 'Student@123');
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    const week = page.getByRole('group', { name: 'Day of the week' });
+    await week.getByRole('button', { name: 'Monday', exact: true }).click();
+    await expect(week.getByRole('button', { name: 'Monday', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText('Distributed Systems', { exact: true })).toBeVisible();
+    await week.getByRole('button', { name: 'Sunday', exact: true }).click();
+    await expect(page.getByText('No classes scheduled on Sunday.')).toBeVisible();
+    await page.getByRole('button', { name: 'Switch to light theme' }).click();
+    await expect(page.locator('html')).not.toHaveClass(/dark/);
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Welcome, Aarav Sharma' })).toBeVisible();
+    await expect(page.locator('html')).not.toHaveClass(/dark/);
   });
 
   test('12, 13: Mobile navigation and Role-based access restrictions', async ({ page }) => {

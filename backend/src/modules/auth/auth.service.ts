@@ -253,16 +253,15 @@ export async function activateInvitedAccount(params: {
 }
 
 export async function requestPasswordReset(email: string, ipAddress?: string) {
-  const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
-  const smtpConfigured = Boolean(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS);
+  const unavailable = {
+    message: 'Email delivery is unavailable. Contact your campus administrator for help resetting your password.',
+    smtpConfigured: false,
+    emailDispatched: false,
+  };
+  if (env.NODE_ENV === 'production') return unavailable;
 
-  if (!user || user.status !== AccountStatus.ACTIVE) {
-    return {
-      message: 'If an active account exists for this email, password reset instructions have been prepared.',
-      smtpConfigured,
-      emailDispatched: false,
-    };
-  }
+  const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
+  if (!user || user.status !== AccountStatus.ACTIVE) return unavailable;
 
   const rawResetToken = generateOpaqueToken(32);
   const resetExpiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
@@ -284,12 +283,9 @@ export async function requestPasswordReset(email: string, ipAddress?: string) {
   });
 
   return {
-    message: smtpConfigured
-      ? 'Password reset instructions have been queued via configured SMTP.'
-      : 'SMTP email service is not configured in this environment. Use the generated reset token below in development mode.',
-    smtpConfigured,
-    emailDispatched: false,
-    ...(env.NODE_ENV !== 'production' ? { devResetToken: rawResetToken } : {}),
+    ...unavailable,
+    message: 'A development reset token is available below.',
+    devResetToken: rawResetToken,
   };
 }
 
@@ -305,20 +301,23 @@ export async function resetPasswordWithToken(token: string, newPassword: string,
 
   const passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
 
-  await prisma.$transaction([
-    prisma.user.update({
-      where: { id: user.id },
-      data: {
-        passwordHash,
-        resetTokenHash: null,
-        resetExpiresAt: null,
+  await prisma.$transaction(async (tx) => {
+    const { count } = await tx.user.updateMany({
+      where: {
+        id: user.id,
+        status: AccountStatus.ACTIVE,
+        resetTokenHash: tokenHash,
+        resetExpiresAt: { gte: new Date() },
       },
-    }),
-    prisma.refreshSession.updateMany({
+      data: { passwordHash, resetTokenHash: null, resetExpiresAt: null },
+    });
+    if (!count) throw new AppError(400, 'Invalid or expired password reset token', 'INVALID_RESET_TOKEN');
+
+    await tx.refreshSession.updateMany({
       where: { userId: user.id, revokedAt: null },
       data: { revokedAt: new Date() },
-    }),
-  ]);
+    });
+  });
 
   await recordAuditLog({
     actorId: user.id,

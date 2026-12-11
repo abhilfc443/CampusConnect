@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, MessageSquareWarning, Plus, Search, Sparkles } from 'lucide-react';
-import { Badge, Button, Card, EmptyState, Input, Label, Select, Skeleton, Textarea } from '@/components/ui/primitives';
+import { Badge, Button, Card, EmptyState, Input, Label, LoadError, Select, Skeleton, Textarea } from '@/components/ui/primitives';
 import { Modal } from '@/components/ui/Modal';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
@@ -40,7 +40,7 @@ export const ComplaintsPage: React.FC = () => {
   const [files, setFiles] = useState<FileList | null>(null);
   const [aiNote, setAiNote] = useState<string | null>(null);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['complaints', search, statusFilter, categoryFilter],
     queryFn: async () => {
       const q = new URLSearchParams();
@@ -96,7 +96,7 @@ export const ComplaintsPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Complaints & Grievance Desk</h1>
+          <h1 className="page-heading">Complaints & Grievance Desk</h1>
           <p className="text-xs text-muted-foreground mt-1">
             {user?.role === 'ADMIN'
               ? 'Manage, assign, and monitor SLA resolution across all campus tickets'
@@ -112,7 +112,7 @@ export const ComplaintsPage: React.FC = () => {
       <div className="flex flex-wrap gap-3">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input className="pl-9" placeholder="Search ticket ID or title..." value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input aria-label="Search tickets" className="pl-9" placeholder="Search ticket ID or title..." value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <Select className="w-40" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
           <option value="">All Statuses</option>
@@ -131,7 +131,7 @@ export const ComplaintsPage: React.FC = () => {
         </Select>
       </div>
 
-      {isLoading ? (
+      {isError ? <LoadError title="Could not load tickets." retry={refetch} /> : isLoading ? (
         <div className="space-y-3"><Skeleton className="h-24" /><Skeleton className="h-24" /></div>
       ) : complaints.length === 0 ? (
         <EmptyState
@@ -199,13 +199,13 @@ export const ComplaintsPage: React.FC = () => {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label>Category</Label>
-              <Select value={category} onChange={(e) => setCategory(e.target.value as ComplaintCategory)}>
+              <Select aria-label="Category filter" value={category} onChange={(e) => setCategory(e.target.value as ComplaintCategory)}>
                 {CATEGORIES.map((c) => <option key={c} value={c}>{c.replace(/_/g, ' ')}</option>)}
               </Select>
             </div>
             <div>
               <Label>Priority</Label>
-              <Select value={priority} onChange={(e) => setPriority(e.target.value as ComplaintPriority)}>
+              <Select aria-label="Priority filter" value={priority} onChange={(e) => setPriority(e.target.value as ComplaintPriority)}>
                 <option value="LOW">LOW</option>
                 <option value="MEDIUM">MEDIUM</option>
                 <option value="HIGH">HIGH</option>

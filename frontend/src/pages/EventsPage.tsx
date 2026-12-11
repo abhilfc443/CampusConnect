@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { QRCodeSVG } from 'qrcode.react';
 import { BarChart2, CalendarDays, CheckCircle2, MapPin, Plus, QrCode, Search, Star, Users, XCircle } from 'lucide-react';
-import { Badge, Button, Card, CardContent, EmptyState, Input, Label, Select, Skeleton, Textarea } from '@/components/ui/primitives';
+import { Badge, Button, Card, CardContent, EmptyState, Input, Label, LoadError, Select, Skeleton, Textarea } from '@/components/ui/primitives';
 import { Modal } from '@/components/ui/Modal';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
@@ -47,7 +47,7 @@ export const EventsPage: React.FC = () => {
 
   const isStaff = user?.role === 'FACULTY' || user?.role === 'ADMIN';
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['events', view, search, category],
     queryFn: async () => {
       const q = new URLSearchParams();
@@ -172,7 +172,7 @@ export const EventsPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Campus Events</h1>
+          <h1 className="page-heading">Campus Events</h1>
           <p className="text-xs text-muted-foreground mt-1">Discover campus workshops, hackathons, cultural nights, and QR passes</p>
         </div>
         {isStaff && (
@@ -192,9 +192,9 @@ export const EventsPage: React.FC = () => {
         <div className="flex flex-wrap gap-2">
           <div className="relative w-56">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input className="pl-9" placeholder="Search events..." value={search} onChange={(e) => setSearch(e.target.value)} />
+            <Input aria-label="Search events" className="pl-9" placeholder="Search events..." value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
-          <Select className="w-36" value={category} onChange={(e) => setCategory(e.target.value)}>
+          <Select aria-label="Category filter" className="w-36" value={category} onChange={(e) => setCategory(e.target.value)}>
             <option value="">All Categories</option>
             <option value="Hackathon">Hackathon</option>
             <option value="Workshop">Workshop</option>
@@ -205,7 +205,7 @@ export const EventsPage: React.FC = () => {
         </div>
       </div>
 
-      {isLoading ? (
+      {isError ? <LoadError title="Could not load events." retry={refetch} /> : isLoading ? (
         <div className="grid gap-4 md:grid-cols-2"><Skeleton className="h-52" /><Skeleton className="h-52" /></div>
       ) : events.length === 0 ? (
         <EmptyState

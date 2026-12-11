@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -15,11 +15,124 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Skeleton } from '@/components/ui/primitives';
+import { ActionLink, Badge, Button, Card, CardContent, CardHeader, CardTitle, Skeleton } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
 import { apiRequest } from '@/lib/api';
 import { DAY_NAMES, formatDate, formatDateTime } from '@/lib/utils';
-import type { Announcement, CampusEvent, Complaint } from '@/types';
+import type { Announcement, CampusEvent, Complaint, NotificationItem } from '@/types';
+
+type Slot = { id: string; dayOfWeek: number; startTime: string; endTime: string; room: string; course: { code: string; name: string } };
+
+function WeeklySchedule({ slots }: { slots: Slot[] }) {
+  const [day, setDay] = useState(new Date().getDay() || 7);
+  const classes = slots.filter((slot) => slot.dayOfWeek === day);
+  return (
+    <>
+      <div className="mb-3 grid grid-cols-7 gap-1 rounded-xl bg-muted p-1" role="group" aria-label="Day of the week">
+        {DAY_NAMES.slice(1).map((name, index) => (
+          <button key={name} type="button" aria-label={name} aria-pressed={day === index + 1}
+            onClick={() => setDay(index + 1)}
+            className="min-h-10 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-sm">
+            {name.slice(0, 3)}
+          </button>
+        ))}
+      </div>
+      <div aria-live="polite">
+        {classes.length ? classes.map((slot) => (
+          <div key={slot.id} className="flex flex-wrap items-center gap-3 border-b py-3 last:border-b-0">
+            <div className="min-w-[5.25rem] rounded-lg bg-accent px-2 py-2 text-center text-xs font-semibold tabular-nums text-accent-foreground">
+              {slot.startTime}<span className="block text-[10px] font-medium">{slot.endTime}</span>
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">{slot.course.name}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{slot.course.code} · {slot.room}</p>
+            </div>
+          </div>
+        )) : <p className="py-4 text-sm text-muted-foreground">No classes scheduled on {DAY_NAMES[day]}.</p>}
+      </div>
+    </>
+  );
+}
+
+function Progress({ value, max, label }: { value: number; max: number; label: string }) {
+  return <progress className="workspace-progress" aria-label={label} value={value} max={max} />;
+}
+
+function AttendanceRing({ percentage }: { percentage: number | null }) {
+  if (percentage === null) return null;
+  return (
+    <div className="mb-5 flex items-center gap-4 rounded-xl border bg-muted/35 p-3" aria-label={'Overall attendance ' + percentage + '%'} role="img">
+      <div className="grid h-[4.5rem] w-[4.5rem] shrink-0 place-items-center rounded-full"
+        style={{ background: 'conic-gradient(var(--chart-primary) ' + percentage + '%, hsl(var(--muted)) 0)' }}>
+        <div className="grid h-14 w-14 place-items-center rounded-full bg-card text-sm font-bold tabular-nums">{percentage}%</div>
+      </div>
+      <div className="min-w-0">
+        <p className="text-sm font-semibold">Across recorded classes</p>
+        <p className="mt-1 text-xs text-muted-foreground">Present, late, and excused sessions count toward this rate.</p>
+      </div>
+    </div>
+  );
+}
+
+function DashboardInsights({ admin = false }: { admin?: boolean }) {
+  const query = useQuery({
+    queryKey: ['dashboard-insights', '30'],
+    queryFn: async () => (await apiRequest<{
+      attendanceTrend: Array<{ date: string; course: string; attendancePct: number }>;
+      departmentStats: Array<{ code: string; name: string; students: number; faculty: number }>;
+      assignmentSubmissionRates: Array<{ assignment: string; submitted: number; enrolled: number; ratePct: number | null }>;
+      complaintSummary: { open: number; resolved: number; avgResolutionHours: number | null };
+      engagement: { messagesSent: number; announcementsRead: number; eventCheckIns: number };
+    }>('/analytics/overview?days=30')).data,
+  });
+  const data = query.data;
+  const sessions = data?.attendanceTrend.slice(-6) ?? [];
+  return (
+    <div className="grid gap-5 lg:grid-cols-2">
+      <Card>
+        <CardHeader><CardTitle>Recent Attendance</CardTitle><p className="text-xs text-muted-foreground">Recorded sessions in the last 30 days</p></CardHeader>
+        <CardContent className="space-y-3">
+          <PanelStatus query={query} empty={!sessions.length} message="No attendance recorded in this period." />
+          {sessions.map((session, index) => (
+            <div key={session.date + session.course + index} className="grid grid-cols-[minmax(6rem,1fr)_2fr_auto] items-center gap-3 text-xs">
+              <span><strong>{session.course}</strong><span className="ml-1 text-muted-foreground">{session.date.slice(5)}</span></span>
+              <Progress label={session.course + ' attendance on ' + session.date} value={session.attendancePct} max={100} />
+              <span className="tabular-nums">{session.attendancePct}%</span>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader><CardTitle>{admin ? 'Department Directory' : 'Assignment Submissions'}</CardTitle></CardHeader>
+        <CardContent className="divide-y">
+          <PanelStatus query={query} empty={!(admin ? data?.departmentStats.length : data?.assignmentSubmissionRates.length)} message="No records to show." />
+          {admin ? data?.departmentStats.map((department) => (
+            <div key={department.code} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
+              <span className="font-medium">{department.name}</span>
+              <span className="text-xs text-muted-foreground">{department.students} students · {department.faculty} faculty</span>
+            </div>
+          )) : data?.assignmentSubmissionRates.slice(0, 5).map((assignment, index) => (
+            <div key={assignment.assignment + index} className="py-3">
+              <div className="mb-2 flex flex-wrap justify-between gap-2 text-xs"><span className="font-medium">{assignment.assignment}</span><span className="text-muted-foreground">{assignment.enrolled ? assignment.submitted + ' of ' + assignment.enrolled + ' submitted' : 'No enrollment'}</span></div>
+              {assignment.ratePct !== null && <Progress label={assignment.assignment + ' submission rate'} value={assignment.ratePct} max={100} />}
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+      {admin && data && <Card className="lg:col-span-2">
+        <CardHeader><CardTitle>Campus Engagement and Resolution</CardTitle><p className="text-xs text-muted-foreground">Last 30 days</p></CardHeader>
+        <CardContent className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {[
+            ['Event check-ins', data.engagement.eventCheckIns],
+            ['Announcement reads', data.engagement.announcementsRead],
+            ['Messages sent', data.engagement.messagesSent],
+            ['Average ticket resolution', data.complaintSummary.avgResolutionHours === null ? '—' : data.complaintSummary.avgResolutionHours + ' hr'],
+          ].map(([label, value]) => <div key={label} className="rounded-xl bg-muted p-4"><p className="text-xl font-semibold tabular-nums">{value}</p><p className="mt-1 text-xs text-muted-foreground">{label}</p></div>)}
+        </CardContent>
+      </Card>}
+    </div>
+  );
+}
 
 function PanelStatus({
   query,
@@ -53,38 +166,43 @@ const StudentDashboard: React.FC = () => {
   const { user } = useAuth();
 
   const attendanceQuery = useQuery({
-    queryKey: ['student-attendance'],
-    queryFn: async () => (await apiRequest<{ overallPercentage: number | null; subjects: Array<{ courseCode: string; courseName: string; percentage: number }> }>('/academics/attendance')).data,
+    queryKey: ['academics-attendance', 'dashboard'],
+    queryFn: async () => (await apiRequest<{ overallPercentage: number | null; subjects: Array<{ courseCode: string; courseName: string; percentage: number | null }> }>('/academics/attendance')).data,
   });
 
   const timetableQuery = useQuery({
-    queryKey: ['timetable'],
-    queryFn: async () => (await apiRequest<{ slots: Array<{ id: string; dayOfWeek: number; startTime: string; endTime: string; room: string; course: { code: string; name: string } }> }>('/academics/timetable')).data,
+    queryKey: ['academics-timetable', 'dashboard'],
+    queryFn: async () => (await apiRequest<{ slots: Slot[] }>('/academics/timetable')).data,
   });
 
   const assignmentsQuery = useQuery({
-    queryKey: ['assignments'],
+    queryKey: ['academics-assignments', 'dashboard'],
     queryFn: async () => (await apiRequest<{ assignments: Array<{ id: string; title: string; dueDate: string; course: { code: string }; submissions: unknown[] }> }>('/academics/assignments')).data,
   });
 
   const announcementsQuery = useQuery({
-    queryKey: ['announcements-preview'],
+    queryKey: ['announcements', 'dashboard'],
     queryFn: async () => (await apiRequest<{ announcements: Announcement[] }>('/announcements?limit=4')).data,
   });
 
   const eventsQuery = useQuery({
-    queryKey: ['events-preview'],
+    queryKey: ['events', 'dashboard'],
     queryFn: async () => apiRequest<{ events: CampusEvent[] }>('/events?upcoming=true&limit=3'),
   });
 
   const complaintsQuery = useQuery({
-    queryKey: ['complaints-preview'],
-    queryFn: async () => apiRequest<{ complaints: Complaint[] }>('/complaints?active=true&limit=1'),
+    queryKey: ['complaints', 'dashboard'],
+    queryFn: async () => apiRequest<{ complaints: Complaint[] }>('/complaints?active=true&limit=3'),
   });
 
   const resourcesQuery = useQuery({
-    queryKey: ['resources-preview'],
+    queryKey: ['academics-resources', 'dashboard'],
     queryFn: async () => (await apiRequest<{ resources: Array<{ id: string; title: string; category: string; course: { code: string } }> }>('/academics/resources')).data,
+  });
+
+  const activityQuery = useQuery({
+    queryKey: ['notifications'],
+    queryFn: async () => (await apiRequest<{ notifications: NotificationItem[]; unreadCount: number }>('/notifications?limit=15')).data,
   });
 
   const { data: attendance } = attendanceQuery;
@@ -94,50 +212,54 @@ const StudentDashboard: React.FC = () => {
   const { data: resources } = resourcesQuery;
   const events = eventsQuery.data?.data;
 
-  const pendingAssignments = (assignments?.assignments ?? []).filter((a) => a.submissions.length === 0);
+  const pendingAssignments = (assignments?.assignments ?? []).filter((a) => a.submissions.length === 0)
+    .sort((first, second) => Date.parse(first.dueDate) - Date.parse(second.dueDate));
+  const totalAssignments = assignments?.assignments.length ?? 0;
+  const completedAssignments = totalAssignments - pendingAssignments.length;
 
 
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-primary/15 bg-gradient-to-br from-primary/10 via-card to-card p-5 sm:flex-row sm:items-center sm:p-7">
+      <div className="workspace-hero flex flex-col justify-between gap-5 xl:flex-row xl:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Welcome, {user?.fullName}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
+          <p className="workspace-label mb-2 text-violet-200">Student portal</p>
+          <h1 className="page-heading lg:text-4xl">Welcome, {user?.fullName}</h1>
+          <p className="mt-2 text-sm text-violet-100">
             {user?.studentProfile?.department.name} · {user?.studentProfile?.semester.name} · Roll No:{' '}
-            <span className="font-medium text-foreground">{user?.studentProfile?.rollNumber}</span>
+            <span className="font-medium text-white">{user?.studentProfile?.rollNumber}</span>
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link to="/complaints?new=1"><Button size="sm" variant="outline">Submit Complaint</Button></Link>
-          <Link to="/ai-assistant"><Button size="sm" className="gap-1.5"><Sparkles className="h-3.5 w-3.5" />Ask CampusAI</Button></Link>
+          <ActionLink to="/complaints?new=1" variant="outline" className="workspace-hero-action">Submit Complaint</ActionLink>
+          <ActionLink to="/ai-assistant" className="workspace-hero-action bg-violet-200 text-violet-950 hover:bg-violet-100"><Sparkles className="h-4 w-4" />Ask CampusAI</ActionLink>
         </div>
       </div>
 
       {/* KPI Strip */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 min-[360px]:grid-cols-2 lg:grid-cols-4">
         <Card>
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <CardContent className="p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
               <span>Overall Attendance</span>
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              <span className="metric-icon metric-icon-emerald" aria-hidden="true"><CheckCircle2 size={17} /></span>
             </div>
             {attendanceQuery.isPending ? (
               <Skeleton className="h-8 w-20 mt-2" />
             ) : (
-              <p className="mt-2 text-2xl font-bold">{attendanceQuery.isError || attendance?.overallPercentage == null ? '—' : attendance.overallPercentage + '%'}</p>
+              <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{attendanceQuery.isError || attendance?.overallPercentage == null ? '—' : attendance.overallPercentage + '%'}</p>
             )}
             <p className="text-[11px] text-muted-foreground mt-1">{attendanceQuery.isError ? 'Attendance unavailable' : attendance?.overallPercentage === null ? 'No sessions recorded' : 'Minimum required: 75%'}</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <CardContent className="p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
               <span>Pending Assignments</span>
-              <ClipboardList className="h-4 w-4 text-indigo-600" />
+              <span className="metric-icon metric-icon-violet" aria-hidden="true"><ClipboardList size={17} /></span>
             </div>
-            <p className="mt-2 text-2xl font-bold">{assignments && !assignmentsQuery.isError ? pendingAssignments.length : '—'}</p>
+            <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{assignments && !assignmentsQuery.isError ? pendingAssignments.length : '—'}</p>
             <Link to="/academics?tab=assignments" className="text-[11px] text-primary hover:underline mt-1 inline-block">
               View coursework →
             </Link>
@@ -145,12 +267,12 @@ const StudentDashboard: React.FC = () => {
         </Card>
 
         <Card>
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <CardContent className="p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
               <span>Active Complaints</span>
-              <MessageSquareWarning className="h-4 w-4 text-amber-600" />
+              <span className="metric-icon metric-icon-amber" aria-hidden="true"><MessageSquareWarning size={17} /></span>
             </div>
-            <p className="mt-2 text-2xl font-bold">{complaintsQuery.isError ? '—' : String(complaintsQuery.data?.meta?.total ?? '—')}</p>
+            <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{complaintsQuery.isError ? '—' : String(complaintsQuery.data?.meta?.total ?? '—')}</p>
             <Link to="/complaints" className="text-[11px] text-primary hover:underline mt-1 inline-block">
               Track tickets →
             </Link>
@@ -158,15 +280,56 @@ const StudentDashboard: React.FC = () => {
         </Card>
 
         <Card>
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <CardContent className="p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
               <span>Upcoming Events</span>
-              <CalendarDays className="h-4 w-4 text-indigo-600" />
+              <span className="metric-icon metric-icon-violet" aria-hidden="true"><CalendarDays size={17} /></span>
             </div>
-            <p className="mt-2 text-2xl font-bold">{eventsQuery.isError ? '—' : String(eventsQuery.data?.meta?.total ?? '—')}</p>
+            <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{eventsQuery.isError ? '—' : String(eventsQuery.data?.meta?.total ?? '—')}</p>
             <Link to="/events" className="text-[11px] text-primary hover:underline mt-1 inline-block">
               Discover events →
             </Link>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
+        <Card>
+          <CardHeader className="flex-row items-center justify-between gap-2">
+            <CardTitle>Assignment Deadlines</CardTitle>
+            <Link to="/academics?tab=assignments" className="shrink-0 text-xs text-primary hover:underline">All assignments</Link>
+          </CardHeader>
+          <CardContent>
+            <PanelStatus query={assignmentsQuery} empty={!pendingAssignments.length} message="No outstanding assignments." />
+            {totalAssignments > 0 && <>
+              <div className="mb-2 flex justify-between gap-2 text-xs text-muted-foreground"><span>Submitted coursework</span><strong className="text-foreground">{completedAssignments} of {totalAssignments}</strong></div>
+              <Progress value={completedAssignments} max={totalAssignments} label="Coursework submitted" />
+            </>}
+            <div className="mt-2 divide-y">
+              {pendingAssignments.slice(0, 3).map((assignment) => {
+                const hours = (Date.parse(assignment.dueDate) - Date.now()) / 3_600_000;
+                return <div key={assignment.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                  <div><p className="text-sm font-semibold">{assignment.title}</p><p className="mt-1 text-xs text-muted-foreground">{assignment.course.code} · {formatDateTime(assignment.dueDate)}</p></div>
+                  <Badge variant={hours < 0 ? 'danger' : hours <= 48 ? 'warning' : 'neutral'}>{hours < 0 ? 'Overdue' : hours <= 48 ? 'Due soon' : 'Upcoming'}</Badge>
+                </div>;
+              })}
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex-row items-center justify-between gap-2">
+            <CardTitle>Attendance by Course</CardTitle>
+            <Link to="/academics?tab=attendance" className="shrink-0 text-xs text-primary hover:underline">View records</Link>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <PanelStatus query={attendanceQuery} empty={!attendance?.subjects.length} message="No course attendance records." />
+            {attendance && <AttendanceRing percentage={attendance.overallPercentage} />}
+            {attendance?.subjects.map((course) => (
+              <div key={course.courseCode} className="space-y-2">
+                <div className="flex justify-between gap-3 text-xs"><span><strong>{course.courseCode}</strong> · {course.courseName}</span><span className="shrink-0 tabular-nums text-muted-foreground">{course.percentage === null ? 'No sessions' : course.percentage + '%'}</span></div>
+                {course.percentage !== null && <Progress value={course.percentage} max={100} label={course.courseCode + ' attendance'} />}
+              </div>
+            ))}
           </CardContent>
         </Card>
       </div>
@@ -176,27 +339,12 @@ const StudentDashboard: React.FC = () => {
         {/* Timetable & Subject Attendance */}
         <Card className="lg:col-span-2">
           <CardHeader className="flex-row items-center justify-between">
-            <CardTitle className="flex items-center gap-2"><Clock className="h-4 w-4 text-indigo-600" />Weekly Class Schedule</CardTitle>
+            <CardTitle className="flex items-center gap-2"><span className="metric-icon metric-icon-emerald" aria-hidden="true"><Clock size={17} /></span>Weekly Class Schedule</CardTitle>
             <Link to="/academics?tab=timetable" className="text-xs text-primary hover:underline">Full Academics</Link>
           </CardHeader>
           <CardContent>
-            <div className="divide-y">
-              <PanelStatus query={timetableQuery} empty={!timetable?.slots.length} message="No scheduled classes." />
-            {(timetable?.slots ?? []).slice(0, 6).map((slot) => (
-                <div key={slot.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
-                  <div>
-                    <span className="font-semibold text-foreground">{slot.course.code}</span>{' '}
-                    <span className="text-muted-foreground">— {slot.course.name}</span>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <Badge variant="neutral">{DAY_NAMES[slot.dayOfWeek]}</Badge>
-                    <span className="text-muted-foreground">{slot.startTime}–{slot.endTime}</span>
-                    <Badge variant="default">{slot.room}</Badge>
-                  </div>
-                </div>
-              ))}
-
-            </div>
+            <PanelStatus query={timetableQuery} empty={!timetable?.slots.length} message="No scheduled classes." />
+            {timetable?.slots.length ? <WeeklySchedule slots={timetable.slots} /> : null}
           </CardContent>
         </Card>
 
@@ -270,6 +418,32 @@ const StudentDashboard: React.FC = () => {
           </CardContent>
         </Card>
       </div>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Card>
+          <CardHeader><CardTitle>Active Tickets</CardTitle></CardHeader>
+          <CardContent className="divide-y">
+            <PanelStatus query={complaintsQuery} empty={!complaintsQuery.data?.data.complaints.length} message="No active requests." />
+            {complaintsQuery.data?.data.complaints.map((ticket) => (
+              <Link key={ticket.id} to={'/complaints/' + ticket.id} className="flex flex-wrap items-center justify-between gap-2 py-3 hover:text-primary">
+                <span className="text-sm font-medium">{ticket.title}<small className="mt-1 block text-xs text-muted-foreground">{ticket.ticketNumber}</small></span>
+                <Badge variant={ticket.isOverdue ? 'danger' : 'default'}>{ticket.status.replace(/_/g, ' ')}</Badge>
+              </Link>
+            ))}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader><CardTitle>Recent Activity</CardTitle></CardHeader>
+          <CardContent className="divide-y">
+            <PanelStatus query={activityQuery} empty={!activityQuery.data?.notifications.length} message="No recent activity." />
+            {activityQuery.data?.notifications.slice(0, 4).map((item) => (
+              <div key={item.id} className="flex items-baseline justify-between gap-3 py-3 text-sm">
+                {item.link ? <Link className="font-medium hover:text-primary" to={item.link}>{item.title}</Link> : <span>{item.title}</span>}
+                <span className="shrink-0 text-xs text-muted-foreground">{formatDate(item.createdAt)}</span>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 };
@@ -283,13 +457,13 @@ const FacultyDashboard: React.FC = () => {
   });
 
   const assignmentsQuery = useQuery({
-    queryKey: ['faculty-assignments'],
+    queryKey: ['academics-assignments', 'dashboard'],
     queryFn: async () => (await apiRequest<{ assignments: Array<{ id: string; title: string; dueDate: string; course: { code: string }; submissions: Array<{ marks: number | null }> }> }>('/academics/assignments')).data,
   });
 
   const timetableQuery = useQuery({
-    queryKey: ['timetable'],
-    queryFn: async () => (await apiRequest<{ slots: Array<{ id: string; dayOfWeek: number; startTime: string; endTime: string; room: string; course: { code: string; name: string } }> }>('/academics/timetable')).data,
+    queryKey: ['academics-timetable', 'dashboard'],
+    queryFn: async () => (await apiRequest<{ slots: Slot[] }>('/academics/timetable')).data,
   });
 
   const { data: courses } = coursesQuery;
@@ -302,49 +476,52 @@ const FacultyDashboard: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-primary/15 bg-gradient-to-br from-primary/10 via-card to-card p-5 sm:flex-row sm:items-center sm:p-7">
+      <div className="workspace-hero flex flex-col justify-between gap-5 xl:flex-row xl:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Faculty Workspace</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
+          <p className="workspace-label mb-2 text-violet-200">Teaching & coursework</p>
+          <h1 className="page-heading lg:text-4xl">Faculty Workspace</h1>
+          <p className="mt-2 text-sm text-violet-100">
             {user?.fullName} · {user?.facultyProfile?.designation} · {user?.facultyProfile?.department.name}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link to="/academics?tab=attendance"><Button size="sm">Record Attendance</Button></Link>
-          <Link to="/analytics"><Button size="sm" variant="outline">View Analytics</Button></Link>
+          <ActionLink to="/academics?tab=attendance" className="workspace-hero-action bg-violet-200 text-violet-950 hover:bg-violet-100">Record Attendance</ActionLink>
+          <ActionLink to="/announcements" variant="outline" className="workspace-hero-action">Announcements</ActionLink>
+          <ActionLink to="/analytics" variant="outline" className="workspace-hero-action">View Analytics</ActionLink>
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3">
         <Card>
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <CardContent className="p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
               <span>Assigned Courses</span>
-              <BookOpen className="h-4 w-4 text-indigo-600" />
+              <span className="metric-icon metric-icon-violet" aria-hidden="true"><BookOpen size={17} /></span>
             </div>
-            <p className="mt-2 text-2xl font-bold">{coursesQuery.isError ? '—' : courses?.courses.length ?? '—'}</p>
+            <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{coursesQuery.isError ? '—' : courses?.courses.length ?? '—'}</p>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <CardContent className="p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
               <span>Pending Submissions to Grade</span>
               <ClipboardList className="h-4 w-4 text-amber-600" />
             </div>
-            <p className="mt-2 text-2xl font-bold">{assignments && !assignmentsQuery.isError ? pendingToGrade : '—'}</p>
+            <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{assignments && !assignmentsQuery.isError ? pendingToGrade : '—'}</p>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <CardContent className="p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
               <span>Weekly Teaching Slots</span>
               <Clock className="h-4 w-4 text-emerald-600" />
             </div>
-            <p className="mt-2 text-2xl font-bold">{timetableQuery.isError ? '—' : timetable?.slots.length ?? '—'}</p>
+            <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{timetableQuery.isError ? '—' : timetable?.slots.length ?? '—'}</p>
           </CardContent>
         </Card>
       </div>
 
+      <DashboardInsights />
       <Card>
         <CardHeader className="flex-row items-center justify-between">
           <CardTitle>Grading Queue</CardTitle>
@@ -371,7 +548,7 @@ const FacultyDashboard: React.FC = () => {
                 <div>
                   <p className="text-sm font-semibold">{c.code} — {c.name}</p>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    {c._count?.enrollments ?? 0} enrolled students · {c._count?.assignments ?? 0} assignments
+                    {c._count ? c._count.enrollments + ' enrolled students · ' + c._count.assignments + ' assignments' : 'Course roster available in Academics'}
                   </p>
                 </div>
                 <Link to="/academics"><Button size="sm" variant="outline">Manage</Button></Link>
@@ -384,12 +561,7 @@ const FacultyDashboard: React.FC = () => {
           <CardHeader><CardTitle>Teaching Schedule</CardTitle></CardHeader>
           <CardContent className="divide-y">
             <PanelStatus query={timetableQuery} empty={!timetable?.slots.length} message="No scheduled classes." />
-            {(timetable?.slots ?? []).map((slot) => (
-              <div key={slot.id} className="py-2.5 flex items-center justify-between text-xs">
-                <span className="font-medium">{slot.course.code} · {slot.course.name}</span>
-                <span className="text-muted-foreground">{DAY_NAMES[slot.dayOfWeek]} {slot.startTime}–{slot.endTime} ({slot.room})</span>
-              </div>
-            ))}
+            {timetable?.slots.length ? <WeeklySchedule slots={timetable.slots} /> : null}
           </CardContent>
         </Card>
       </div>
@@ -424,18 +596,19 @@ const AdminDashboard: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-primary/15 bg-gradient-to-br from-primary/10 via-card to-card p-5 sm:flex-row sm:items-center sm:p-7">
+      <div className="workspace-hero flex flex-col justify-between gap-5 xl:flex-row xl:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Campus Administration Control Center</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Real-time operational overview across users, events, and grievance SLAs</p>
+          <p className="workspace-label mb-2 text-violet-200">Campus operations</p>
+          <h1 className="page-heading lg:text-4xl">Campus Administration Control Center</h1>
+          <p className="mt-2 text-sm text-violet-100">Real-time operational overview across users, events, and grievance SLAs</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link to="/admin"><Button size="sm" className="gap-1.5"><ShieldCheck className="h-3.5 w-3.5" />Manage Campus</Button></Link>
-          <Link to="/analytics"><Button size="sm" variant="outline">Full Analytics</Button></Link>
+          <ActionLink to="/admin" className="workspace-hero-action bg-violet-200 text-violet-950 hover:bg-violet-100"><ShieldCheck className="h-4 w-4" />Manage Campus</ActionLink>
+          <ActionLink to="/analytics" variant="outline" className="workspace-hero-action">Full Analytics</ActionLink>
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 min-[360px]:grid-cols-2 lg:grid-cols-4">
         {[
           { label: 'Active Students', value: m?.totalStudents ?? 0, sub: `${m?.departmentsCount ?? 0} departments`, icon: Users },
           { label: 'Active Faculty', value: m?.totalFaculty ?? 0, sub: `${m?.activeUsers ?? 0} total active users`, icon: BookOpen },
@@ -445,18 +618,20 @@ const AdminDashboard: React.FC = () => {
           const Icon = card.icon;
           return (
             <Card key={card.label}>
-              <CardContent className="p-5">
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <CardContent className="p-4 sm:p-5">
+                <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
                   <span>{card.label}</span>
-                  <Icon className="h-4 w-4 text-indigo-600" />
+                  <span className="metric-icon metric-icon-violet" aria-hidden="true"><Icon size={17} /></span>
                 </div>
-                {isPending ? <Skeleton className="h-8 w-24 mt-2" /> : <p className="mt-2 text-2xl font-bold">{m && !overviewQuery.isError ? card.value : '—'}</p>}
+                {isPending ? <Skeleton className="h-8 w-24 mt-2" /> : <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{m && !overviewQuery.isError ? card.value : '—'}</p>}
                 <p className="text-[11px] text-muted-foreground mt-1">{m && !overviewQuery.isError && card.sub}</p>
               </CardContent>
             </Card>
           );
         })}
       </div>
+
+      <DashboardInsights admin />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
@@ -467,7 +642,7 @@ const AdminDashboard: React.FC = () => {
           <CardContent className="space-y-2.5">
             <PanelStatus query={overviewQuery} empty={!data?.recentComplaints.length} message="No recent complaints." />
             {(data?.recentComplaints ?? []).map((c) => (
-              <Link key={c.id} to={`/complaints/${c.id}`} className="flex items-center justify-between rounded-lg border p-3 hover:bg-muted/50 transition-colors">
+              <Link key={c.id} to={`/complaints/${c.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 hover:bg-muted/50 transition-colors">
                 <div className="min-w-0">
                   <p className="text-xs font-semibold truncate">{c.ticketNumber} · {c.title}</p>
                 </div>
@@ -488,7 +663,7 @@ const AdminDashboard: React.FC = () => {
           <CardContent className="divide-y">
             <PanelStatus query={overviewQuery} empty={!data?.recentAuditLogs.length} message="No audit activity yet." />
             {(data?.recentAuditLogs ?? []).slice(0, 6).map((log) => (
-              <div key={log.id} className="py-2.5 flex items-center justify-between text-xs">
+              <div key={log.id} className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div>
                   <span className="font-semibold">{log.action}</span>{' '}
                   <span className="text-muted-foreground">({log.entityType})</span>

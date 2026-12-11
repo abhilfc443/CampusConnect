@@ -61,23 +61,15 @@ See [docs/architecture.md](docs/architecture.md) and [docs/testing-and-erd.md](d
 
 ## 5. Application Screenshots
 
-*(Captured from the live running application via Playwright)*
+The product images use the running application against a database of fictional campus records.
 
-| Landing Page | Student Dashboard |
-| --- | --- |
-| ![Landing Page](docs/screenshots/landing-page.png) | ![Student Dashboard](docs/screenshots/student-dashboard.png) |
+![CampusConnect landing page](docs/screenshots/release/landing.webp)
 
-| Faculty Academics | Event QR Check-In Pass |
-| --- | --- |
-| ![Faculty Academics](docs/screenshots/faculty-academics.png) | ![Event QR Pass](docs/screenshots/event-qr-pass.png) |
+| Student workspace | Faculty workspace | Administrator workspace |
+| --- | --- | --- |
+| ![Student dashboard](frontend/public/product/student.webp) | ![Faculty dashboard](frontend/public/product/faculty.webp) | ![Administrator dashboard](frontend/public/product/administrator.webp) |
 
-| Real-Time Messaging | CampusAI Assistant |
-| --- | --- |
-| ![Real-Time Messaging](docs/screenshots/realtime-messaging.png) | ![CampusAI](docs/screenshots/campus-ai.png) |
-
-| Analytics Dashboard |
-| --- |
-| ![Analytics Dashboard](docs/screenshots/analytics-dashboard.png) |
+[Browse the full screenshot gallery](docs/screenshots/release/README.md).
 
 ---
 
@@ -93,9 +85,9 @@ See [docs/architecture.md](docs/architecture.md) and [docs/testing-and-erd.md](d
 cp .env.example .env
 
 # 2. Install root, backend, and frontend dependencies
-npm install
-npm --prefix backend install
-npm --prefix frontend install
+npm ci
+npm --prefix backend ci
+npm --prefix frontend ci
 
 # 3. Start PostgreSQL (if not using an external/Docker Postgres instance)
 npm run db:local
@@ -122,7 +114,7 @@ docker compose up --build
 
 ## 7. Demo Accounts (Fictional Demonstration Data)
 
-All accounts below use fictional profiles and records. Seed a disposable database only. An existing demo database can be reset with `RESET_DEMO_DATA=true` when running the seed command. Reset replaces its records. Set `DEMO_MODE=true` on the demo backend to display a demo-data badge in analytics. For a production-built frontend connected to an isolated demo database, set `VITE_DEMO_MODE=true` to show the demo login panel.
+All accounts below use fictional profiles and records. Demo builds default to dark mode and retain a user’s theme selection. Seed a disposable database only. An existing demo database can be reset with `RESET_DEMO_DATA=true` when running the seed command. Reset replaces its records. Set `DEMO_MODE=true` on the demo backend to display a demo-data badge in analytics. For a production-built frontend connected to an isolated demo database, set `VITE_DEMO_MODE=true` to show the demo login panel.
 
 Demo accounts:
 
@@ -136,38 +128,39 @@ Demo accounts:
 
 ## 8. Environment Variables
 
-See `.env.example` for the complete template:
+See [the environment template](.env.example) for local defaults.
 - `DATABASE_URL`: PostgreSQL connection string (compatible with Docker, local PostgreSQL, Neon, and Supabase).
 - `JWT_ACCESS_SECRET` & `JWT_REFRESH_SECRET`: Strong secrets used for signing access tokens and verifying sessions.
 - `FRONTEND_URL`: Allowed CORS origin for API and Socket.IO (`http://localhost:5173` in development).
 - `GEMINI_API_KEY` *(optional)*: Server-side Gemini API key. If omitted, CampusAI and complaint classification use grounded retrieval and deterministic heuristic fallbacks.
-- `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` *(optional)*: External email delivery credentials.
+- `SMTP_*` variables are reserved for a future mail transport. See the deployment guide for password-reset delivery requirements.
 
 ---
 
 ## 9. Testing
 
 ```bash
-# Backend Unit + Supertest Integration Tests
-npm --prefix backend test
+# Backend unit and Supertest tests use a migrated and seeded test database.
+# Export DATABASE_URL for that database when it differs from your local .env.
+npm run test:backend
 
 # Frontend Component Unit Tests
 npm --prefix frontend test
 
-# Playwright End-to-End Suite (requires API + Frontend running)
-npx playwright test
+# Browser scenarios require a running frontend and API with a disposable demo database.
+npm run test:e2e
+
+# TypeScript and production bundles
+npm run build
 ```
 
 ---
 
+Use `PLAYWRIGHT_BASE_URL` for a separate test instance, `PLAYWRIGHT_CHROMIUM_PATH` to select a local Chromium binary, and `E2E_SCREENSHOT_DIR` to redirect captured images. By default, Playwright uses installed Google Chrome.
+
 ## 10. Deployment Guide
 
-- **Frontend (Vercel)**: Deploy `frontend/` using `frontend/vercel.json` SPA rewrites and set `VITE_API_URL=https://api.example.edu/api/v1` and `VITE_SOCKET_URL=https://api.example.edu`. Use HTTPS frontend and API domains under the same site (for example, `campus.example.edu` and `api.example.edu`) so the refresh cookie works across page reloads. The supplied Docker frontend also supports a same-origin API and Socket.IO proxy.
-- **Backend (Render)**: Deploy using root `render.yaml` (`rootDir: backend`, `npm run build`, `npm run prisma:deploy && npm start`, health check `/api/v1/health`).
-- **Database (Neon / Supabase)**: Provision PostgreSQL and provide a connection with migration privileges as `DATABASE_URL`. Use a direct connection when the provider’s pooler cannot run Prisma migrations.
-- Set `FRONTEND_URL` to the exact HTTPS origin of the web app and configure two distinct generated JWT secrets. Mount persistent storage for uploads if the deployment must retain attachments across restarts. Reserve demo accounts for an isolated environment.
-- To provision the first administrator, run `npm run admin:bootstrap` from the built backend with `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_NAME` set. Run it in a private shell after migration and open the one-hour activation link privately to set the password. Capture the link before closing the shell.
-- After rollout, verify `/api/v1/health`, sign in with a provisioned account and reload the dashboard, send a real-time message, and upload and download an attachment.
+The [deployment guide](docs/deployment.md) covers Vercel, Render, Neon, first-admin activation, demo isolation, Gemini configuration, password-reset delivery, and staging checks.
 
 ---
 
@@ -182,7 +175,7 @@ npx playwright test
 ### Known Limitations
 - Local file uploads reside on local disk (`backend/uploads/`) unless replaced with S3/R2 object storage for multi-instance horizontal scaling.
 - CampusAI retrieval uses PostgreSQL keyword/term scoring rather than vector embeddings (`pgvector`).
-- Password reset currently issues tokens without delivering email. Development can expose the token for local testing. Production requires an email delivery integration for self-service password resets.
+- Development supports locally issued reset tokens. Hosted production requires an email delivery integration for self-service password resets. Until then, the reset screen directs users to their campus administrator.
 
 ---
 
@@ -190,4 +183,3 @@ npx playwright test
 - Upgrade `DocumentChunk` retrieval to `pgvector` semantic embeddings.
 - Add S3/Cloudflare R2 signed URL storage adapter for uploads.
 - Add automated scheduled digest emails when an SMTP/Resend provider is configured.
-- Add route-level code splitting for Recharts and heavy admin modules.

@@ -272,7 +272,7 @@ export const AdminPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
+        <h1 className="page-heading flex items-center gap-2">
           <ShieldCheck className="h-5 w-5 text-indigo-600" />Campus Administration
         </h1>
         <p className="text-xs text-muted-foreground mt-1">Manage users, departments, courses, timetables, CampusAI knowledge base, and audit logs</p>
@@ -289,7 +289,7 @@ export const AdminPage: React.FC = () => {
             ['settings', 'Settings & Audit Logs'],
           ] as const
         ).map(([k, label]) => (
-          <Button key={k} size="sm" variant={tab === k ? 'default' : 'ghost'} onClick={() => setTab(k)}>
+          <Button key={k} size="sm" aria-pressed={tab === k} variant={tab === k ? 'default' : 'ghost'} onClick={() => setTab(k)}>
             {label}
           </Button>
         ))}
@@ -301,9 +301,9 @@ export const AdminPage: React.FC = () => {
             <div className="flex flex-wrap gap-2">
               <div className="relative w-60">
                 <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input className="pl-9" placeholder="Search name, email, roll no..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+                <Input aria-label="Search users" className="pl-9" placeholder="Search name, email, roll no..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
               </div>
-              <Select className="w-36" value={roleFilter} onChange={(e) => { setRoleFilter(e.target.value); setPage(1); }}>
+              <Select aria-label="Filter users by role" className="w-36" value={roleFilter} onChange={(e) => { setRoleFilter(e.target.value); setPage(1); }}>
                 <option value="">All Roles</option>
                 <option value="STUDENT">Student</option>
                 <option value="FACULTY">Faculty</option>
@@ -325,7 +325,7 @@ export const AdminPage: React.FC = () => {
           </div>
 
           <Card className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table aria-label="Campus users" className="w-full min-w-[40rem] text-left text-sm">
               <thead className="border-b bg-muted/40 text-muted-foreground">
                 <tr>
                   <th className="px-4 py-3 font-medium">Name</th>

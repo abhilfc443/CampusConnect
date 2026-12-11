@@ -39,7 +39,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       <div
         aria-live="polite"
         aria-atomic="true"
-        className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 w-full max-w-sm pointer-events-none px-4 sm:px-0"
+        className="pointer-events-none fixed inset-x-4 bottom-4 z-[60] flex flex-col gap-2 sm:left-auto sm:w-96"
       >
         {items.map((item) => (
           <div
@@ -51,9 +51,9 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               item.variant === 'success' && 'border-emerald-300 dark:border-emerald-800'
             )}
           >
-            {item.variant === 'success' && <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />}
-            {item.variant === 'error' && <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />}
-            {item.variant === 'info' && <Info className="h-5 w-5 text-indigo-600 shrink-0 mt-0.5" />}
+            {item.variant === 'success' && <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-300 shrink-0 mt-0.5" />}
+            {item.variant === 'error' && <AlertCircle className="h-5 w-5 text-red-600 dark:text-red-300 shrink-0 mt-0.5" />}
+            {item.variant === 'info' && <Info className="h-5 w-5 text-primary shrink-0 mt-0.5" />}
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-foreground">{item.title}</p>
               {item.description && <p className="text-xs text-muted-foreground mt-0.5">{item.description}</p>}

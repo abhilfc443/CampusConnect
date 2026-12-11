@@ -38,7 +38,7 @@ export const ActivateAccountPage: React.FC = () => {
       <div className="mx-auto w-full max-w-md space-y-5">
         <div className="flex flex-col items-center text-center">
           <Link to="/" className="mb-3"><Logo /></Link>
-          <h1 className="text-xl font-bold">Activate Invited Account</h1>
+          <h1 className="page-heading">Activate Invited Account</h1>
           <p className="text-xs text-muted-foreground mt-1">Enter your invitation token and set a strong password.</p>
         </div>
         <Card className="p-6">
@@ -72,10 +72,13 @@ export const ActivateAccountPage: React.FC = () => {
 export const ForgotPasswordPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const [result, setResult] = useState<{ message: string; devResetToken?: string } | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
+    setResult(null);
     setLoading(true);
     try {
       const res = await apiRequest<{ message: string; devResetToken?: string }>('/auth/forgot-password', {
@@ -83,6 +86,8 @@ export const ForgotPasswordPage: React.FC = () => {
         body: JSON.stringify({ email }),
       });
       setResult(res.data);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'Unable to request a password reset.');
     } finally {
       setLoading(false);
     }
@@ -93,8 +98,8 @@ export const ForgotPasswordPage: React.FC = () => {
       <div className="mx-auto w-full max-w-md space-y-5">
         <div className="flex flex-col items-center text-center">
           <Link to="/" className="mb-3"><Logo /></Link>
-          <h1 className="text-xl font-bold">Reset Password</h1>
-          <p className="text-xs text-muted-foreground mt-1">Request a password reset token for your active account.</p>
+          <h1 className="page-heading">Reset Password</h1>
+          <p className="text-xs text-muted-foreground mt-1">Use your campus email to request help accessing your account.</p>
         </div>
         <Card className="p-6 space-y-4">
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -106,6 +111,7 @@ export const ForgotPasswordPage: React.FC = () => {
               {loading ? 'Processing...' : 'Request Reset Token'}
             </Button>
           </form>
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           {result && (
             <div className="rounded-lg border bg-muted/50 p-3 text-xs space-y-2">
               <p>{result.message}</p>
@@ -164,7 +170,7 @@ export const ResetPasswordPage: React.FC = () => {
       <div className="mx-auto w-full max-w-md space-y-5">
         <div className="flex flex-col items-center text-center">
           <Link to="/" className="mb-3"><Logo /></Link>
-          <h1 className="text-xl font-bold">Set New Password</h1>
+          <h1 className="page-heading">Set New Password</h1>
         </div>
         <Card className="p-6">
           <form onSubmit={handleSubmit} className="space-y-4">

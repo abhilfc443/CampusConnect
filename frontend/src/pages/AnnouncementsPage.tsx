@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bookmark, Check, Megaphone, Pin, Plus, Search, Sparkles } from 'lucide-react';
-import { Badge, Button, Card, EmptyState, Input, Label, Select, Skeleton, Textarea } from '@/components/ui/primitives';
+import { Badge, Button, Card, EmptyState, Input, Label, LoadError, Select, Skeleton, Textarea } from '@/components/ui/primitives';
 import { Modal } from '@/components/ui/Modal';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
@@ -32,7 +32,7 @@ export const AnnouncementsPage: React.FC = () => {
 
   const canPublish = user?.role === 'ADMIN' || user?.role === 'FACULTY';
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['announcements', search, priority, bookmarkedOnly],
     queryFn: async () => {
       const q = new URLSearchParams();
@@ -101,7 +101,7 @@ export const AnnouncementsPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Campus Announcements</h1>
+          <h1 className="page-heading">Campus Announcements</h1>
           <p className="text-xs text-muted-foreground mt-1">Audience-targeted notices, pinned bulletins, and bookmarks</p>
         </div>
         {canPublish && (
@@ -115,7 +115,7 @@ export const AnnouncementsPage: React.FC = () => {
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[220px]">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input className="pl-9" placeholder="Search announcements..." value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input aria-label="Search announcements" className="pl-9" placeholder="Search announcements..." value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <Select className="w-40" value={priority} onChange={(e) => setPriority(e.target.value)}>
           <option value="">All Priorities</option>
@@ -135,7 +135,7 @@ export const AnnouncementsPage: React.FC = () => {
       </div>
 
       {/* List */}
-      {isLoading ? (
+      {isError ? <LoadError title="Could not load announcements." retry={refetch} /> : isLoading ? (
         <div className="space-y-3">
           <Skeleton className="h-28 w-full" />
           <Skeleton className="h-28 w-full" />

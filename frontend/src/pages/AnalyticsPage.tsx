@@ -65,10 +65,10 @@ export const AnalyticsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-primary/15 bg-gradient-to-br from-primary/10 via-card to-card p-5 sm:p-7 lg:flex-row lg:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border bg-card p-5 sm:p-7 lg:flex-row lg:items-center">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight">Campus Analytics & Reporting</h1>
+            <h1 className="page-heading">Campus Analytics & Reporting</h1>
             {data?.isSeededDemoLabel && <Badge variant="neutral">Seeded Demo Data</Badge>}
           </div>
           <p className="text-xs text-muted-foreground mt-1">Track attendance, campus activity, and complaint resolution.</p>
@@ -116,12 +116,12 @@ export const AnalyticsPage: React.FC = () => {
             <CardHeader><CardTitle>Attendance Percentage Trend (%)</CardTitle></CardHeader>
             <ChartBody empty={!dailyAttendance.length}>
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={dailyAttendance}>
-                  <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                  <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                  <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Area type="monotone" dataKey="attendancePct" name="Attendance (%)" stroke="#4F46E5" fill="#4F46E5" fillOpacity={0.18} />
+                <AreaChart accessibilityLayer data={dailyAttendance}>
+                  <CartesianGrid stroke="hsl(var(--muted-foreground))" strokeDasharray="3 3" opacity={0.2} />
+                  <XAxis stroke="hsl(var(--muted-foreground))" dataKey="date" tick={{ fontSize: 11 }} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" domain={[0, 100]} tick={{ fontSize: 11 }} />
+                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', color: 'hsl(var(--foreground))', borderRadius: 10 }} />
+                  <Area type="monotone" dataKey="attendancePct" name="Attendance (%)" stroke="var(--chart-primary)" fill="var(--chart-primary)" fillOpacity={0.18} />
                 </AreaChart>
               </ResponsiveContainer>
             </ChartBody>
@@ -131,13 +131,13 @@ export const AnalyticsPage: React.FC = () => {
             <CardHeader><CardTitle>Department Student & Faculty Counts</CardTitle></CardHeader>
             <ChartBody empty={!data.departmentStats.length}>
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={data.departmentStats}>
-                  <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                  <XAxis dataKey="code" tick={{ fontSize: 11 }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Bar dataKey="students" name="Students" fill="#4F46E5" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="faculty" name="Faculty" fill="#10B981" radius={[4, 4, 0, 0]} />
+                <BarChart accessibilityLayer data={data.departmentStats}>
+                  <CartesianGrid stroke="hsl(var(--muted-foreground))" strokeDasharray="3 3" opacity={0.2} />
+                  <XAxis stroke="hsl(var(--muted-foreground))" dataKey="code" tick={{ fontSize: 11 }} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" allowDecimals={false} tick={{ fontSize: 11 }} />
+                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', color: 'hsl(var(--foreground))', borderRadius: 10 }} />
+                  <Bar dataKey="students" name="Students" fill="var(--chart-primary)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="faculty" name="Faculty" fill="var(--chart-secondary)" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartBody>
@@ -147,12 +147,12 @@ export const AnalyticsPage: React.FC = () => {
             <CardHeader><CardTitle>Complaints by Category</CardTitle></CardHeader>
             <ChartBody empty={!data.complaintSummary.byCategory.length}>
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={data.complaintSummary.byCategory}>
-                  <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                  <XAxis dataKey="category" tick={{ fontSize: 10 }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Bar dataKey="count" name="Tickets" fill="#F59E0B" radius={[4, 4, 0, 0]} />
+                <BarChart accessibilityLayer data={data.complaintSummary.byCategory}>
+                  <CartesianGrid stroke="hsl(var(--muted-foreground))" strokeDasharray="3 3" opacity={0.2} />
+                  <XAxis stroke="hsl(var(--muted-foreground))" dataKey="category" tick={{ fontSize: 10 }} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" allowDecimals={false} tick={{ fontSize: 11 }} />
+                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', color: 'hsl(var(--foreground))', borderRadius: 10 }} />
+                  <Bar dataKey="count" name="Tickets" fill="var(--chart-warning)" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartBody>
@@ -162,14 +162,14 @@ export const AnalyticsPage: React.FC = () => {
             <CardHeader><CardTitle>Event Registrations vs Capacity</CardTitle></CardHeader>
             <ChartBody empty={!data.eventRegistrationTrends.length}>
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={data.eventRegistrationTrends}>
-                  <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                  <XAxis dataKey="title" tick={{ fontSize: 10 }} tickFormatter={(title: string) => title.length > 14 ? title.slice(0, 13) + "…" : title} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Bar dataKey="confirmed" name="Confirmed" fill="#4F46E5" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="waitlisted" name="Waitlisted" fill="#F59E0B" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="capacity" name="Capacity" fill="#94A3B8" radius={[4, 4, 0, 0]} />
+                <BarChart accessibilityLayer data={data.eventRegistrationTrends}>
+                  <CartesianGrid stroke="hsl(var(--muted-foreground))" strokeDasharray="3 3" opacity={0.2} />
+                  <XAxis stroke="hsl(var(--muted-foreground))" dataKey="title" tick={{ fontSize: 10 }} tickFormatter={(title: string) => title.length > 14 ? title.slice(0, 13) + "…" : title} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" allowDecimals={false} tick={{ fontSize: 11 }} />
+                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', color: 'hsl(var(--foreground))', borderRadius: 10 }} />
+                  <Bar dataKey="confirmed" name="Confirmed" fill="var(--chart-primary)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="waitlisted" name="Waitlisted" fill="var(--chart-warning)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="capacity" name="Capacity" fill="var(--chart-neutral)" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartBody>

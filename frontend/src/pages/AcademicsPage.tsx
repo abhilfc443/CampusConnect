@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BookOpen, Calendar, CheckCircle2, Download, FileUp, Plus } from 'lucide-react';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState, Input, Label, Select, Textarea } from '@/components/ui/primitives';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState, Input, Label, LoadError, Select, Textarea } from '@/components/ui/primitives';
 import { Modal } from '@/components/ui/Modal';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
@@ -55,7 +55,7 @@ export const AcademicsPage: React.FC = () => {
 
   const isStaff = user?.role === 'FACULTY' || user?.role === 'ADMIN';
 
-  const { data: coursesData } = useQuery({
+  const { data: coursesData, isError: coursesFailed, refetch: retryCourses } = useQuery({
     queryKey: ['academics-courses'],
     queryFn: async () =>
       (
@@ -73,7 +73,7 @@ export const AcademicsPage: React.FC = () => {
       ).data,
   });
 
-  const { data: timetableData } = useQuery({
+  const { data: timetableData, isError: timetableFailed, refetch: retryTimetable } = useQuery({
     queryKey: ['academics-timetable'],
     queryFn: async () =>
       (
@@ -91,7 +91,7 @@ export const AcademicsPage: React.FC = () => {
       ).data,
   });
 
-  const { data: attendanceData } = useQuery({
+  const { data: attendanceData, isError: attendanceFailed, refetch: retryAttendance } = useQuery({
     queryKey: ['academics-attendance'],
     queryFn: async () =>
       (
@@ -128,7 +128,7 @@ export const AcademicsPage: React.FC = () => {
     enabled: Boolean(selectedCourseId && isStaff),
   });
 
-  const { data: assignmentsData } = useQuery({
+  const { data: assignmentsData, isError: assignmentsFailed, refetch: retryAssignments } = useQuery({
     queryKey: ['academics-assignments'],
     queryFn: async () =>
       (
@@ -155,7 +155,7 @@ export const AcademicsPage: React.FC = () => {
       ).data,
   });
 
-  const { data: resourcesData } = useQuery({
+  const { data: resourcesData, isError: resourcesFailed, refetch: retryResources } = useQuery({
     queryKey: ['academics-resources'],
     queryFn: async () =>
       (
@@ -281,7 +281,7 @@ export const AcademicsPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Academics & Coursework</h1>
+          <h1 className="page-heading">Academics & Coursework</h1>
           <p className="text-xs text-muted-foreground mt-1">Courses, weekly timetable, attendance tracking, assignments, and resources</p>
         </div>
         {isStaff && (
@@ -323,7 +323,7 @@ export const AcademicsPage: React.FC = () => {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-1.5 border-b pb-3">
+      <div className="flex flex-wrap gap-1.5 rounded-xl border bg-card p-2">
         {(
           [
             ['courses', 'Courses'],
@@ -333,13 +333,14 @@ export const AcademicsPage: React.FC = () => {
             ['resources', 'Resources'],
           ] as const
         ).map(([key, label]) => (
-          <Button key={key} size="sm" variant={tab === key ? 'default' : 'ghost'} onClick={() => setTab(key)}>
+          <Button key={key} size="sm" aria-pressed={tab === key} variant={tab === key ? 'default' : 'ghost'} onClick={() => setTab(key)}>
             {label}
           </Button>
         ))}
       </div>
 
-      {tab === 'courses' && (
+      {tab === 'courses' && coursesFailed && <LoadError title="Could not load courses." retry={retryCourses} />}
+      {tab === 'courses' && !coursesFailed && (
         <div className="grid gap-4 md:grid-cols-2">
           {courses.map((c) => (
             <Card key={c.id}>
@@ -362,7 +363,8 @@ export const AcademicsPage: React.FC = () => {
         </div>
       )}
 
-      {tab === 'timetable' && (
+      {tab === 'timetable' && timetableFailed && <LoadError title="Could not load timetable." retry={retryTimetable} />}
+      {tab === 'timetable' && !timetableFailed && (
         <Card>
           <CardHeader><CardTitle className="flex items-center gap-2"><Calendar className="h-4 w-4 text-indigo-600" />Weekly Timetable</CardTitle></CardHeader>
           <CardContent className="divide-y">
@@ -383,7 +385,8 @@ export const AcademicsPage: React.FC = () => {
         </Card>
       )}
 
-      {tab === 'attendance' && (
+      {tab === 'attendance' && attendanceFailed && <LoadError title="Could not load attendance." retry={retryAttendance} />}
+      {tab === 'attendance' && !attendanceFailed && (
         <div className="space-y-4">
           {user?.role === 'STUDENT' && attendanceData?.subjects ? (
             <>
@@ -466,7 +469,8 @@ export const AcademicsPage: React.FC = () => {
         </div>
       )}
 
-      {tab === 'assignments' && (
+      {tab === 'assignments' && assignmentsFailed && <LoadError title="Could not load assignments." retry={retryAssignments} />}
+      {tab === 'assignments' && !assignmentsFailed && (
         <div className="space-y-4">
           {(assignmentsData?.assignments ?? []).map((a) => {
             const mySub = user?.role === 'STUDENT' ? a.submissions[0] : undefined;
@@ -539,7 +543,8 @@ export const AcademicsPage: React.FC = () => {
         </div>
       )}
 
-      {tab === 'resources' && (
+      {tab === 'resources' && resourcesFailed && <LoadError title="Could not load resources." retry={retryResources} />}
+      {tab === 'resources' && !resourcesFailed && (
         <div className="grid gap-4 md:grid-cols-2">
           {(resourcesData?.resources ?? []).map((r) => (
             <Card key={r.id} className="p-4 flex items-center justify-between gap-3">
