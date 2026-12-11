@@ -190,7 +190,7 @@ export const AppShell: React.FC = () => {
     <div className="min-h-screen flex bg-background text-foreground">
       <a href="#workspace-main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-card focus:p-3">Skip to content</a>
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-56 xl:w-60 shrink-0 border-r bg-card dark:bg-[#101010] sticky top-0 h-screen">
+      <aside className="hidden lg:block w-56 xl:w-60 shrink-0 border-r bg-card dark:bg-background sticky top-0 h-screen">
         {SidebarContent}
       </aside>
 
@@ -219,7 +219,7 @@ export const AppShell: React.FC = () => {
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
-              className="flex items-center gap-2 rounded-lg border bg-background px-3 py-1.5 text-xs text-muted-foreground hover:border-indigo-400 hover:text-foreground transition-colors w-10 justify-center sm:w-52"
+              className="flex items-center gap-2 rounded-lg border bg-background px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-foreground transition-colors w-10 justify-center sm:w-52"
             >
               <Search className="h-3.5 w-3.5 shrink-0" />
               <span className="sr-only sm:not-sr-only sm:flex-1 sm:truncate sm:text-left">Jump to module...</span>
@@ -245,7 +245,7 @@ export const AppShell: React.FC = () => {
                 <Button variant="ghost" size="icon" className="relative" aria-label="Open notifications">
                   <Bell className="h-4 w-4" />
                   {unreadCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-indigo-600 px-1 text-[10px] font-semibold text-white">
+                    <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
                       {unreadCount > 9 ? '9+' : unreadCount}
                     </span>
                   )}
@@ -263,7 +263,7 @@ export const AppShell: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => markAllReadMutation.mutate()}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
                       >
                         <CheckCheck className="h-3.5 w-3.5" />
                         Mark all read
@@ -288,13 +288,13 @@ export const AppShell: React.FC = () => {
                           }}
                           className={cn(
                             'w-full text-left px-4 py-3 hover:bg-muted/60 transition-colors flex items-start gap-2.5',
-                            !n.isRead && 'bg-indigo-50/40 dark:bg-indigo-950/20'
+                            !n.isRead && 'bg-accent/60'
                           )}
                         >
                           <span
                             className={cn(
                               'mt-1.5 h-2 w-2 rounded-full shrink-0',
-                              n.isRead ? 'bg-transparent' : 'bg-indigo-600'
+                              n.isRead ? 'bg-transparent' : 'bg-primary'
                             )}
                           />
                           <div className="min-w-0 flex-1">
@@ -314,7 +314,7 @@ export const AppShell: React.FC = () => {
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>
                 <Button variant="outline" size="sm" className="gap-2" aria-label={user?.fullName}>
-                  <UserCircle2 className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                  <UserCircle2 className="h-4 w-4 text-primary" />
                   <span className="hidden sm:inline max-w-[120px] truncate">{user?.fullName}</span>
                 </Button>
               </DropdownMenu.Trigger>
@@ -387,7 +387,7 @@ export const AppShell: React.FC = () => {
                   className="flex w-full items-center justify-between px-3 py-2.5 text-left text-sm hover:bg-muted transition-colors"
                 >
                   <span className="flex items-center gap-2.5 font-medium">
-                    <Icon className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                    <Icon className="h-4 w-4 text-primary" />
                     {item.label}
                   </span>
                   <span className="text-xs text-muted-foreground">{item.to}</span>

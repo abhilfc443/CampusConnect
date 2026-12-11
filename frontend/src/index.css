@@ -4,52 +4,66 @@
 
 @layer base {
   :root {
-    --background: 240 30% 97%;
-    --foreground: 245 37% 15%;
-    --card: 0 0% 100%;
-    --card-foreground: 245 37% 15%;
-    --primary: 227 70% 46%;
-    --primary-foreground: 240 30% 97%;
-    --secondary: 248 31% 92%;
-    --secondary-foreground: 245 37% 15%;
-    --muted: 246 30% 94%;
-    --muted-foreground: 248 15% 39%;
-    --accent: 243 60% 96%;
-    --accent-foreground: 243 75% 45%;
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 240 30% 97%;
-    --border: 247 24% 89%;
-    --input: 247 23% 79%;
-    --ring: 227 70% 46%;
-    --chart-primary: #2458d4;
-    --chart-secondary: #137b62;
-    --chart-warning: #a45412;
-    --chart-neutral: #63748e;
-    --radius: 0.8rem;
+    --background: 154.2857 46.6667% 97.0588%; /* #F4FBF8 */
+    --foreground: 157.7778 47.3684% 11.1765%; /* #0F2A20 */
+    --card: 0.0000 0.0000% 100.0000%; /* #FFFFFF */
+    --card-foreground: 157.7778 47.3684% 11.1765%; /* #0F2A20 */
+    --primary: 160.1183 84.0796% 39.4118%; /* #10B981 */
+    --primary-foreground: 160.7143 70.0000% 7.8431%; /* #062219 */
+    --secondary: 148.2353 43.5897% 92.3529%; /* #E3F4EB */
+    --secondary-foreground: 157.7778 47.3684% 11.1765%; /* #0F2A20 */
+    --muted: 147.2727 37.9310% 94.3137%; /* #EBF6F0 */
+    --muted-foreground: 155.6250 18.3908% 34.1176%; /* #47675A */
+    --accent: 151.1111 62.7907% 91.5686%; /* #DCF7EA */
+    --accent-foreground: 159.2308 84.7826% 18.0392%; /* #07553A */
+    --destructive: 350.0690 67.4419% 42.1569%; /* #B4233B */
+    --destructive-foreground: 0.0000 0.0000% 100.0000%; /* #FFFFFF */
+    --border: 148.4211 31.1475% 88.0392%; /* #D7EAE0 */
+    --input: 151.0345 12.8889% 55.8824%; /* #809D8F */
+    --ring: 160.3636 87.3016% 24.7059%; /* #087652 */
+    --link: 161.1111 87.0968% 24.3137%; /* #087452 */
+    --mint: 156.1983 71.5976% 66.8627%; /* #6EE7B7 */
+    --chart-emerald: #087452;
+    --chart-teal: #087B79;
+    --chart-sky: #1473A3;
+    --chart-amber: #9A580A;
+    --chart-rose: #B72C55;
+    --chart-primary: var(--chart-emerald);
+    --chart-secondary: var(--chart-teal);
+    --chart-warning: var(--chart-amber);
+    --chart-neutral: var(--chart-sky);
+    --radius: 1rem;
   }
 
   .dark {
-    --background: 0 0% 7%;
-    --foreground: 210 40% 96%;
-    --card: 240 3% 14%;
-    --card-foreground: 210 40% 96%;
-    --primary: 213 100% 76%;
-    --primary-foreground: 248 29% 9%;
-    --secondary: 240 3% 20%;
-    --secondary-foreground: 210 40% 96%;
-    --muted: 240 3% 18%;
-    --muted-foreground: 230 9% 73%;
-    --accent: 225 40% 18%;
-    --accent-foreground: 215 100% 84%;
-    --destructive: 0 68% 55%;
-    --destructive-foreground: 240 30% 97%;
-    --border: 240 4% 22%;
-    --input: 240 4% 38%;
-    --ring: 213 100% 76%;
-    --chart-primary: #56a9ff;
-    --chart-secondary: #57d8a9;
-    --chart-warning: #f4ba6b;
-    --chart-neutral: #899ab9;
+    --background: 160.0000 46.1538% 5.0980%; /* #07130F */
+    --foreground: 151.7647 80.9524% 95.8824%; /* #ECFDF5 */
+    --card: 161.2500 34.7826% 9.0196%; /* #0F1F1A */
+    --card-foreground: 151.7647 80.9524% 95.8824%; /* #ECFDF5 */
+    --primary: 160.1183 84.0796% 39.4118%; /* #10B981 */
+    --primary-foreground: 160.7143 70.0000% 7.8431%; /* #062219 */
+    --secondary: 159.2308 35.1351% 14.5098%; /* #183229 */
+    --secondary-foreground: 151.7647 80.9524% 95.8824%; /* #ECFDF5 */
+    --muted: 155.4545 35.4839% 12.1569%; /* #142A21 */
+    --muted-foreground: 150.9677 20.8054% 70.7843%; /* #A5C4B5 */
+    --accent: 155.6757 45.6790% 15.8824%; /* #163B2C */
+    --accent-foreground: 155.3684 71.4286% 73.9216%; /* #8DECC5 */
+    --destructive: 348.1690 57.2581% 48.6275%; /* #C33551 */
+    --destructive-foreground: 0.0000 0.0000% 100.0000%; /* #FFFFFF */
+    --border: 156.7742 29.5238% 20.5882%; /* #254438 */
+    --input: 157.2973 18.7817% 38.6275%; /* #507567 */
+    --ring: 156.1983 71.5976% 66.8627%; /* #6EE7B7 */
+    --link: 156.1983 71.5976% 66.8627%; /* #6EE7B7 */
+    --mint: 156.1983 71.5976% 66.8627%; /* #6EE7B7 */
+    --chart-emerald: #34D399;
+    --chart-teal: #50D6CE;
+    --chart-sky: #7DD3FC;
+    --chart-amber: #FCD478;
+    --chart-rose: #FDA4BA;
+    --chart-primary: var(--chart-emerald);
+    --chart-secondary: var(--chart-teal);
+    --chart-warning: var(--chart-amber);
+    --chart-neutral: var(--chart-sky);
   }
 
   * {
@@ -89,7 +103,8 @@
 
 @layer components {
   .product-card {
-    box-shadow: 0 1px 2px hsl(245 40% 15% / 0.05), 0 6px 18px -12px hsl(245 45% 21% / 0.22);
+    border-radius: var(--radius);
+    box-shadow: 0 1px 2px hsl(155 40% 15% / 0.06), 0 6px 18px -12px hsl(155 50% 21% / 0.18);
   }
   .dark .product-card { box-shadow: 0 5px 18px -11px #000c; }
   .page-heading {
@@ -97,8 +112,8 @@
   }
   .workspace-hero {
     @apply relative isolate overflow-hidden rounded-2xl border px-5 py-6 text-white sm:px-8 sm:py-8;
-    background: linear-gradient(120deg, #101934 0%, #151831 48%, #2d1940 100%);
-    border-color: #3a4271;
+    background: linear-gradient(120deg, #0b2920, #124538);
+    border-color: #2b6856;
   }
 
   .workspace-hero::before {
@@ -110,8 +125,8 @@
     top: -16rem;
     right: -5rem;
     border-radius: 50%;
-    border: 1px solid #536199;
-    box-shadow: 0 0 0 32px #31468238, 0 0 0 33px #52658770, 0 0 0 65px #51266422, 0 0 0 66px #656da443;
+    border: 1px solid #509480;
+    box-shadow: 0 0 0 32px #3f997b38, 0 0 0 33px #4ba28770, 0 0 0 65px #327a6622, 0 0 0 66px #66af9643;
     pointer-events: none;
   }
   .workspace-hero-action {
@@ -171,7 +186,7 @@
     background: hsl(var(--primary));
   }
   .metric-icon { @apply grid h-9 w-9 shrink-0 place-items-center rounded-lg border; }
-  .metric-icon-violet { @apply border-primary/15 bg-accent text-accent-foreground; }
+  .metric-icon-teal { @apply border-primary/15 bg-accent text-accent-foreground; }
   .metric-icon-amber { @apply border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-300/20 dark:bg-amber-300/10 dark:text-amber-200; }
   .metric-icon-emerald { @apply border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-300/20 dark:bg-emerald-300/10 dark:text-emerald-200; }
 }
@@ -186,32 +201,25 @@
 
 @layer base {
   :root {
-    --data-blue: #2563eb;
-    --data-violet: #7443d9;
-    --data-pink: #bd2869;
-    --data-amber: #a66108;
-    --data-mint: #0c8062;
-    --data-coral: #bf4e36;
-  }
-  .dark {
-    --data-blue: #56a9ff;
-    --data-violet: #a387ff;
-    --data-pink: #ff6cad;
-    --data-amber: #ffd260;
-    --data-mint: #5be7b2;
-    --data-coral: #ff967d;
+    --data-blue: var(--chart-sky);
+    --data-teal: var(--chart-teal);
+    --data-pink: var(--chart-rose);
+    --data-amber: var(--chart-amber);
+    --data-mint: var(--chart-emerald);
+    --data-coral: var(--chart-rose);
   }
 }
 
+.text-primary { color: hsl(var(--link)); }
+
 @layer components {
   .gradient-action {
-    @apply border border-transparent text-white shadow-sm;
-    background-image: linear-gradient(115deg, #0955bd, #6340d4 78%, #7942c7);
+    @apply border border-transparent bg-primary text-primary-foreground shadow-sm;
   }
-  .gradient-action:hover { background-image: linear-gradient(115deg, #08499f, #5330ba 78%, #7136b8); }
+  .gradient-action:hover { background-color: hsl(var(--mint)); }
   .workspace-nav-active {
-    color: hsl(var(--primary));
-    background: linear-gradient(90deg, color-mix(in srgb, var(--data-blue) 16%, transparent), color-mix(in srgb, var(--data-violet) 9%, transparent));
+    color: hsl(var(--link));
+    background: linear-gradient(90deg, color-mix(in srgb, var(--data-mint) 13%, transparent), color-mix(in srgb, var(--data-teal) 9%, transparent));
   }
   .metric-tile {
     --data-tone: var(--data-blue);
@@ -221,7 +229,7 @@
   .metric-tile.data-mint { --data-tone: var(--data-mint); }
   .metric-tile.data-pink { --data-tone: var(--data-pink); }
   .metric-tile.data-amber { --data-tone: var(--data-amber); }
-  .metric-tile.data-violet { --data-tone: var(--data-violet); }
+  .metric-tile.data-teal { --data-tone: var(--data-teal); }
   .metric-tile .metric-icon { color: var(--data-tone); background: color-mix(in srgb, var(--data-tone) 13%, hsl(var(--card))); border-color: color-mix(in srgb, var(--data-tone) 26%, hsl(var(--border))); }
   .metric-tile p.text-3xl { font-size: clamp(1.55rem, 2.4vw, 2rem); font-weight: 800; color: var(--data-tone); }
   .dashboard-primary { @apply grid min-w-0 items-start gap-5; }
@@ -233,7 +241,7 @@
     .dashboard-primary .course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   .course-tile {
-    @apply flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card transition-[border-color,box-shadow,transform];
+    @apply flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-card transition-[border-color,box-shadow,transform];
   }
   .course-tile:hover {
     border-color: color-mix(in srgb, var(--data-tone) 48%, hsl(var(--border)));
@@ -256,11 +264,11 @@
   .attendance-wheel > div { @apply grid size-[6.5rem] content-center justify-items-center rounded-full bg-card sm:size-[7rem]; }
   .attendance-wheel strong { @apply text-[1.55rem] font-extrabold tabular-nums leading-none; }
   .attendance-wheel span { @apply mt-1.5 text-[11px] font-bold text-muted-foreground; }
-  .assistant-card { @apply relative isolate flex min-h-28 items-end justify-between gap-2 overflow-hidden rounded-xl border border-[#66518d] bg-[#271540] p-4 text-white transition-colors hover:border-violet-300; }
+  .assistant-card { @apply relative isolate flex min-h-28 items-end justify-between gap-2 overflow-hidden rounded-xl border border-[#386f5c] bg-[#13372b] p-4 text-white transition-colors hover:border-primary; }
   .assistant-card img { @apply absolute inset-0 -z-20 h-full opacity-75 object-[65%_48%]; }
-  .assistant-card::before { content: ""; @apply absolute inset-0 -z-10; background: linear-gradient(90deg, #1e112f 0%, #24143bdf 43%, transparent 100%); }
+  .assistant-card::before { content: ""; @apply absolute inset-0 -z-10; background: linear-gradient(90deg, #0a291f 0%, #12382bea 63%, transparent 100%); }
   .assistant-card h2 { @apply text-base font-extrabold; }
-  .assistant-card p { @apply mt-1 text-xs text-violet-100; }
+  .assistant-card p { @apply mt-1 text-xs text-emerald-50; }
   .event-mini { @apply flex items-center gap-3 overflow-hidden rounded-lg bg-muted/55 p-2; }
   .event-mini img { @apply h-[4.4rem] w-[5.1rem] shrink-0 rounded-md; }
   .staff-hero { @apply py-5 sm:py-6; }
@@ -276,7 +284,7 @@
   .workspace-main[data-module="announcements"] { --module-accent: var(--data-amber); }
   .workspace-main[data-module="events"] { --module-accent: var(--data-coral); }
   .workspace-main[data-module="complaints"] { --module-accent: var(--data-pink); }
-  .workspace-main[data-module="admin"], .workspace-main[data-module="analytics"], .workspace-main[data-module="profile"] { --module-accent: var(--data-violet); }
+  .workspace-main[data-module="admin"], .workspace-main[data-module="analytics"], .workspace-main[data-module="profile"] { --module-accent: var(--data-teal); }
   .workspace-main > div > :first-child:has(.page-heading):not(.workspace-hero):not(.assistant-header):not(header) {
     @apply rounded-xl border-l-[3px] px-4 py-4 sm:px-5;
     border-left-color: var(--module-accent);
@@ -308,7 +316,7 @@
 }
 
 .data-blue { --data-tone: var(--data-blue); }
-.data-violet { --data-tone: var(--data-violet); }
+.data-violet, .data-teal { --data-tone: var(--data-teal); }
 .data-pink { --data-tone: var(--data-pink); }
 .data-amber { --data-tone: var(--data-amber); }
 .data-mint { --data-tone: var(--data-mint); }
@@ -324,4 +332,43 @@
   .metric-tile > div > div:first-child { font-size: .8rem; line-height: 1.25; }
   .metric-tile p.text-3xl { margin-top: .55rem; }
   .course-cover .subject-art { aspect-ratio: 2.2; }
+}
+
+@layer components {
+  .student-welcome {
+    @apply relative isolate overflow-hidden rounded-2xl border p-5 sm:p-6;
+    background: radial-gradient(ellipse at 92% 20%, color-mix(in srgb, hsl(var(--mint)) 33%, transparent), transparent 65%),
+      linear-gradient(110deg, hsl(var(--card)), hsl(var(--accent)));
+  }
+  .student-welcome::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    opacity: .26;
+    background-image: radial-gradient(hsl(var(--link)) 0.7px, transparent 0.7px);
+    background-size: 12px 12px;
+    mask-image: linear-gradient(90deg, transparent 68%, black);
+  }
+  .student-welcome h1 { font-size: clamp(1.65rem, 3vw, 2.65rem); line-height: 1.12; }
+  .student-dashboard .dashboard-primary { gap: 1.5rem; }
+  .student-dashboard .attendance-panel {
+    background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, hsl(var(--mint)) 19%, hsl(var(--card))), hsl(var(--card)) 73%);
+  }
+  .student-schedule { @apply relative space-y-4; }
+  .student-schedule > li { @apply relative grid grid-cols-[4.25rem_1fr] items-baseline gap-4; }
+  .student-schedule > li::before {
+    content: "";
+    @apply absolute top-1.5 size-2.5 rounded-full border border-card bg-primary;
+    inset-inline-start: 4.5rem;
+    box-shadow: 0 0 0 2px hsl(var(--accent));
+  }
+  .student-schedule > li:not(:last-child)::after {
+    content: "";
+    @apply absolute w-px bg-border;
+    inset-inline-start: calc(4.5rem + 4px);
+    top: 1.25rem;
+    bottom: -1rem;
+  }
+  .student-dashboard .course-cover img { aspect-ratio: 2; }
 }
