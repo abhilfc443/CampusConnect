@@ -4,76 +4,75 @@
 
 @layer base {
   :root {
-    --background: 154.2857 46.6667% 97.0588%; /* #F4FBF8 */
-    --foreground: 157.7778 47.3684% 11.1765%; /* #0F2A20 */
+    --background: 21.8182 100.0000% 97.8431%; /* #FFF8F4 */
+    --foreground: 322.5000 23.5294% 13.3333%; /* #2A1A24 */
     --card: 0.0000 0.0000% 100.0000%; /* #FFFFFF */
-    --card-foreground: 157.7778 47.3684% 11.1765%; /* #0F2A20 */
-    --primary: 160.1183 84.0796% 39.4118%; /* #10B981 */
-    --primary-foreground: 160.7143 70.0000% 7.8431%; /* #062219 */
-    --secondary: 148.2353 43.5897% 92.3529%; /* #E3F4EB */
-    --secondary-foreground: 157.7778 47.3684% 11.1765%; /* #0F2A20 */
-    --muted: 147.2727 37.9310% 94.3137%; /* #EBF6F0 */
-    --muted-foreground: 155.6250 18.3908% 34.1176%; /* #47675A */
-    --accent: 151.1111 62.7907% 91.5686%; /* #DCF7EA */
-    --accent-foreground: 159.2308 84.7826% 18.0392%; /* #07553A */
+    --card-foreground: 322.5000 23.5294% 13.3333%; /* #2A1A24 */
+    --primary: 11.9277 100.0000% 67.4510%; /* #FF7A59 */
+    --primary-foreground: 10.0000 52.9412% 6.6667%; /* #1A0B08 */
+    --secondary: 13.6364 78.5714% 94.5098%; /* #FCEBE6 */
+    --secondary-foreground: 322.5000 23.5294% 13.3333%; /* #2A1A24 */
+    --muted: 346.1538 48.1481% 94.7059%; /* #F8EBEE */
+    --muted-foreground: 320.0000 12.7660% 36.8627%; /* #6A5262 */
+    --accent: 7.2000 86.2069% 94.3137%; /* #FDE7E4 */
+    --accent-foreground: 354.1463 46.5909% 34.5098%; /* #812F37 */
     --destructive: 350.0690 67.4419% 42.1569%; /* #B4233B */
     --destructive-foreground: 0.0000 0.0000% 100.0000%; /* #FFFFFF */
-    --border: 148.4211 31.1475% 88.0392%; /* #D7EAE0 */
-    --input: 151.0345 12.8889% 55.8824%; /* #809D8F */
-    --ring: 160.3636 87.3016% 24.7059%; /* #087652 */
-    --link: 161.1111 87.0968% 24.3137%; /* #087452 */
-    --mint: 156.1983 71.5976% 66.8627%; /* #6EE7B7 */
-    --chart-emerald: #087452;
-    --chart-teal: #087B79;
-    --chart-sky: #1473A3;
-    --chart-amber: #9A580A;
-    --chart-rose: #B72C55;
-    --chart-primary: var(--chart-emerald);
-    --chart-secondary: var(--chart-teal);
-    --chart-warning: var(--chart-amber);
+    --border: 328.0000 24.5902% 88.0392%; /* #E8D9E1 */
+    --input: 325.7143 17.0732% 59.8039%; /* #AA879B */
+    --ring: 341.0000 53.5714% 43.9216%; /* #AC345A */
+    --link: 342.1053 58.1633% 38.4314%; /* #9B294B */
+    --sunset-end: #F43F8E;
+    --sunset-gradient: linear-gradient(114deg, hsl(var(--primary)), var(--sunset-end));
+    --chart-primary: var(--chart-coral);
+    --chart-secondary: var(--chart-rose);
+    --chart-warning: var(--chart-gold);
     --chart-neutral: var(--chart-sky);
-    --sidebar: var(--card);
-    --raised: var(--card);
+    --sidebar: 18.9474 100.0000% 96.2745%; /* #FFF2EC */
+    --raised: 0.0000 0.0000% 100.0000%; /* #FFFFFF */
     --border-opacity: 1;
-    --chart-violet: #6942B3;
-    --chart-cyan: #0D7485;
     --radius: 1rem;
+    --chart-coral: #A63C27;
+    --chart-pink: #AE265B;
+    --chart-gold: #8B5309;
+    --chart-sky: #156487;
+    --chart-lavender: #6744A0;
+    --chart-rose: #A52D4C;
   }
 
   .dark {
-    --background: 162.8571 36.8421% 3.7255%; /* #060D0B */
-    --foreground: 161.5385 76.4706% 96.6667%; /* #F0FDF9 */
-    --card: 161.5385 30.2326% 8.4314%; /* #0F1C18 */
-    --card-foreground: 161.5385 76.4706% 96.6667%; /* #F0FDF9 */
-    --primary: 160.1183 84.0796% 39.4118%; /* #10B981 */
-    --primary-foreground: 160.7143 70.0000% 7.8431%; /* #062219 */
-    --secondary: 159.2308 35.1351% 14.5098%; /* #183229 */
-    --secondary-foreground: 151.7647 80.9524% 95.8824%; /* #ECFDF5 */
-    --muted: 155.4545 35.4839% 12.1569%; /* #142A21 */
-    --muted-foreground: 158.7097 16.9399% 64.1176%; /* #94B3A8 */
-    --accent: 155.6757 45.6790% 15.8824%; /* #163B2C */
-    --accent-foreground: 155.3684 71.4286% 73.9216%; /* #8DECC5 */
+    --background: 270.0000 28.5714% 5.4902%; /* #0E0A12 */
+    --foreground: 23.0769 100.0000% 97.4510%; /* #FFF7F2 */
+    --card: 265.7143 25.9259% 10.5882%; /* #1A1422 */
+    --card-foreground: 23.0769 100.0000% 97.4510%; /* #FFF7F2 */
+    --primary: 11.9277 100.0000% 67.4510%; /* #FF7A59 */
+    --primary-foreground: 10.0000 52.9412% 6.6667%; /* #1A0B08 */
+    --secondary: 276.5217 25.2747% 17.8431%; /* #302239 */
+    --secondary-foreground: 23.0769 100.0000% 97.4510%; /* #FFF7F2 */
+    --muted: 273.7500 20.0000% 15.6863%; /* #292030 */
+    --muted-foreground: 300.0000 9.5541% 69.2157%; /* #B8A9B8 */
+    --accent: 324.4444 29.0323% 18.2353%; /* #3C2131 */
+    --accent-foreground: 10.2857 100.0000% 86.2745%; /* #FFC5B9 */
     --destructive: 348.1690 57.2581% 48.6275%; /* #C33551 */
     --destructive-foreground: 0.0000 0.0000% 100.0000%; /* #FFFFFF */
     --border: 0.0000 0.0000% 100.0000%; /* #FFFFFF */
-    --input: 157.2973 18.7817% 38.6275%; /* #507567 */
-    --ring: 156.1983 71.5976% 66.8627%; /* #6EE7B7 */
-    --link: 156.1983 71.5976% 66.8627%; /* #6EE7B7 */
-    --mint: 156.1983 71.5976% 66.8627%; /* #6EE7B7 */
-    --chart-emerald: #34D399;
-    --chart-teal: #50D6CE;
-    --chart-sky: #22D3EE;
-    --chart-amber: #FBBF24;
-    --chart-rose: #FB7185;
-    --chart-primary: var(--chart-emerald);
-    --chart-secondary: var(--chart-teal);
-    --chart-warning: var(--chart-amber);
+    --input: 280.7143 12.0690% 45.4902%; /* #796682 */
+    --ring: 12.0930 100.0000% 74.7059%; /* #FF987E */
+    --link: 11.7949 100.0000% 77.0588%; /* #FFA18A */
+    --chart-primary: var(--chart-coral);
+    --chart-secondary: var(--chart-rose);
+    --chart-warning: var(--chart-gold);
     --chart-neutral: var(--chart-sky);
-    --sidebar: 162.0000 33.3333% 5.8824%; /* #0A1411 */
-    --raised: 160.0000 30.0000% 11.7647%; /* #152721 */
-    --border-opacity: 0.07;
-    --chart-violet: #A78BFA;
-    --chart-cyan: #22D3EE;
+    --sidebar: 267.2727 28.2051% 7.6471%; /* #130E19 */
+    --raised: 265.2632 26.0274% 14.3137%; /* #231B2E */
+    --border-opacity: 0.08;
+
+    --chart-coral: #FF7A59;
+    --chart-pink: #F43F8E;
+    --chart-gold: #FFC857;
+    --chart-sky: #5CC8FF;
+    --chart-lavender: #B197FC;
+    --chart-rose: #FF94AB;
   }
 
   * {
@@ -198,7 +197,7 @@
   .metric-icon { @apply grid h-9 w-9 shrink-0 place-items-center rounded-lg border; }
   .metric-icon-teal { @apply border-primary/15 bg-accent text-accent-foreground; }
   .metric-icon-amber { @apply border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-300/20 dark:bg-amber-300/10 dark:text-amber-200; }
-  .metric-icon-emerald { @apply border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-300/20 dark:bg-emerald-300/10 dark:text-emerald-200; }
+  .metric-icon-primary { @apply border-border bg-accent text-accent-foreground; }
 }
 
 @font-face {
@@ -220,12 +219,12 @@
 @layer base {
   :root {
     --data-blue: var(--chart-sky);
-    --data-teal: var(--chart-teal);
-    --data-violet: var(--chart-violet);
+    --data-teal: var(--chart-rose);
+    --data-violet: var(--chart-lavender);
     --data-pink: var(--chart-rose);
-    --data-amber: var(--chart-amber);
-    --data-mint: var(--chart-emerald);
-    --data-coral: var(--chart-rose);
+    --data-amber: var(--chart-gold);
+    --data-mint: var(--chart-coral);
+    --data-coral: var(--chart-coral);
   }
 }
 
@@ -233,9 +232,10 @@
 
 @layer components {
   .gradient-action {
-    @apply border border-transparent bg-primary text-primary-foreground shadow-sm;
+    @apply border border-transparent text-primary-foreground shadow-sm;
+    background: var(--sunset-gradient);
   }
-  .gradient-action:hover { background-color: hsl(var(--mint)); }
+  .gradient-action:hover { filter: brightness(1.06); }
   .workspace-nav-active {
     color: hsl(var(--link));
     background: linear-gradient(90deg, color-mix(in srgb, var(--data-mint) 13%, transparent), color-mix(in srgb, var(--data-teal) 9%, transparent));
@@ -284,11 +284,11 @@
   .attendance-wheel > div { @apply grid size-[6.5rem] content-center justify-items-center rounded-full bg-card sm:size-[7rem]; }
   .attendance-wheel strong { @apply text-[1.55rem] font-extrabold tabular-nums leading-none; }
   .attendance-wheel span { @apply mt-1.5 text-[11px] font-bold text-muted-foreground; }
-  .assistant-card { @apply relative isolate flex min-h-28 items-end justify-between gap-2 overflow-hidden rounded-xl border border-[#386f5c] bg-[#13372b] p-4 text-white transition-colors hover:border-primary; }
+  .assistant-card { @apply relative isolate flex min-h-28 items-end justify-between gap-2 overflow-hidden rounded-xl border border-[#694050] bg-[#2b1625] p-4 text-white transition-colors hover:border-primary; }
   .assistant-card img { @apply absolute inset-0 -z-20 h-full opacity-75 object-[65%_48%]; }
-  .assistant-card::before { content: ""; @apply absolute inset-0 -z-10; background: linear-gradient(90deg, #0a291f 0%, #12382bea 63%, transparent 100%); }
+  .assistant-card::before { content: ""; @apply absolute inset-0 -z-10; background: linear-gradient(90deg, #23131d 0%, #352032ed 63%, transparent 100%); }
   .assistant-card h2 { @apply text-base font-extrabold; }
-  .assistant-card p { @apply mt-1 text-xs text-emerald-50; }
+  .assistant-card p { @apply mt-1 text-xs text-rose-50; }
   .event-mini { @apply flex items-center gap-3 overflow-hidden rounded-lg bg-muted/55 p-2; }
   .event-mini img { @apply h-[4.4rem] w-[5.1rem] shrink-0 rounded-md; }
   .staff-hero { @apply py-5 sm:py-6; }
@@ -357,9 +357,9 @@
 
 @layer components {
   .student-welcome {
-    @apply relative isolate overflow-hidden rounded-2xl border p-5 text-white sm:p-7 lg:p-8;
-    background: radial-gradient(ellipse at 79% 18%, #209c8259, transparent 62%), linear-gradient(110deg, #0b3227 14%, #0c5240 68%, #075554);
-    border-color: #84ffe632;
+    @apply relative isolate overflow-hidden rounded-2xl border p-5 text-primary-foreground sm:p-7 lg:p-8;
+    background: var(--sunset-gradient);
+    border-color: #ffddcb70;
   }
   .student-welcome-content { @apply relative max-w-xl; }
   .student-welcome-art {
@@ -367,11 +367,17 @@
     opacity: .85;
   }
   .hero-class {
-    @apply mb-5 mt-4 flex max-w-max items-center gap-2 rounded-lg border px-3 py-2 text-xs leading-relaxed text-white sm:text-sm;
-    background: #0527208a;
-    border-color: #abfff040;
+    @apply mb-5 mt-4 flex max-w-max items-center gap-2 rounded-lg border px-3 py-2 text-xs leading-relaxed sm:text-sm;
+    background: #fff7f240;
+    border-color: #1a0b0838;
   }
-  .hero-class svg { @apply shrink-0 text-emerald-200; }
+  .hero-class svg { @apply shrink-0; }
+  .student-welcome .workspace-hero-action {
+    color: #1a0b08;
+    background: #fff7f2;
+    border-color: #1a0b0826;
+  }
+  .student-welcome .workspace-hero-action:hover { background: #ffe6dc; }
   @media (max-width: 850px) {
     .student-welcome-art { width: 58%; opacity: .4; mask-image: linear-gradient(90deg, transparent, black 66%); }
   }
@@ -381,7 +387,7 @@
   .student-welcome h1 { font-size: clamp(1.65rem, 3vw, 2.65rem); line-height: 1.12; }
   .student-dashboard .dashboard-primary { gap: 1.5rem; }
   .student-dashboard .attendance-panel {
-    background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, hsl(var(--mint)) 19%, hsl(var(--card))), hsl(var(--card)) 73%);
+    background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, hsl(var(--primary)) 19%, hsl(var(--card))), hsl(var(--card)) 73%);
   }
   .student-schedule { @apply relative space-y-4; }
   .student-schedule > li { @apply relative grid grid-cols-[4.25rem_1fr] items-baseline gap-4; }
@@ -416,12 +422,12 @@
     .workspace-topbar { backdrop-filter: blur(16px) saturate(120%); background: hsl(var(--card) / .84); }
   }
   .dark .workspace-frame {
-    background-image: radial-gradient(ellipse 49rem 36rem at 25% 0, #10b98112, transparent 74%),
-      radial-gradient(ellipse 43rem 32rem at 96% 32%, #22d3ee10, transparent 74%);
+    background-image: radial-gradient(ellipse 49rem 36rem at 25% 0, #ff7a5918, transparent 74%),
+      radial-gradient(ellipse 43rem 32rem at 96% 32%, #f43f8e13, transparent 74%);
   }
   .dark .workspace-nav-link[aria-current="page"]::before {
-    background: hsl(var(--mint));
-    box-shadow: 0 0 9px #6ee7b7ad;
+    background: hsl(var(--primary));
+    box-shadow: 0 0 9px #ff7a59ab;
   }
   .dark .student-dashboard .product-card:not(.metric-tile),
   .dark .student-dashboard .course-tile {
@@ -466,14 +472,16 @@
   .trend-grid { stroke: hsl(var(--border) / var(--border-opacity)); stroke-dasharray: 4 5; }
   .trend-tooltip { visibility: hidden; }
   .trend-point:is(:hover, :focus) .trend-tooltip { visibility: visible; }
-  .trend-tooltip rect { fill: #101b17; stroke: #547065; }
-  .trend-tooltip text { fill: #f0fdf9; font-size: 11px; font-weight: 600; }
+  .trend-tooltip rect { fill: #1a1422; stroke: #91697f; }
+  .trend-tooltip text { fill: #fff7f2; font-size: 11px; font-weight: 600; }
   .assignment-due:not([class*="red"]):not([class*="amber"]) { @apply border-accent bg-accent text-accent-foreground; }
   .event-photo { @apply relative shrink-0; }
   .event-date-chip {
     @apply absolute bottom-1 left-1 grid min-w-8 justify-items-center rounded-md px-1.5 py-1 text-white;
-    background: #071b15eb;
+    background: #21101cec;
   }
-  .event-date-chip span { @apply text-[9px] font-bold uppercase leading-none text-emerald-100; }
+  .event-date-chip span { @apply text-[9px] font-bold uppercase leading-none text-rose-100; }
   .event-date-chip strong { @apply text-sm font-extrabold leading-snug; }
 }
+
+.student-dashboard .course-cover img[src$="/database.svg"] { filter: hue-rotate(175deg) saturate(.82); }

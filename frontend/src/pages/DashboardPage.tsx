@@ -102,9 +102,9 @@ type SubjectAttendance = {
 };
 
 const attendanceStatuses = [
-  { code: 'PRESENT', label: 'Present', color: 'var(--chart-emerald)' },
+  { code: 'PRESENT', label: 'Present', color: 'var(--chart-coral)' },
   { code: 'LATE', label: 'Late', color: 'var(--data-amber)' },
-  { code: 'EXCUSED', label: 'Excused', color: 'var(--chart-teal)' },
+  { code: 'EXCUSED', label: 'Excused', color: 'var(--chart-sky)' },
   { code: 'ABSENT', label: 'Absent', color: 'var(--data-pink)' },
 ] as const;
 
@@ -124,7 +124,7 @@ function AttendanceRing({ percentage, subjects }: { percentage: number | null; s
             <defs>
               <linearGradient id={gradientId} x1="0" y1="1" x2="1" y2="0" gradientUnits="objectBoundingBox">
                 <stop stopColor="var(--chart-primary)" />
-                <stop offset=".85" stopColor="var(--chart-cyan)" />
+                <stop offset=".85" stopColor="var(--chart-pink)" />
               </linearGradient>
             </defs>
             <circle cx="70" cy="70" r="58" fill="none" className="ring-track" strokeWidth="11" />
@@ -170,7 +170,7 @@ function AttendanceTrend({ subjects }: { subjects: SubjectAttendance[] }) {
       <defs>
         <linearGradient id={gradientId} x2="0" y2="1" gradientUnits="objectBoundingBox">
           <stop stopColor="var(--chart-primary)" stopOpacity=".44" />
-          <stop offset="1" stopColor="var(--chart-cyan)" stopOpacity="0" />
+          <stop offset="1" stopColor="var(--chart-pink)" stopOpacity="0" />
         </linearGradient>
       </defs>
       {[0, 50, 100].map((percent) => <line key={percent} x1="46" x2="554" y1={130 - percent * 1.1} y2={130 - percent * 1.1} className="trend-grid" />)}
@@ -385,11 +385,11 @@ const StudentDashboard: React.FC = () => {
   return (
     <div className="dashboard-v2 student-dashboard space-y-6">
       <header className="student-welcome">
-        <img src="/art/orbit-campus.svg" alt="" className="student-welcome-art" width="420" height="236" />
+        <img src="/art/ember-campus.svg" alt="" className="student-welcome-art" width="420" height="236" />
         <div className="student-welcome-content">
-          <p className="workspace-label text-emerald-100">Student workspace</p>
+          <p className="workspace-label">Student workspace</p>
           <h1 className="page-heading mt-2">Welcome, {user?.fullName}</h1>
-          <p className="mt-2 text-sm text-emerald-50/85">
+          <p className="mt-2 text-sm text-primary-foreground">
             {[user?.studentProfile?.department.name, user?.studentProfile?.semester.name].filter(Boolean).join(' · ')}
           </p>
           <div className="hero-class">
@@ -409,7 +409,7 @@ const StudentDashboard: React.FC = () => {
           <CardContent className="p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
               <span>Overall Attendance</span>
-              <span className="metric-icon metric-icon-emerald" aria-hidden="true"><CheckCircle2 size={17} /></span>
+              <span className="metric-icon metric-icon-primary" aria-hidden="true"><CheckCircle2 size={17} /></span>
             </div>
             {attendanceQuery.isPending ? (
               <Skeleton className="h-8 w-20 mt-2" />
@@ -541,7 +541,7 @@ const StudentDashboard: React.FC = () => {
           </Card>
         <Card role="region" aria-labelledby="weekly-schedule-heading">
           <CardHeader className="flex-row flex-wrap items-center justify-between gap-x-2">
-            <CardTitle id="weekly-schedule-heading" className="flex items-center gap-2"><span className="metric-icon metric-icon-emerald" aria-hidden="true"><Clock size={17} /></span>Weekly Class Schedule</CardTitle>
+            <CardTitle id="weekly-schedule-heading" className="flex items-center gap-2"><span className="metric-icon metric-icon-primary" aria-hidden="true"><Clock size={17} /></span>Weekly Class Schedule</CardTitle>
             <Link to="/academics?tab=timetable" className="text-xs text-primary hover:underline">Timetable</Link>
           </CardHeader>
           <CardContent>
@@ -551,7 +551,7 @@ const StudentDashboard: React.FC = () => {
         </Card>
           <Link to="/ai-assistant" className="assistant-card">
             <SubjectArt image="intelligence" />
-            <div><Sparkles size={18} className="mb-2 text-emerald-200" /><h2>Ask CampusAI</h2><p>Find answers in campus resources.</p></div>
+            <div><Sparkles size={18} className="mb-2 text-rose-200" /><h2>Ask CampusAI</h2><p>Find answers in campus resources.</p></div>
             <ArrowRight size={17} className="relative shrink-0" aria-hidden="true" />
           </Link>
         </aside>
