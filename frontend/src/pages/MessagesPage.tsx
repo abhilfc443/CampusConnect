@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, Hash, MessageSquarePlus, Paperclip, Send, Users } from 'lucide-react';
-import { Badge, Button, Card, EmptyState, Input, Label, Select } from '@/components/ui/primitives';
+import { Badge, Button, Card, EmptyState, Input, Label, LoadError, Select } from '@/components/ui/primitives';
 import { Modal } from '@/components/ui/Modal';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
@@ -44,7 +44,7 @@ export const MessagesPage: React.FC = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const { data: convData } = useQuery({
+  const { data: convData, isPending: conversationsPending, isError: conversationsFailed, refetch: retryConversations } = useQuery({
     queryKey: ['conversations'],
     queryFn: async () => (await apiRequest<{ conversations: ConversationItem[] }>('/messaging/conversations')).data,
   });
@@ -59,7 +59,7 @@ export const MessagesPage: React.FC = () => {
   const conversations = convData?.conversations ?? [];
   const effectiveActiveId = activeId ?? conversations[0]?.id ?? null;
 
-  const { data: msgData } = useQuery({
+  const { data: msgData, isPending: messagesPending, isError: messagesFailed, refetch: retryMessages } = useQuery({
     queryKey: ['messages', effectiveActiveId],
     queryFn: async () => (await apiRequest<{ messages: ChatMessage[] }>(`/messaging/conversations/${effectiveActiveId}/messages`)).data,
     enabled: Boolean(effectiveActiveId),
@@ -170,9 +170,9 @@ export const MessagesPage: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Real-Time Collaboration</h1>
+          <h1 className="page-heading">Real-Time Collaboration</h1>
           <p className="text-xs text-muted-foreground mt-1">Department forums, course channels, and authorized direct messaging</p>
         </div>
         <Button size="sm" onClick={() => setNewConvOpen(true)} className="gap-1.5">
@@ -180,11 +180,13 @@ export const MessagesPage: React.FC = () => {
         </Button>
       </div>
 
-      <Card className="grid md:grid-cols-[290px_1fr] h-[calc(100vh-220px)] min-h-[480px] overflow-hidden">
+      <Card className="chat-workspace grid grid-rows-[auto_minmax(24rem,1fr)] overflow-hidden md:h-[calc(100vh-220px)] md:min-h-[480px] md:grid-cols-[minmax(13rem,16rem)_minmax(0,1fr)] md:grid-rows-1">
         {/* Conversation List */}
-        <div className="border-r flex flex-col overflow-y-auto bg-muted/20">
+        <div className="flex max-h-48 min-w-0 flex-col overflow-y-auto border-b bg-muted/20 md:max-h-none md:border-b-0 md:border-r">
           <div className="p-3 border-b text-xs font-semibold text-muted-foreground">Channels & Direct Messages</div>
           <div className="divide-y">
+            {conversationsPending && <p role="status" className="p-3 text-xs text-muted-foreground">Loading channels…</p>}
+            {conversationsFailed && <LoadError title="Could not load channels." retry={retryConversations} />}
             {conversations.map((conv) => {
               const otherOnline =
                 conv.type === 'DIRECT' &&
@@ -193,20 +195,21 @@ export const MessagesPage: React.FC = () => {
                 <button
                   key={conv.id}
                   type="button"
-                  onClick={() => setActiveId(conv.id)}
+                  aria-pressed={conv.id === effectiveActiveId}
+                  onClick={() => { setActiveId(conv.id); setTypingUser(null); }}
                   className={cn(
                     'w-full text-left px-3.5 py-3 hover:bg-muted/60 transition-colors',
-                    conv.id === effectiveActiveId && 'bg-indigo-50/70 dark:bg-indigo-950/40'
+                    conv.id === effectiveActiveId && 'workspace-nav-active'
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-1.5 text-xs font-semibold truncate">
                       {conv.type === 'DIRECT' ? (
-                        <span className={`h-2 w-2 rounded-full ${otherOnline ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+                        <span aria-label={otherOnline ? "Online" : "Offline"} role="img" className={`size-2 shrink-0 rounded-full ${otherOnline ? 'bg-emerald-500' : 'bg-input'}`} />
                       ) : conv.type === 'GROUP' ? (
-                        <Users className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
+                        <Users className="h-3.5 w-3.5 text-primary shrink-0" />
                       ) : (
-                        <Hash className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
+                        <Hash className="h-3.5 w-3.5 text-primary shrink-0" />
                       )}
                       <span className="truncate">{conv.name}</span>
                     </span>
@@ -224,7 +227,7 @@ export const MessagesPage: React.FC = () => {
         </div>
 
         {/* Message Pane */}
-        <div className="flex flex-col min-h-0">
+        <div className="flex min-h-0 min-w-0 flex-col">
           {!activeConv ? (
             <div className="m-auto p-6">
               <EmptyState icon={<Users className="h-5 w-5" />} title="Select a conversation" description="Choose a channel or start a direct message." />
@@ -240,6 +243,8 @@ export const MessagesPage: React.FC = () => {
                 </div>
                 <Badge variant="neutral">Live Socket.IO</Badge>
               </div>
+              {messagesPending && <p className="p-3 text-xs text-muted-foreground" role="status">Loading messages…</p>}
+              {messagesFailed && <LoadError title="Could not load messages." retry={retryMessages} />}
 
               <div className="flex-1 overflow-y-auto p-4 space-y-3">
                 {messages.map((m) => {
@@ -252,10 +257,10 @@ export const MessagesPage: React.FC = () => {
                       <div
                         className={cn(
                           'rounded-xl px-3.5 py-2 text-xs leading-relaxed',
-                          isMine ? 'bg-indigo-600 text-white' : 'border bg-muted/50 text-foreground'
+                          isMine ? 'bg-primary text-primary-foreground' : 'border bg-muted/50 text-foreground'
                         )}
                       >
-                        <p className="whitespace-pre-wrap">{m.content}</p>
+                        <p className="whitespace-pre-wrap break-words">{m.content}</p>
                         {m.attachmentUrl && (
                           <button
                             type="button"
@@ -279,13 +284,14 @@ export const MessagesPage: React.FC = () => {
                   if (!draft.trim() && !attachment) return;
                   sendMutation.mutate();
                 }}
-                className="border-t p-3 flex items-center gap-2"
+                className="chat-composer"
               >
-                <label className="cursor-pointer rounded-lg border p-2 hover:bg-muted" title="Attach file">
+                <label className="cursor-pointer rounded-lg border p-2 hover:bg-muted focus-within:ring-2 focus-within:ring-ring" title="Attach file">
                   <Paperclip className="h-4 w-4 text-muted-foreground" />
-                  <input type="file" className="hidden" onChange={(e) => setAttachment(e.target.files?.[0] || null)} />
+                  <input type="file" aria-label="Attach file" className="sr-only" onChange={(e) => setAttachment(e.target.files?.[0] || null)} />
                 </label>
                 <Input
+                  aria-label="Message"
                   placeholder={attachment ? `Attached: ${attachment.name} — add message...` : 'Write a message...'}
                   value={draft}
                   onChange={(e) => handleDraftChange(e.target.value)}
@@ -303,14 +309,14 @@ export const MessagesPage: React.FC = () => {
       <Modal open={newConvOpen} onOpenChange={setNewConvOpen} title="Start Conversation">
         <div className="space-y-3">
           <div>
-            <Label>Conversation Type</Label>
-            <Select value={convType} onChange={(e) => { setConvType(e.target.value as 'DIRECT' | 'GROUP'); setSelectedMembers([]); }}>
+            <Label htmlFor="messagespage-conversation-type-1">Conversation Type</Label>
+            <Select id="messagespage-conversation-type-1" value={convType} onChange={(e) => { setConvType(e.target.value as 'DIRECT' | 'GROUP'); setSelectedMembers([]); }}>
               <option value="DIRECT">Direct Message</option>
               <option value="GROUP">Group Discussion</option>
             </Select>
           </div>
           {convType === 'GROUP' && (
-            <div><Label>Group Name</Label><Input value={groupName} onChange={(e) => setGroupName(e.target.value)} placeholder="e.g. Distributed Systems Study Group" /></div>
+            <div><Label htmlFor="messagespage-group-name-1">Group Name</Label><Input id="messagespage-group-name-1" value={groupName} onChange={(e) => setGroupName(e.target.value)} placeholder="e.g. Distributed Systems Study Group" /></div>
           )}
           <div>
             <Label>Select Participants</Label>

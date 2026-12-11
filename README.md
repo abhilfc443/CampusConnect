@@ -23,7 +23,7 @@ Educational institutions commonly operate across disconnected tools: email threa
 - **Intelligent Grievance Desk**: Ticket numbers, strict privacy isolation, SLA overdue tracking, status workflow (`SUBMITTED → UNDER_REVIEW → ASSIGNED → IN_PROGRESS → RESOLVED → CLOSED` + Reopen), internal vs. public comments, resolution ratings, and Gemini AI categorization with heuristic fallback.
 - **Real-Time Collaboration (Socket.IO)**: Authenticated WebSocket rooms for direct messages, department forums, course channels, and group discussions with typing indicators, online presence, read timestamps, and authorized file attachments.
 - **CampusAI Assistant**: Access-controlled retrieval-augmented Q&A grounded in campus knowledge-base documents, announcements, and approved events with source citations and graceful fallback when `GEMINI_API_KEY` is absent.
-- **Analytics & Reporting**: Live PostgreSQL-backed Recharts visualizations for attendance trends, department counts, complaint distributions, event capacity utilization, and CSV exports (labeled as seeded demo data).
+- **Analytics & Reporting**: Live PostgreSQL-backed Recharts visualizations for attendance trends, department counts, complaint distributions, event capacity utilization, and CSV exports, with a demo badge on demo deployments.
 
 ---
 
@@ -61,23 +61,15 @@ See [docs/architecture.md](docs/architecture.md) and [docs/testing-and-erd.md](d
 
 ## 5. Application Screenshots
 
-*(Captured from the live running application via Playwright)*
+The Mocha release captures show the running application with fictional campus records. Dark mode is the initial default, and the app remembers a user’s light or dark preference.
 
-| Landing Page | Student Dashboard |
-| --- | --- |
-| ![Landing Page](docs/screenshots/landing-page.png) | ![Student Dashboard](docs/screenshots/student-dashboard.png) |
+![CampusConnect landing page](docs/screenshots/release/landing.webp)
 
-| Faculty Academics | Event QR Check-In Pass |
-| --- | --- |
-| ![Faculty Academics](docs/screenshots/faculty-academics.png) | ![Event QR Pass](docs/screenshots/event-qr-pass.png) |
+| Student workspace | Faculty workspace | Administrator workspace |
+| --- | --- | --- |
+| ![Student dashboard](frontend/public/product/student.webp) | ![Faculty dashboard](frontend/public/product/faculty.webp) | ![Administrator dashboard](frontend/public/product/administrator.webp) |
 
-| Real-Time Messaging | CampusAI Assistant |
-| --- | --- |
-| ![Real-Time Messaging](docs/screenshots/realtime-messaging.png) | ![CampusAI](docs/screenshots/campus-ai.png) |
-
-| Analytics Dashboard |
-| --- |
-| ![Analytics Dashboard](docs/screenshots/analytics-dashboard.png) |
+[Browse the full screenshot gallery](docs/screenshots/release/README.md).
 
 ---
 
@@ -93,16 +85,17 @@ See [docs/architecture.md](docs/architecture.md) and [docs/testing-and-erd.md](d
 cp .env.example .env
 
 # 2. Install root, backend, and frontend dependencies
-npm install
-npm --prefix backend install
-npm --prefix frontend install
+npm ci
+npm --prefix backend ci
+npm --prefix frontend ci
 
 # 3. Start PostgreSQL (if not using an external/Docker Postgres instance)
 npm run db:local
 
 # 4. Run database migrations & seed fictional demo data
-npm --prefix backend run prisma:migrate
-npm --prefix backend run prisma:seed
+npm --prefix backend run prisma:generate
+# Load root .env for both Prisma CLI and the seed process.
+node --env-file=.env -e 'require("node:child_process").execSync("npm run db:setup-demo", { stdio: "inherit" })'
 
 # 5. Start Backend API (port 5000) and Frontend (port 5173)
 npm --prefix backend run dev
@@ -121,7 +114,9 @@ docker compose up --build
 
 ## 7. Demo Accounts (Fictional Demonstration Data)
 
-All accounts below use strictly fictional profiles and seeded demonstration data:
+All accounts below use fictional profiles and records. Demo builds default to dark mode and retain a user’s theme selection. Seed a disposable database only. An existing demo database can be reset with `RESET_DEMO_DATA=true` when running the seed command. Reset replaces its records. Set `DEMO_MODE=true` on the demo backend to display a demo-data badge in analytics. For a production-built frontend connected to an isolated demo database, set `VITE_DEMO_MODE=true` to show the demo login panel.
+
+Demo accounts:
 
 | Role | Email | Password |
 | --- | --- | --- |
@@ -133,35 +128,39 @@ All accounts below use strictly fictional profiles and seeded demonstration data
 
 ## 8. Environment Variables
 
-See `.env.example` for the complete template:
+See [the environment template](.env.example) for local defaults.
 - `DATABASE_URL`: PostgreSQL connection string (compatible with Docker, local PostgreSQL, Neon, and Supabase).
 - `JWT_ACCESS_SECRET` & `JWT_REFRESH_SECRET`: Strong secrets used for signing access tokens and verifying sessions.
 - `FRONTEND_URL`: Allowed CORS origin for API and Socket.IO (`http://localhost:5173` in development).
 - `GEMINI_API_KEY` *(optional)*: Server-side Gemini API key. If omitted, CampusAI and complaint classification use grounded retrieval and deterministic heuristic fallbacks.
-- `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` *(optional)*: External email delivery credentials.
+- `SMTP_*` variables are reserved for a future mail transport. See the deployment guide for password-reset delivery requirements.
 
 ---
 
 ## 9. Testing
 
 ```bash
-# Backend Unit + Supertest Integration Tests
-npm --prefix backend test
+# Backend unit and Supertest tests use a migrated and seeded test database.
+# Export DATABASE_URL for that database when it differs from your local .env.
+npm run test:backend
 
 # Frontend Component Unit Tests
 npm --prefix frontend test
 
-# Playwright End-to-End Suite (requires API + Frontend running)
-npx playwright test
+# Browser scenarios require a running frontend and API with a disposable demo database.
+npm run test:e2e
+
+# TypeScript and production bundles
+npm run build
 ```
 
 ---
 
+Use `PLAYWRIGHT_BASE_URL` for a separate test instance, `PLAYWRIGHT_CHROMIUM_PATH` to select a local Chromium binary, and `E2E_SCREENSHOT_DIR` to redirect captures from `test-results/screenshots`. By default, Playwright uses installed Google Chrome. The suite creates events, complaints, sessions, and attachments. Run it against a disposable demo database. See [testing instructions and release evidence](docs/testing-and-erd.md#3-release-verification) and [project status](PROJECT_STATUS.md).
+
 ## 10. Deployment Guide
 
-- **Frontend (Vercel)**: Deploy `frontend/` using `frontend/vercel.json` SPA rewrites and set `VITE_API_URL` and `VITE_SOCKET_URL` to your deployed backend URL.
-- **Backend (Render)**: Deploy using root `render.yaml` (`rootDir: backend`, `npm run build`, `npx prisma migrate deploy && npm start`, health check `/api/v1/health`).
-- **Database (Neon / Supabase)**: Provision a PostgreSQL database and supply its connection string as `DATABASE_URL`.
+The [deployment guide](docs/deployment.md) covers Vercel, Render, Neon, first-admin activation, demo isolation, Gemini configuration, password-reset delivery, and staging checks.
 
 ---
 
@@ -176,8 +175,7 @@ npx playwright test
 ### Known Limitations
 - Local file uploads reside on local disk (`backend/uploads/`) unless replaced with S3/R2 object storage for multi-instance horizontal scaling.
 - CampusAI retrieval uses PostgreSQL keyword/term scoring rather than vector embeddings (`pgvector`).
-- Password reset does not send external emails unless real SMTP credentials are configured (in development mode, a reset token is surfaced for local verification).
-- Frontend bundle is currently a single chunk; route-level `React.lazy()` code splitting can further reduce initial bundle size.
+- Development supports locally issued reset tokens. Hosted production requires an email delivery integration for self-service password resets. Until then, the reset screen directs users to their campus administrator.
 
 ---
 
@@ -185,4 +183,3 @@ npx playwright test
 - Upgrade `DocumentChunk` retrieval to `pgvector` semantic embeddings.
 - Add S3/Cloudflare R2 signed URL storage adapter for uploads.
 - Add automated scheduled digest emails when an SMTP/Resend provider is configured.
-- Add route-level code splitting for Recharts and heavy admin modules.

@@ -12,6 +12,7 @@ import {
   ConversationType,
   EventStatus,
   NotificationType,
+  Prisma,
   PrismaClient,
   RegistrationStatus,
   Role,
@@ -45,10 +46,18 @@ function hashToken(token: string): string {
   return crypto.createHash('sha256').update(token).digest('hex');
 }
 
-async function main() {
-  console.log('🌱 Seeding CampusConnect database...');
+async function seed(prisma: Prisma.TransactionClient) {
+  const [users, departments, semesters, settings] = await Promise.all([
+    prisma.user.count(), prisma.department.count(), prisma.semester.count(), prisma.campusSetting.count(),
+  ]);
+  if (users || departments || semesters || settings) {
+    const previousSeed = await prisma.auditLog.findFirst({ where: { action: 'SYSTEM_SEEDED', entityType: 'System' } });
+    if (!previousSeed || process.env.RESET_DEMO_DATA !== 'true') {
+      throw new Error('This database already contains campus data. Reset is limited to an existing demo database with RESET_DEMO_DATA=true.');
+    }
+  }
 
-  // Clean existing seed data in dependency order (idempotent re-seed)
+  // Clear the disposable demo database in dependency order.
   await prisma.aiConversation.deleteMany();
   await prisma.documentChunk.deleteMany();
   await prisma.knowledgeDocument.deleteMany();
@@ -388,6 +397,22 @@ async function main() {
     });
   }
 
+  for (const [daysAgo, topic, status] of [
+    [9, 'Discrete Fourier Transform and Spectral Leakage', AttendanceStatus.PRESENT],
+    [5, 'Windowed FIR Filter Design', AttendanceStatus.LATE],
+    [2, 'Sampling and Aliasing Lab', AttendanceStatus.PRESENT],
+  ] as const) {
+    await prisma.attendanceSession.create({
+      data: {
+        courseId: ec501.id,
+        facultyId: arjunUser.facultyProfile!.id,
+        date: new Date(now - daysAgo * dayMs),
+        topic,
+        records: { create: { studentId: rohanUser.studentProfile!.id, status } },
+      },
+    });
+  }
+
   // 7. Assignments, Submissions & Academic Resources
   const assign1 = await prisma.assignment.create({
     data: {
@@ -435,6 +460,23 @@ async function main() {
     },
   });
 
+  await prisma.submission.createMany({
+    data: [
+      {
+        assignmentId: assign3.id,
+        studentId: ananyaUser.studentProfile!.id,
+        content: 'Compared a database outbox with direct event publishing for campus notifications.',
+        submittedAt: new Date(now - 3 * dayMs),
+      },
+      {
+        assignmentId: assign2.id,
+        studentId: rohanUser.studentProfile!.id,
+        content: 'Compared sequential and index scans for room bookings across three selectivity ranges.',
+        submittedAt: new Date(now - dayMs),
+      },
+    ],
+  });
+
   await prisma.academicResource.createMany({
     data: [
       {
@@ -476,9 +518,9 @@ async function main() {
   // 8. Announcements
   const ann1 = await prisma.announcement.create({
     data: {
-      title: 'Fall 2026 Mid-Semester Examination Schedule Published',
+      title: 'Mid-Semester Examination Schedule Published',
       content:
-        'Mid-semester examinations for all undergraduate programs will run from December 14 to December 21. Students must carry valid campus ID cards and arrive 15 minutes before the scheduled slot.',
+        'Mid-semester examinations for all undergraduate programs are now posted by department in the academic office. Students must carry valid campus ID cards and arrive 15 minutes before the scheduled slot.',
       priority: AnnouncementPriority.HIGH,
       scope: AnnouncementScope.CAMPUS,
       isPinned: true,
@@ -632,6 +674,33 @@ async function main() {
     ],
   });
 
+  const clinic = await prisma.event.create({
+    data: {
+      title: 'Open Lab: Making Campus Maps Accessible',
+      description: 'Students tested step-free routes and reviewed the campus map with the accessibility working group.',
+      category: 'Workshop',
+      location: 'Maple Library Design Studio',
+      startTime: new Date(now - 4 * dayMs),
+      endTime: new Date(now - 4 * dayMs + 2 * 60 * 60 * 1000),
+      registrationDeadline: new Date(now - 5 * dayMs),
+      capacity: 18,
+      organizerId: priyaUser.id,
+      approvedById: adminUser.id,
+      status: EventStatus.COMPLETED,
+    },
+  });
+  await prisma.eventRegistration.create({
+    data: {
+      eventId: clinic.id,
+      userId: ananyaUser.id,
+      status: RegistrationStatus.ATTENDED,
+      registeredAt: new Date(now - 6 * dayMs),
+      feedbackRating: 5,
+      feedbackComment: 'The route review helped us identify two confusing signs near the library lift.',
+      checkIn: { create: { eventId: clinic.id, checkedInById: priyaUser.id, checkedInAt: clinic.startTime } },
+    },
+  });
+
   // 10. Complaints
   const comp1 = await prisma.complaint.create({
     data: {
@@ -710,6 +779,7 @@ async function main() {
       studentId: ananyaUser.id,
       assignedDepartmentId: adminDept.id,
       assignedToId: adminUser.id,
+      createdAt: new Date(now - 2 * dayMs),
       resolvedAt: new Date(now - 1 * dayMs),
       satisfactionRating: 5,
       satisfactionFeedback: 'Resolved within 24 hours.',
@@ -718,8 +788,8 @@ async function main() {
 
   await prisma.complaintStatusHistory.createMany({
     data: [
-      { complaintId: comp3.id, fromStatus: null, toStatus: ComplaintStatus.SUBMITTED, changedById: ananyaUser.id, note: 'Submitted' },
-      { complaintId: comp3.id, fromStatus: ComplaintStatus.SUBMITTED, toStatus: ComplaintStatus.RESOLVED, changedById: adminUser.id, note: 'Filter cartridge replaced and verified' },
+      { complaintId: comp3.id, fromStatus: null, toStatus: ComplaintStatus.SUBMITTED, changedById: ananyaUser.id, note: 'Submitted', createdAt: comp3.createdAt },
+      { complaintId: comp3.id, fromStatus: ComplaintStatus.SUBMITTED, toStatus: ComplaintStatus.RESOLVED, changedById: adminUser.id, note: 'Filter cartridge replaced and verified', createdAt: comp3.resolvedAt! },
     ],
   });
 
@@ -916,6 +986,15 @@ QR Check-In Rules: Upon registering, each participant receives a unique single-u
     },
   });
 
+}
+
+async function main() {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Demo accounts cannot be seeded in production.');
+  }
+
+  console.log('🌱 Seeding CampusConnect database...');
+  await prisma.$transaction(seed, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, timeout: 30_000 });
   console.log('✅ Seed complete! Demo accounts:');
   console.log('   Admin:   vikram.rao@campusconnect.edu / Admin@123');
   console.log('   Faculty: priya.menon@campusconnect.edu / Faculty@123');
@@ -925,7 +1004,7 @@ QR Check-In Rules: Upon registering, each participant receives a unique single-u
 main()
   .catch((e) => {
     console.error('❌ Seed failed:', e);
-    process.exit(1);
+    process.exitCode = 1;
   })
   .finally(async () => {
     await prisma.$disconnect();

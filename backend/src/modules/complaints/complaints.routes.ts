@@ -210,16 +210,18 @@ complaintsRouter.get(
 
     const where: Prisma.ComplaintWhereInput = {
       ...accessFilter,
-      ...(status ? { status } : {}),
+      ...(status ? { status } : req.query.active === 'true'
+        ? { status: { notIn: [ComplaintStatus.RESOLVED, ComplaintStatus.CLOSED] } }
+        : {}),
       ...(category ? { category } : {}),
       ...(priority ? { priority } : {}),
       ...(search
         ? {
-            OR: [
+            AND: [{ OR: [
               { ticketNumber: { contains: search, mode: 'insensitive' } },
               { title: { contains: search, mode: 'insensitive' } },
               { description: { contains: search, mode: 'insensitive' } },
-            ],
+            ] }],
           }
         : {}),
     };
