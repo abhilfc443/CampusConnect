@@ -9,7 +9,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: 'gradient-action shadow-sm',
-        secondary: 'bg-secondary text-secondary-foreground hover:bg-slate-200 dark:hover:bg-slate-700',
+        secondary: 'bg-secondary text-secondary-foreground hover:bg-accent',
         outline: 'border border-input bg-card hover:bg-muted text-foreground',
         ghost: 'hover:bg-muted text-foreground',
         destructive: 'bg-destructive text-destructive-foreground hover:bg-red-700 shadow-sm',
@@ -113,7 +113,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: 'bg-accent text-accent-foreground border-border',
-        neutral: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+        neutral: 'bg-secondary text-secondary-foreground border-border',
         success: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
         warning: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
         danger: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800',
@@ -130,7 +130,7 @@ export const Badge: React.FC<React.HTMLAttributes<HTMLSpanElement> & VariantProp
 }) => <span className={cn(badgeVariants({ variant, className }))} {...props} />;
 
 export const Skeleton: React.FC<{ className?: string }> = ({ className }) => (
-  <div className={cn('animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800', className)} />
+  <div className={cn('motion-safe:animate-pulse rounded-lg bg-muted', className)} />
 );
 
 export const EmptyState: React.FC<{

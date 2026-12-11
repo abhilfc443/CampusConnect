@@ -51,7 +51,7 @@ function WeeklySchedule({ slots, timeline = false, currentClassId }: { slots: Sl
     <>
       <div className="mb-3 grid grid-cols-7 gap-1 rounded-xl bg-muted p-1" role="group" aria-label="Day of the week">
         {DAY_NAMES.slice(1).map((name, index) => (
-          <button key={name} type="button" aria-label={name} aria-pressed={day === index + 1}
+          <button key={name} type="button" aria-label={`${name.slice(0, 3)} · ${name}`} aria-pressed={day === index + 1}
             onClick={() => setDay(index + 1)}
             className="min-h-10 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-sm">
             {name.slice(0, 3)}
@@ -125,7 +125,7 @@ function AttendanceRing({ percentage, subjects }: { percentage: number | null; s
             <defs>
               <linearGradient id={gradientId} x1="0" y1="1" x2="1" y2="0" gradientUnits="objectBoundingBox">
                 <stop stopColor="var(--chart-primary)" />
-                <stop offset=".85" stopColor="var(--chart-violet)" />
+                <stop offset=".85" stopColor="var(--chart-sage)" />
               </linearGradient>
             </defs>
             <circle cx="70" cy="70" r="58" fill="none" className="ring-track" strokeWidth="11" />
@@ -148,8 +148,7 @@ function AttendanceRing({ percentage, subjects }: { percentage: number | null; s
   );
 }
 
-function AttendanceTrend({ subjects, smooth }: { subjects: SubjectAttendance[]; smooth: boolean }) {
-  const gradientId = useId();
+function AttendanceTrend({ subjects }: { subjects: SubjectAttendance[] }) {
   const days = new Map<string, { total: number; attended: number }>();
   for (const { date, status } of subjects.flatMap((subject) => subject.records)) {
     const key = date.slice(0, 10);
@@ -163,37 +162,30 @@ function AttendanceTrend({ subjects, smooth }: { subjects: SubjectAttendance[]; 
 
   const points = recentDays.map(([date, day], index) => {
     const value = Math.round(day.attended / day.total * 100);
-    return { date, value, x: 50 + index * 500 / (recentDays.length - 1), y: 130 - value * 1.1 };
+    return { date, value, x: 69 + index * 479 / (recentDays.length - 1), y: 130 - value * 1.1 };
   });
-  const path = points.map(({ x, y }, index) => {
-    if (!index) return `M${x} ${y}`;
-    if (!smooth) return `L${x} ${y}`;
-    const previous = points[index - 1];
-    const middle = (previous.x + x) / 2;
-    return `C${middle} ${previous.y} ${middle} ${y} ${x} ${y}`;
-  }).join(' ');
+  const dateLabel = (date: string) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(new Date(date + 'T12:00:00'));
   return (
-    <svg viewBox="0 0 600 154" className="attendance-trend w-full" role="group" aria-label="Attendance across recent recorded days">
-      <defs>
-        <linearGradient id={gradientId} x2="0" y2="1" gradientUnits="objectBoundingBox">
-          <stop stopColor="var(--chart-primary)" stopOpacity=".44" />
-          <stop offset="1" stopColor="var(--chart-violet)" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      {[0, 50, 100].map((percent) => <line key={percent} x1="46" x2="554" y1={130 - percent * 1.1} y2={130 - percent * 1.1} className="trend-grid" />)}
-      <path className="trend-area" d={path + 'L550 130H50Z'} fill={'url(#' + gradientId + ')'} />
-      <path className="trend-line" d={path} fill="none" stroke="var(--chart-primary)" strokeWidth="2.5" strokeLinejoin="round" />
-      {points.map(({ date, value, x, y }) => {
-        const label = formatDate(new Date(date + 'T12:00:00'));
-        const popupX = Math.min(Math.max(x - 44, 4), 508);
-        const popupY = y < 48 ? y + 10 : y - 30;
-        return <g key={date} className="trend-point" tabIndex={0} aria-label={label + ': ' + value + '% attendance'}>
-          <circle cx={x} cy={y} r="9" fill="transparent" />
-          <rect className="trend-bar" x={x - 10} y={Math.min(y, 128)} width="20" height={Math.max(2, 130 - y)} rx="5" fill="var(--chart-primary)" />
-          <circle className="trend-dot" cx={x} cy={y} r="3.5" fill="var(--chart-primary)" />
+    <svg viewBox="0 0 600 164" className="attendance-trend w-full" role="group" aria-label="Attendance by date, from zero to one hundred percent">
+      {[0, 50, 100].map((percent) => {
+        const y = 130 - percent * 1.1;
+        return <g key={percent} aria-hidden="true">
+          <line x1="45" x2="578" y1={y} y2={y} className="trend-grid" />
+          <text x="37" y={y + 4} textAnchor="end" className="trend-axis-label">{percent}%</text>
+        </g>;
+      })}
+      {points.map(({ date, value, x, y }, index) => {
+        const label = dateLabel(date);
+        const popupX = Math.min(Math.max(x - 52, 43), 476);
+        const popupY = y < 48 ? y + 9 : y - 30;
+        return <g key={date} className="trend-point" role="img" tabIndex={0} aria-label={formatDate(new Date(date + 'T12:00:00')) + ': ' + value + '% attendance'}>
+          <rect x={x - 14} y="18" width="28" height="126" fill="transparent" />
+          <rect className="trend-marker" x={x - 10} y={Math.min(y, 128)} width="20" height={Math.max(2, 130 - y)} rx="5" fill="var(--chart-primary)" />
+          {(points.length <= 6 || index % 2 === 0 || index === points.length - 1) &&
+            <text x={x} y="153" textAnchor="middle" className={`trend-axis-label trend-date ${index === points.length - 1 ? "trend-date-end" : ""}`} aria-hidden="true">{label}</text>}
           <g className="trend-tooltip" aria-hidden="true" pointerEvents="none">
-            <rect x={popupX} y={popupY} width="88" height="22" rx="5" />
-            <text x={popupX + 44} y={popupY + 14} textAnchor="middle">{date.slice(5)} · {value}%</text>
+            <rect x={popupX} y={popupY} width="104" height="22" rx="5" />
+            <text x={popupX + 52} y={popupY + 14} textAnchor="middle">{label} · {value}%</text>
           </g>
         </g>;
       })}
@@ -328,26 +320,7 @@ export const DashboardPage: React.FC = () => {
   return <StudentDashboard />;
 };
 
-const studentThemes = [
-  { id: 'ocean', label: 'Ocean' },
-  { id: 'black-gold', label: 'Black and Gold' },
-  { id: 'plum-peach', label: 'Plum and Peach' },
-  { id: 'graphite-lime', label: 'Graphite and Lime' },
-  { id: 'aurora', label: 'Aurora' },
-  { id: 'crimson-noir', label: 'Crimson Noir' },
-  { id: 'mocha', label: 'Mocha' },
-  { id: 'royal-indigo', label: 'Royal Indigo' },
-];
-
 const StudentDashboard: React.FC = () => {
-  const [theme, setTheme] = useState(() => {
-    const saved = localStorage.getItem('campusconnect-student-theme');
-    return studentThemes.find(({ id }) => id === saved)?.id ?? 'ocean';
-  });
-  useEffect(() => {
-    localStorage.setItem('campusconnect-student-theme', theme);
-  }, [theme]);
-
   const { user } = useAuth();
   const [clock, setClock] = useState(() => new Date());
   useEffect(() => {
@@ -410,15 +383,9 @@ const StudentDashboard: React.FC = () => {
 
 
   return (
-    <div className="dashboard-v2 student-dashboard space-y-6" data-dashboard-theme={theme}>
-      <div className="dashboard-theme-picker">
-        <label htmlFor="student-dashboard-theme">Dashboard theme</label>
-        <select id="student-dashboard-theme" value={theme} onChange={(event) => setTheme(event.target.value)}>
-          {studentThemes.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
-        </select>
-      </div>
+    <div className="dashboard-v2 student-dashboard space-y-6">
       <header className="student-welcome">
-        <img src={theme === 'ocean' ? '/art/ocean-campus.svg' : `/art/themes/${theme}.svg`} alt="" className="student-welcome-art" width="420" height="236" />
+        <img src="/art/themes/mocha.svg" alt="" className="student-welcome-art" width="420" height="236" />
         <div className="student-welcome-content">
           <p className="workspace-label">Student workspace</p>
           <h1 className="page-heading mt-2">Welcome, {user?.fullName}</h1>
@@ -544,7 +511,7 @@ const StudentDashboard: React.FC = () => {
           <CardHeader><CardTitle>Attendance trend</CardTitle><p className="text-xs text-muted-foreground">Attendance on your most recent recorded days</p></CardHeader>
           <CardContent>
             <PanelStatus query={attendanceQuery} empty={attendance?.overallPercentage == null} message="No attendance recorded yet." />
-            {attendance?.overallPercentage != null && <AttendanceTrend subjects={attendance.subjects} smooth={theme !== 'graphite-lime'} />}
+            {attendance?.overallPercentage != null && <AttendanceTrend subjects={attendance.subjects} />}
           </CardContent>
         </Card>
         </div>
@@ -590,7 +557,7 @@ const StudentDashboard: React.FC = () => {
         </aside>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         {/* Recent Announcements */}
         <Card>
           <CardHeader className="flex-row flex-wrap items-center justify-between gap-x-2">
@@ -628,7 +595,7 @@ const StudentDashboard: React.FC = () => {
       </div>
 
       {/* Bottom Row: Events + Resources */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader className="flex-row flex-wrap items-center justify-between gap-x-2">
             <CardTitle>Upcoming Campus Events</CardTitle>
@@ -671,10 +638,10 @@ const StudentDashboard: React.FC = () => {
             {(resources?.resources ?? []).slice(0, 4).map((r) => (
               <div key={r.id} className="flex items-center justify-between gap-3 rounded-xl border p-3 text-xs">
                 <div className="min-w-0">
-                  <p className="font-medium truncate">{r.title}</p>
+                  <p className="font-medium break-words">{r.title}</p>
                   <p className="text-[11px] text-muted-foreground">{r.course.code} · {r.category}</p>
                 </div>
-                <ActionLink to="/academics?tab=resources" size="sm" variant="outline">Open</ActionLink>
+                <ActionLink to="/academics?tab=resources" size="sm" variant="outline" aria-label={`Open resources for ${r.course.code}`}>Open</ActionLink>
               </div>
             ))}
           </CardContent>

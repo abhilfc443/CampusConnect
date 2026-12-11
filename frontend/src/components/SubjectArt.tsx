@@ -1,5 +1,5 @@
 export function subjectVisual(name: string) {
-  if (/database|data management|sql/i.test(name)) return { image: 'database', tone: 'mint' };
+  if (/database|data management|sql/i.test(name)) return { image: 'database', tone: 'teal' };
   if (/artificial intelligence|machine learning|neural|robot/i.test(name)) return { image: 'intelligence', tone: 'pink' };
   if (/digital signal|circuit|electronics|physics/i.test(name)) return { image: 'signals', tone: 'amber' };
   if (/software engineering|architecture|design|development/i.test(name)) return { image: 'engineering', tone: 'violet' };

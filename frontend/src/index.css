@@ -1,84 +1,78 @@
-@import "./student-themes.css";
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 216.0000 100.0000% 98.0392%; /* #F5F9FF */
-    --foreground: 215.0000 54.5455% 12.9412%; /* #0F1E33 */
-    --card: 0.0000 0.0000% 100.0000%; /* #FFFFFF */
-    --card-foreground: 215.0000 54.5455% 12.9412%; /* #0F1E33 */
-    --primary: 201.2658 96.3415% 32.1569%; /* #0369A1 */
-    --primary-foreground: 0.0000 0.0000% 100.0000%; /* #FFFFFF */
-    --secondary: 213.3333 75.0000% 95.2941%; /* #EAF2FC */
-    --secondary-foreground: 215.0000 54.5455% 12.9412%; /* #0F1E33 */
-    --muted: 214.2857 50.0000% 94.5098%; /* #EAF0F8 */
-    --muted-foreground: 214.5000 19.6078% 40.0000%; /* #52637A */
-    --accent: 203.4783 79.3103% 94.3137%; /* #E5F3FC */
-    --accent-foreground: 200.9524 90.0000% 27.4510%; /* #075985 */
-    --destructive: 350.0690 67.4419% 42.1569%; /* #B4233B */
-    --destructive-foreground: 0.0000 0.0000% 100.0000%; /* #FFFFFF */
-    --border: 212.7273 45.8333% 90.5882%; /* #DCE6F2 */
-    --input: 215.4545 20.1835% 57.2549%; /* #7C8EA8 */
-    --ring: 201.2658 96.3415% 32.1569%; /* #0369A1 */
-    --link: 201.2658 96.3415% 32.1569%; /* #0369A1 */
-    --ocean-start: #38BDF8;
-    --ocean-end: #A78BFA;
-    --ocean-ink: #04111F;
-    --ocean-gradient: linear-gradient(114deg, var(--ocean-start), var(--ocean-end));
-    --chart-primary: var(--chart-cyan);
-    --chart-secondary: var(--chart-pink);
+    --radius: 18px;
+    --background: 33.3333 47.3684% 96.2745%;
+    --sidebar: 33.3333 47.3684% 96.2745%;
+    --card: 0.0000 0.0000% 100.0000%;
+    --raised: 120.0000 3.2258% 93.9216%;
+    --foreground: 24.5455 34.3750% 12.5490%;
+    --muted-foreground: 26.8966 15.0259% 37.8431%;
+    --border: 31.3043 35.3846% 87.2549%;
+    --primary: 23.6538 60.4651% 33.7255%;
+    --primary-foreground: 0.0000 0.0000% 100.0000%;
+    --muted: 35.0000 30.0000% 92.1569%;
+    --secondary: 33.7500 44.4444% 92.9412%;
+    --accent: 31.3043 48.9362% 90.7843%;
+    --input: 26.8966 15.0259% 37.8431%;
+    --border-opacity: 1;
+    --chart-primary: hsl(var(--primary));
+    --chart-blue: #3B6076;
+    --card-foreground: var(--foreground);
+    --secondary-foreground: var(--foreground);
+    --accent-foreground: var(--foreground);
+    --link: var(--primary);
+    --ring: var(--primary);
+    --destructive: 350.0690 67.4419% 42.1569%;
+    --destructive-foreground: 0 0% 100%;
+    --chart-rose: #9C4153;
+    --chart-lavender: #674887;
+    --chart-gold: #8B5309;
+    --chart-success: #426742;
+    --chart-error: #B4233B;
+    --chart-sage: #426742;
+    --mocha-start: #E7B98A;
+    --mocha-end: #F2D3B0;
+    --mocha-ink: #24150A;
+    --mocha-gradient: linear-gradient(114deg, var(--mocha-start), var(--mocha-end));
+    --chart-secondary: var(--chart-rose);
     --chart-warning: var(--chart-gold);
     --chart-neutral: var(--chart-blue);
-    --sidebar: 216.6667 100.0000% 96.4706%; /* #EDF4FF */
-    --raised: 0.0000 0.0000% 100.0000%; /* #FFFFFF */
-    --border-opacity: 1;
-    --radius: 1rem;
-    --chart-cyan: #0E7490;
-    --chart-pink: #A72168;
-    --chart-gold: #8B5309;
-    --chart-success: #166534;
-    --chart-blue: #0369A1;
-    --chart-violet: #6942B4;
-    --chart-error: #B4233B;
   }
 
   .dark {
-    --background: 225.0000 53.3333% 5.8824%; /* #070B17 */
-    --foreground: 214.2857 100.0000% 97.2549%; /* #F1F7FF */
-    --card: 222.5000 42.8571% 10.9804%; /* #101728 */
-    --card-foreground: 214.2857 100.0000% 97.2549%; /* #F1F7FF */
-    --primary: 198.4375 93.2039% 59.6078%; /* #38BDF8 */
-    --primary-foreground: 211.1111 77.1429% 6.8627%; /* #04111F */
-    --secondary: 217.8947 40.4255% 18.4314%; /* #1C2A42 */
-    --secondary-foreground: 214.2857 100.0000% 97.2549%; /* #F1F7FF */
-    --muted: 220.5882 38.6364% 17.2549%; /* #1B263D */
-    --muted-foreground: 215.7143 26.2500% 68.6275%; /* #9AABC4 */
-    --accent: 211.2500 52.1739% 18.0392%; /* #162D46 */
-    --accent-foreground: 200.5970 94.3662% 86.0784%; /* #BAE6FD */
-    --destructive: 350.0690 67.4419% 42.1569%; /* #B4233B */
-    --destructive-foreground: 0.0000 0.0000% 100.0000%; /* #FFFFFF */
-    --border: 0.0000 0.0000% 100.0000%; /* #FFFFFF */
-    --input: 217.0213 18.8755% 48.8235%; /* #657794 */
-    --ring: 198.4375 93.2039% 59.6078%; /* #38BDF8 */
-    --link: 199.3701 95.4887% 73.9216%; /* #7DD3FC */
-    --chart-primary: var(--chart-cyan);
-    --chart-secondary: var(--chart-pink);
-    --chart-warning: var(--chart-gold);
-    --chart-neutral: var(--chart-blue);
-    --sidebar: 222.8571 48.8372% 8.4314%; /* #0B1120 */
-    --raised: 222.5806 40.2597% 15.0980%; /* #172036 */
-    --border-opacity: 0.08;
-
-    --chart-cyan: #22D3EE;
-    --chart-pink: #F472B6;
+    --background: 20.0000 17.6471% 6.6667%;
+    --sidebar: 22.5000 18.1818% 8.6275%;
+    --card: 24.0000 17.8571% 10.9804%;
+    --raised: 23.0769 17.8082% 14.3137%;
+    --foreground: 30.0000 58.3333% 95.2941%;
+    --muted-foreground: 28.0000 18.2927% 67.8431%;
+    --border: 0.0000 0.0000% 100.0000%;
+    --primary: 30.3226 65.9574% 72.3529%;
+    --primary-foreground: 25.3846 56.5217% 9.0196%;
+    --muted: 24.0000 18.5185% 15.8824%;
+    --secondary: 24.0000 18.5185% 15.8824%;
+    --accent: 25.0000 27.2727% 17.2549%;
+    --input: 28.0000 18.2927% 67.8431%;
+    --border-opacity: .08;
+    --chart-primary: hsl(var(--primary));
+    --chart-blue: #93B4C8;
+    --card-foreground: var(--foreground);
+    --secondary-foreground: var(--foreground);
+    --accent-foreground: var(--foreground);
+    --link: var(--primary);
+    --ring: var(--primary);
+    --destructive: 350.0690 67.4419% 42.1569%;
+    --destructive-foreground: 0 0% 100%;
+    --chart-rose: #E8A5B1;
+    --chart-lavender: #C6B3DF;
     --chart-gold: #FFC857;
-    --chart-success: #86EFAC;
-    --chart-blue: #38BDF8;
-    --chart-violet: #A78BFA;
+    --chart-success: #A7C4A0;
     --chart-error: #FCA5A5;
+    --chart-sage: #A7C4A0;
   }
 
   * {
@@ -105,7 +99,7 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  @apply bg-slate-300 dark:bg-slate-700 rounded-full;
+  @apply bg-input rounded-full;
 }
 
 @layer base {
@@ -119,7 +113,7 @@
 @layer components {
   .product-card {
     border-radius: var(--radius);
-    box-shadow: 0 1px 2px hsl(215 40% 15% / 0.06), 0 6px 18px -12px hsl(215 50% 21% / 0.18);
+    box-shadow: 0 1px 2px hsl(25 40% 15% / 0.06), 0 6px 18px -12px hsl(25 50% 21% / 0.18);
   }
   .dark .product-card { box-shadow: 0 5px 18px -11px #000c; }
   .page-heading {
@@ -127,8 +121,8 @@
   }
   .workspace-hero {
     @apply relative isolate overflow-hidden rounded-2xl border px-5 py-6 text-white sm:px-8 sm:py-8;
-    background: linear-gradient(120deg, #0b2240, #164568);
-    border-color: #285884;
+    background: linear-gradient(120deg, #281a13, #50341f);
+    border-color: #71513a;
   }
 
   .workspace-hero::before {
@@ -140,8 +134,8 @@
     top: -16rem;
     right: -5rem;
     border-radius: 50%;
-    border: 1px solid #507aa5;
-    box-shadow: 0 0 0 32px #3f729938, 0 0 0 33px #4b87a270, 0 0 0 65px #325d7a22, 0 0 0 66px #669caf43;
+    border: 1px solid #906747;
+    box-shadow: 0 0 0 32px #a5775438, 0 0 0 33px #b78e6470, 0 0 0 65px #80563922, 0 0 0 66px #bf9b7743;
     pointer-events: none;
   }
   .workspace-hero-action {
@@ -215,22 +209,22 @@
 }
 
 @font-face {
-  font-family: "Plus Jakarta Sans";
+  font-family: "Fraunces";
   font-style: normal;
   font-weight: 200 800;
   font-display: swap;
-  src: url('/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+  src: url('/fonts/fraunces-latin.woff2') format('woff2');
 }
 
 @layer base {
   :root {
     --data-blue: var(--chart-blue);
-    --data-teal: var(--chart-cyan);
-    --data-violet: var(--chart-violet);
-    --data-pink: var(--chart-pink);
+    --data-teal: var(--chart-sage);
+    --data-violet: var(--chart-sage);
+    --data-pink: var(--chart-blue);
     --data-amber: var(--chart-gold);
-    --data-cyan: var(--chart-cyan);
-    --data-highlight: var(--chart-cyan);
+    --data-cyan: var(--chart-primary);
+    --data-highlight: var(--chart-primary);
   }
 }
 
@@ -239,8 +233,8 @@
 @layer components {
   .gradient-action {
     @apply border border-transparent shadow-sm;
-    color: var(--ocean-ink);
-    background: var(--ocean-gradient);
+    color: var(--mocha-ink);
+    background: var(--mocha-gradient);
   }
   .gradient-action:hover { filter: brightness(1.06); }
   .workspace-nav-active {
@@ -364,10 +358,10 @@
 
 @layer components {
   .student-welcome {
-    @apply relative isolate overflow-hidden rounded-2xl border p-5 sm:p-7 lg:p-8;
-    color: var(--ocean-ink);
-    background: var(--ocean-gradient);
-    border-color: #e0f2fe70;
+    @apply relative isolate overflow-hidden rounded-[var(--radius)] border p-5 sm:p-7 lg:p-8;
+    color: var(--mocha-ink);
+    background: var(--mocha-gradient);
+    border-color: #fff5e980;
   }
   .student-welcome-content { @apply relative max-w-xl; }
   .student-welcome-art {
@@ -376,16 +370,16 @@
   }
   .hero-class {
     @apply mb-5 mt-4 flex max-w-max items-center gap-2 rounded-lg border px-3 py-2 text-xs leading-relaxed sm:text-sm;
-    background: #f1f7ff40;
-    border-color: #04111f38;
+    background: #fff8ed40;
+    border-color: #24150a48;
   }
   .hero-class svg { @apply shrink-0; }
   .student-welcome .workspace-hero-action {
-    color: #04111f;
-    background: #f1f7ff;
-    border-color: #04111f26;
+    color: var(--mocha-ink);
+    background: #fffaf4;
+    border-color: #24150a26;
   }
-  .student-welcome .workspace-hero-action:hover { background: #dbeafe; }
+  .student-welcome .workspace-hero-action:hover { background: #faead9; }
   @media (max-width: 850px) {
     .student-welcome-art { width: 58%; opacity: .4; mask-image: linear-gradient(90deg, transparent, black 66%); }
   }
@@ -395,7 +389,7 @@
   .student-welcome h1 { font-size: clamp(1.65rem, 3vw, 2.65rem); line-height: 1.12; }
   .student-dashboard .dashboard-primary { gap: 1.5rem; }
   .student-dashboard .attendance-panel {
-    background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, hsl(var(--primary)) 19%, hsl(var(--card))), hsl(var(--card)) 73%);
+    background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, hsl(var(--primary)) 10%, hsl(var(--card))), hsl(var(--card)) 73%);
   }
   .student-schedule { @apply relative space-y-4; }
   .student-schedule > li { @apply relative grid grid-cols-[4.25rem_1fr] items-baseline gap-4; }
@@ -417,32 +411,27 @@
 
 @layer base {
   h1, h2, h3, h4, .metric-tile p.text-3xl {
-    font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+    font-family: "Fraunces", Inter, system-ui, sans-serif;
   }
 }
 
 @layer components {
   .workspace-sidebar { background-color: hsl(var(--sidebar)); }
   .workspace-topbar {
-    background: hsl(var(--card) / .92);
+    background: hsl(var(--card));
   }
-  @supports (backdrop-filter: blur(16px)) {
-    .workspace-topbar { backdrop-filter: blur(16px) saturate(120%); background: hsl(var(--card) / .84); }
-  }
+
   .dark .workspace-frame {
-    background-image: radial-gradient(ellipse 49rem 36rem at 25% 0, #38bdf81d, transparent 74%),
-      radial-gradient(ellipse 43rem 32rem at 96% 32%, #a78bfa19, transparent 74%);
+    background-image: radial-gradient(ellipse 42rem 28rem at 35% 0, #e7b98a14, transparent 78%);
   }
-  .dark .workspace-nav-link[aria-current="page"]::before {
-    background: hsl(var(--primary));
-    box-shadow: 0 0 9px #38bdf8ab;
-  }
+  .workspace-nav-active { border-radius: 999px; }
+  .workspace-nav-active::before { display: none; }
   .dark .student-dashboard .product-card:not(.metric-tile),
   .dark .student-dashboard .course-tile {
     background-image: linear-gradient(180deg, hsl(var(--raised)), hsl(var(--card)) 78%);
   }
   .dark .student-dashboard :is(.product-card, .course-tile) {
-    border-top-color: #f1f7ff21;
+    border-top-color: #fff2e318;
     box-shadow: 0 11px 26px #0003, inset 0 1px #ffffff05;
   }
   .student-dashboard :is(.product-card, .course-tile) {
@@ -468,7 +457,7 @@
   .premium-attendance-ring { @apply relative grid size-40 place-items-center; }
   .premium-attendance-ring svg { @apply absolute inset-0 h-full w-full; }
   .premium-attendance-ring > div { @apply relative grid justify-items-center; }
-  .premium-attendance-ring strong { @apply text-3xl font-extrabold tabular-nums; font-family: "Plus Jakarta Sans", Inter, sans-serif; }
+  .premium-attendance-ring strong { @apply text-3xl font-extrabold tabular-nums; font-family: "Fraunces", Inter, sans-serif; }
   .premium-attendance-ring span { @apply text-[11px] text-muted-foreground; }
   .ring-track { stroke: hsl(var(--muted)); }
   .student-schedule .timeline-current {
@@ -480,16 +469,38 @@
   .trend-grid { stroke: hsl(var(--border) / var(--border-opacity)); stroke-dasharray: 4 5; }
   .trend-tooltip { visibility: hidden; }
   .trend-point:is(:hover, :focus) .trend-tooltip { visibility: visible; }
-  .trend-tooltip rect { fill: #101728; stroke: #657794; }
-  .trend-tooltip text { fill: #f1f7ff; font-size: 11px; font-weight: 600; }
+  .trend-tooltip rect { fill: hsl(var(--card)); stroke: hsl(var(--input)); }
+  .trend-tooltip text { fill: hsl(var(--foreground)); font-size: 11px; font-weight: 600; }
   .assignment-due:not([class*="red"]):not([class*="amber"]) { @apply border-accent bg-accent text-accent-foreground; }
   .event-photo { @apply relative shrink-0; }
   .event-date-chip {
     @apply absolute bottom-1 left-1 grid min-w-8 justify-items-center rounded-md px-1.5 py-1 text-white;
-    background: #0b1120ec;
+    background: #24150aec;
   }
   .event-date-chip span { @apply text-[9px] font-bold uppercase leading-none text-rose-100; }
   .event-date-chip strong { @apply text-sm font-extrabold leading-snug; }
 }
 
-.student-dashboard .course-cover img[src$="/database.svg"] { filter: hue-rotate(115deg) saturate(.9); }
+/* The course artwork is original. These washes coordinate it with Mocha. */
+.student-dashboard .course-cover img {
+  filter: grayscale(.82) contrast(.93);
+  mix-blend-mode: luminosity;
+  opacity: .82;
+}
+.student-dashboard .course-cover {
+  background: linear-gradient(145deg, var(--mocha-start), var(--chart-blue));
+}
+.student-dashboard .course-tile:nth-child(3n+2) .course-cover {
+  background: linear-gradient(145deg, var(--chart-sage), var(--mocha-end));
+}
+.student-dashboard .course-tile:nth-child(3n) .course-cover {
+  background: linear-gradient(145deg, var(--chart-blue), var(--chart-sage));
+}
+.student-dashboard .course-tile { border-radius: var(--radius); }
+.student-dashboard .ring-value { stroke: var(--chart-primary); }
+.trend-axis-label { fill: hsl(var(--muted-foreground)); font-size: 12px; }
+@media (max-width: 639px) {
+  .trend-axis-label { font-size: 20px; }
+  .trend-point:nth-of-type(even) .trend-date:not(.trend-date-end) { display: none; }
+}
+.trend-point:focus-visible .trend-marker { stroke: hsl(var(--ring)); stroke-width: 2; }

@@ -214,11 +214,16 @@ test.describe('CampusConnect End-to-End Workflows', () => {
   test('Demo defaults to dark, saves the light preference, and filters the weekly schedule', async ({ page }) => {
     await loginAs(page, 'aarav.sharma@campusconnect.edu', 'Student@123');
     await expect(page.locator('html')).toHaveClass(/dark/);
+    await expect(page.getByLabel('Dashboard theme')).toHaveCount(0);
+    const trend = page.getByRole('group', { name: /Attendance by date/ });
+    const firstDate = trend.getByRole('img', { name: /% attendance/ }).first();
+    await firstDate.focus();
+    await expect(firstDate.locator('.trend-tooltip')).toBeVisible();
     const week = page.getByRole('group', { name: 'Day of the week' });
-    await week.getByRole('button', { name: 'Monday', exact: true }).click();
-    await expect(week.getByRole('button', { name: 'Monday', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await week.getByRole('button', { name: 'Mon · Monday', exact: true }).click();
+    await expect(week.getByRole('button', { name: 'Mon · Monday', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('region', { name: 'Weekly Class Schedule' }).getByText('Distributed Systems', { exact: true })).toBeVisible();
-    await week.getByRole('button', { name: 'Sunday', exact: true }).click();
+    await week.getByRole('button', { name: 'Sun · Sunday', exact: true }).click();
     await expect(page.getByText('No classes scheduled on Sunday.')).toBeVisible();
     await page.getByRole('button', { name: 'Switch to light theme' }).click();
     await expect(page.locator('html')).not.toHaveClass(/dark/);

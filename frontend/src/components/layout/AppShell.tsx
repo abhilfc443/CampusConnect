@@ -242,7 +242,7 @@ export const AppShell: React.FC = () => {
             {/* Notification Center */}
             <Popover.Root>
               <Popover.Trigger asChild>
-                <Button variant="ghost" size="icon" className="relative" aria-label="Open notifications">
+                <Button variant="ghost" size="icon" className="relative" aria-label={unreadCount ? `Open notifications, ${unreadCount > 9 ? "9+" : unreadCount} unread` : "Open notifications"}>
                   <Bell className="h-4 w-4" />
                   {unreadCount > 0 && (
                     <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
