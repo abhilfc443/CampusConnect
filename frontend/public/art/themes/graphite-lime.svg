@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 236" color="#23391d" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <defs><pattern id="grid" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M17 0H0v17" opacity=".27"/></pattern></defs><path fill="url(#grid)" stroke="none" d="M125 23h250v187H125z"/><path d="m164 154 60-60 44 34 69-69m-23 0h23v23M156 180h193M155 180V53"/><g fill="currentColor"><path d="M218 88h12v12h-12zM262 122h12v12h-12zM158 148h12v12h-12z"/></g>
+</svg>

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
+  CircleAlert,
   BookOpen,
   CalendarDays,
   CheckCircle2,
@@ -128,7 +129,7 @@ function AttendanceRing({ percentage, subjects }: { percentage: number | null; s
               </linearGradient>
             </defs>
             <circle cx="70" cy="70" r="58" fill="none" className="ring-track" strokeWidth="11" />
-            <circle cx="70" cy="70" r="58" fill="none" stroke={'url(#' + gradientId + ')'} strokeWidth="11"
+            <circle cx="70" cy="70" r="58" fill="none" className="ring-value" stroke={'url(#' + gradientId + ')'} strokeWidth="11"
               strokeLinecap="round" pathLength="100" strokeDasharray={percentage + ' 100'}
               transform="rotate(-90 70 70)" visibility={percentage ? undefined : 'hidden'} />
           </svg>
@@ -147,7 +148,7 @@ function AttendanceRing({ percentage, subjects }: { percentage: number | null; s
   );
 }
 
-function AttendanceTrend({ subjects }: { subjects: SubjectAttendance[] }) {
+function AttendanceTrend({ subjects, smooth }: { subjects: SubjectAttendance[]; smooth: boolean }) {
   const gradientId = useId();
   const days = new Map<string, { total: number; attended: number }>();
   for (const { date, status } of subjects.flatMap((subject) => subject.records)) {
@@ -164,7 +165,13 @@ function AttendanceTrend({ subjects }: { subjects: SubjectAttendance[] }) {
     const value = Math.round(day.attended / day.total * 100);
     return { date, value, x: 50 + index * 500 / (recentDays.length - 1), y: 130 - value * 1.1 };
   });
-  const path = points.map(({ x, y }, index) => (index ? 'L' : 'M') + x + ' ' + y).join(' ');
+  const path = points.map(({ x, y }, index) => {
+    if (!index) return `M${x} ${y}`;
+    if (!smooth) return `L${x} ${y}`;
+    const previous = points[index - 1];
+    const middle = (previous.x + x) / 2;
+    return `C${middle} ${previous.y} ${middle} ${y} ${x} ${y}`;
+  }).join(' ');
   return (
     <svg viewBox="0 0 600 154" className="attendance-trend w-full" role="group" aria-label="Attendance across recent recorded days">
       <defs>
@@ -174,15 +181,16 @@ function AttendanceTrend({ subjects }: { subjects: SubjectAttendance[] }) {
         </linearGradient>
       </defs>
       {[0, 50, 100].map((percent) => <line key={percent} x1="46" x2="554" y1={130 - percent * 1.1} y2={130 - percent * 1.1} className="trend-grid" />)}
-      <path d={path + 'L550 130H50Z'} fill={'url(#' + gradientId + ')'} />
-      <path d={path} fill="none" stroke="var(--chart-primary)" strokeWidth="2.5" strokeLinejoin="round" />
+      <path className="trend-area" d={path + 'L550 130H50Z'} fill={'url(#' + gradientId + ')'} />
+      <path className="trend-line" d={path} fill="none" stroke="var(--chart-primary)" strokeWidth="2.5" strokeLinejoin="round" />
       {points.map(({ date, value, x, y }) => {
         const label = formatDate(new Date(date + 'T12:00:00'));
         const popupX = Math.min(Math.max(x - 44, 4), 508);
         const popupY = y < 48 ? y + 10 : y - 30;
         return <g key={date} className="trend-point" tabIndex={0} aria-label={label + ': ' + value + '% attendance'}>
           <circle cx={x} cy={y} r="9" fill="transparent" />
-          <circle cx={x} cy={y} r="3.5" fill="var(--chart-primary)" />
+          <rect className="trend-bar" x={x - 10} y={Math.min(y, 128)} width="20" height={Math.max(2, 130 - y)} rx="5" fill="var(--chart-primary)" />
+          <circle className="trend-dot" cx={x} cy={y} r="3.5" fill="var(--chart-primary)" />
           <g className="trend-tooltip" aria-hidden="true" pointerEvents="none">
             <rect x={popupX} y={popupY} width="88" height="22" rx="5" />
             <text x={popupX + 44} y={popupY + 14} textAnchor="middle">{date.slice(5)} · {value}%</text>
@@ -320,7 +328,26 @@ export const DashboardPage: React.FC = () => {
   return <StudentDashboard />;
 };
 
+const studentThemes = [
+  { id: 'ocean', label: 'Ocean' },
+  { id: 'black-gold', label: 'Black and Gold' },
+  { id: 'plum-peach', label: 'Plum and Peach' },
+  { id: 'graphite-lime', label: 'Graphite and Lime' },
+  { id: 'aurora', label: 'Aurora' },
+  { id: 'crimson-noir', label: 'Crimson Noir' },
+  { id: 'mocha', label: 'Mocha' },
+  { id: 'royal-indigo', label: 'Royal Indigo' },
+];
+
 const StudentDashboard: React.FC = () => {
+  const [theme, setTheme] = useState(() => {
+    const saved = localStorage.getItem('campusconnect-student-theme');
+    return studentThemes.find(({ id }) => id === saved)?.id ?? 'ocean';
+  });
+  useEffect(() => {
+    localStorage.setItem('campusconnect-student-theme', theme);
+  }, [theme]);
+
   const { user } = useAuth();
   const [clock, setClock] = useState(() => new Date());
   useEffect(() => {
@@ -383,9 +410,15 @@ const StudentDashboard: React.FC = () => {
 
 
   return (
-    <div className="dashboard-v2 student-dashboard space-y-6">
+    <div className="dashboard-v2 student-dashboard space-y-6" data-dashboard-theme={theme}>
+      <div className="dashboard-theme-picker">
+        <label htmlFor="student-dashboard-theme">Dashboard theme</label>
+        <select id="student-dashboard-theme" value={theme} onChange={(event) => setTheme(event.target.value)}>
+          {studentThemes.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+        </select>
+      </div>
       <header className="student-welcome">
-        <img src="/art/ocean-campus.svg" alt="" className="student-welcome-art" width="420" height="236" />
+        <img src={theme === 'ocean' ? '/art/ocean-campus.svg' : `/art/themes/${theme}.svg`} alt="" className="student-welcome-art" width="420" height="236" />
         <div className="student-welcome-content">
           <p className="workspace-label">Student workspace</p>
           <h1 className="page-heading mt-2">Welcome, {user?.fullName}</h1>
@@ -501,7 +534,7 @@ const StudentDashboard: React.FC = () => {
                 const hours = (Date.parse(assignment.dueDate) - Date.now()) / 3_600_000;
                 return <div key={assignment.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                   <div><p className="text-sm font-semibold">{assignment.title}</p><p className="mt-1 text-xs text-muted-foreground">{assignment.course.code} · {formatDateTime(assignment.dueDate)}</p></div>
-                  <Badge className="assignment-due" variant={hours < 0 ? 'danger' : hours <= 48 ? 'warning' : 'neutral'}>{hours < 0 ? 'Overdue' : hours <= 48 ? 'Due soon' : 'Upcoming'}</Badge>
+                  <Badge className="assignment-due" variant={hours < 0 ? 'danger' : hours <= 48 ? 'warning' : 'neutral'}>{hours <= 48 && <CircleAlert aria-hidden="true" size={12} className="mr-1" />}{hours < 0 ? 'Overdue' : hours <= 48 ? 'Due soon' : 'Upcoming'}</Badge>
                 </div>;
               })}
             </div>
@@ -511,7 +544,7 @@ const StudentDashboard: React.FC = () => {
           <CardHeader><CardTitle>Attendance trend</CardTitle><p className="text-xs text-muted-foreground">Attendance on your most recent recorded days</p></CardHeader>
           <CardContent>
             <PanelStatus query={attendanceQuery} empty={attendance?.overallPercentage == null} message="No attendance recorded yet." />
-            {attendance?.overallPercentage != null && <AttendanceTrend subjects={attendance.subjects} />}
+            {attendance?.overallPercentage != null && <AttendanceTrend subjects={attendance.subjects} smooth={theme !== 'graphite-lime'} />}
           </CardContent>
         </Card>
         </div>
