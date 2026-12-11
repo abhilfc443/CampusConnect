@@ -1,0 +1,58 @@
+name: CampusConnect CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: campusconnect
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/campusconnect?schema=public
+      JWT_ACCESS_SECRET: ci-test-access-secret-key-min-32-chars
+      JWT_REFRESH_SECRET: ci-test-refresh-secret-key-min-32-chars
+      FRONTEND_URL: http://localhost:5173
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+      - name: Prisma generate, migrate & seed
+        working-directory: backend
+        run: npx prisma generate && npx prisma migrate deploy && npx tsx prisma/seed.ts
+      - name: Typecheck & build backend
+        working-directory: backend
+        run: npx tsc --noEmit && npm run build
+      - name: Run backend tests
+        working-directory: backend
+        run: npm test
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install & build frontend
+        working-directory: frontend
+        run: npm ci && npm run build

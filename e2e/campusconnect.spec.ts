@@ -1,0 +1,203 @@
+import { test, expect, Page } from '@playwright/test';
+import fs from 'fs';
+import path from 'path';
+
+const SCREENSHOT_DIR = path.resolve(__dirname, '../docs/screenshots');
+if (!fs.existsSync(SCREENSHOT_DIR)) {
+  fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+}
+
+async function loginAs(page: Page, email: string, password: string) {
+  await page.goto('/login');
+  await page.getByLabel(/Campus Email/i).fill(email);
+  await page.getByRole('textbox', { name: 'Password' }).fill(password);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page).toHaveURL(/\/dashboard/);
+}
+
+async function logout(page: Page) {
+  await page.getByRole('button', { name: /Dr\. Priya Menon|Aarav Sharma|Vikram Rao/i }).click();
+  await page.getByRole('menuitem', { name: /Sign out/i }).click();
+  await expect(page).toHaveURL(/\/login/);
+}
+
+test.describe('CampusConnect End-to-End Workflows', () => {
+  test('0. Landing page renders and captures screenshot', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByText(/One intelligent workspace/i)).toBeVisible();
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'landing-page.png'), fullPage: false });
+  });
+
+  test('1, 2, 3, 4, 11: Student login, complaint submission, Admin assignment & status update, notification delivery', async ({ page }) => {
+    // 1. Student login and dashboard
+    await loginAs(page, 'aarav.sharma@campusconnect.edu', 'Student@123');
+    await expect(page.getByText(/Welcome, Aarav Sharma/i)).toBeVisible();
+    await expect(page.getByText(/Overall Attendance/i)).toBeVisible();
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'student-dashboard.png') });
+
+    // 2. Student complaint submission
+    await page.goto('/complaints');
+    await page.getByRole('button', { name: /Submit Complaint/i }).click();
+    const ticketTitle = `E2E Hostel Thermostat Issue ${Date.now()}`;
+    await page.getByLabel(/Issue Title/i).fill(ticketTitle);
+    await page.getByLabel(/Detailed Description/i).fill('Heating vent in Horizon Hall B304 makes loud rattling noise at night.');
+    await page.getByRole('button', { name: /Submit Ticket/i }).click();
+    await expect(page.getByText(ticketTitle)).toBeVisible();
+
+    await logout(page);
+
+    // 3. Administrator complaint assignment & status update
+    await loginAs(page, 'vikram.rao@campusconnect.edu', 'Admin@123');
+    await expect(page.getByText(/Campus Administration Control Center/i)).toBeVisible();
+    await page.goto('/complaints');
+    await page.getByText(ticketTitle).click();
+    await expect(page.getByText(/Assign Department & Priority/i)).toBeVisible();
+
+    await page.getByRole('button', { name: /Save Assignment/i }).click();
+    await expect(page.getByText(/ASSIGNED/i).first()).toBeVisible();
+
+    // 4. Move status to IN_PROGRESS and verify student sees it & receives notification
+    await page.getByRole('button', { name: /Move to IN PROGRESS/i }).click();
+    await expect(page.getByText(/IN PROGRESS/i).first()).toBeVisible();
+
+    await logout(page);
+
+    await loginAs(page, 'aarav.sharma@campusconnect.edu', 'Student@123');
+    // 11. Notification delivery check
+    await page.getByRole('button', { name: /Open notifications/i }).click();
+    await expect(page.getByText(/Assigned|Updated/i).first()).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    await page.goto('/complaints');
+    const ticketCard = page.locator('a', { hasText: ticketTitle }).first();
+    await expect(ticketCard).toBeVisible();
+    await expect(ticketCard.getByText(/IN PROGRESS/i)).toBeVisible();
+  });
+
+  test('5, 6, 7: Event creation, Admin approval, Student registration, and QR check-in validation', async ({ page }) => {
+    const evtTitle = `E2E Systems Workshop ${Date.now()}`;
+
+    // Faculty proposes event
+    await loginAs(page, 'priya.menon@campusconnect.edu', 'Faculty@123');
+    await page.goto('/events');
+    await page.getByRole('button', { name: /Create Event/i }).click();
+    const modal = page.getByRole('dialog');
+    await modal.locator('input').nth(0).fill(evtTitle);
+    await modal.locator('textarea').fill('Hands-on distributed tracing and observability workshop.');
+    await modal.locator('input').nth(2).fill('CS Seminar Hall 2');
+
+    const now = Date.now();
+    const fmt = (ms: number) => new Date(ms).toISOString().slice(0, 16);
+    await modal.locator('input[type="datetime-local"]').nth(0).fill(fmt(now + 48 * 3600 * 1000));
+    await modal.locator('input[type="datetime-local"]').nth(1).fill(fmt(now + 50 * 3600 * 1000));
+    await modal.locator('input[type="datetime-local"]').nth(2).fill(fmt(now + 24 * 3600 * 1000));
+    await modal.getByRole('button', { name: /Submit for Approval/i }).click();
+    await expect(page.getByText(evtTitle)).toBeVisible();
+    await logout(page);
+
+    // Admin approves event
+    await loginAs(page, 'vikram.rao@campusconnect.edu', 'Admin@123');
+    await page.goto('/events');
+    const card = page.locator('.rounded-xl', { hasText: evtTitle }).first();
+    await card.getByRole('button', { name: 'Approve' }).click();
+    await expect(page.getByText(/Event approved/i)).toBeVisible();
+    await logout(page);
+
+    // Student registers and opens QR pass
+    await loginAs(page, 'aarav.sharma@campusconnect.edu', 'Student@123');
+    await page.goto('/events');
+    const studentCard = page.locator('.rounded-xl', { hasText: evtTitle }).first();
+    await studentCard.getByRole('button', { name: /Register Now/i }).click();
+    await expect(studentCard.getByRole('button', { name: /View QR Pass/i })).toBeVisible();
+    await studentCard.getByRole('button', { name: /View QR Pass/i }).click();
+
+    const tokenText = await page.locator('code').textContent();
+    expect(tokenText).toMatch(/^CC-EVT-/);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'event-qr-pass.png') });
+    await page.getByRole('button', { name: /Close dialog/i }).click();
+    await logout(page);
+
+    // Faculty validates QR check-in
+    await loginAs(page, 'priya.menon@campusconnect.edu', 'Faculty@123');
+    await page.goto('/events');
+    const facCard = page.locator('.rounded-xl', { hasText: evtTitle }).first();
+    await facCard.getByRole('button', { name: /Check-In/i }).click();
+    await page.getByLabel(/QR Check-In Token/i).fill(tokenText!.trim());
+    await page.getByRole('button', { name: /Validate Check-In/i }).click();
+    await expect(page.getByText(/Checked in: Aarav Sharma/i)).toBeVisible();
+  });
+
+  test('8, 9: Faculty attendance recording and Student attendance visibility', async ({ page }) => {
+    await loginAs(page, 'priya.menon@campusconnect.edu', 'Faculty@123');
+    await page.goto('/academics');
+    await page.getByRole('button', { name: /Record Attendance/i }).click();
+    await page.getByLabel(/Session Topic/i).fill('E2E Consensus Verification');
+    await page.getByRole('button', { name: /Save Attendance/i }).click();
+    await expect(page.getByText(/Attendance session recorded/i)).toBeVisible();
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'faculty-academics.png') });
+    await logout(page);
+
+    await loginAs(page, 'aarav.sharma@campusconnect.edu', 'Student@123');
+    await page.goto('/academics');
+    await page.getByRole('button', { name: 'Attendance' }).click();
+    await expect(page.getByText(/Cumulative Attendance/i)).toBeVisible();
+    await expect(page.getByText(/CS501/i).first()).toBeVisible();
+  });
+
+  test('10: Real-time messaging between authorized users + AI & Analytics screenshots', async ({ browser }) => {
+    const ctx1 = await browser.newContext();
+    const ctx2 = await browser.newContext();
+    const studentPage = await ctx1.newPage();
+    const facultyPage = await ctx2.newPage();
+
+    await loginAs(studentPage, 'aarav.sharma@campusconnect.edu', 'Student@123');
+    await loginAs(facultyPage, 'priya.menon@campusconnect.edu', 'Faculty@123');
+
+    await studentPage.goto('/messages');
+    await facultyPage.goto('/messages');
+
+    // Both select CSE Department Forum (first channel)
+    await studentPage.getByText('CSE Department Forum').first().click();
+    await facultyPage.getByText('CSE Department Forum').first().click();
+
+    const liveMsg = `Realtime Socket Check ${Date.now()}`;
+    await studentPage.getByPlaceholder(/Write a message/i).fill(liveMsg);
+    await studentPage.getByRole('button', { name: 'Send' }).click();
+
+    // Appears in faculty browser in real time without page reload
+    await expect(facultyPage.getByText(liveMsg, { exact: true })).toBeVisible();
+    await facultyPage.screenshot({ path: path.join(SCREENSHOT_DIR, 'realtime-messaging.png') });
+
+    // CampusAI screenshot
+    await studentPage.goto('/ai-assistant');
+    await studentPage.getByText(/What is the minimum attendance requirement\?/i).click();
+    await expect(studentPage.getByText(/75%/i).first()).toBeVisible();
+    await studentPage.screenshot({ path: path.join(SCREENSHOT_DIR, 'campus-ai.png') });
+
+    // Analytics screenshot as Faculty/Admin
+    await facultyPage.goto('/analytics');
+    await expect(facultyPage.getByText(/Department Student & Faculty Counts/i)).toBeVisible();
+    await facultyPage.screenshot({ path: path.join(SCREENSHOT_DIR, 'analytics-dashboard.png') });
+
+    await ctx1.close();
+    await ctx2.close();
+  });
+
+  test('12, 13: Mobile navigation and Role-based access restrictions', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await loginAs(page, 'aarav.sharma@campusconnect.edu', 'Student@123');
+
+    // Mobile drawer menu button visible
+    await page.getByRole('button', { name: /Open navigation menu/i }).click();
+    await expect(page.getByRole('link', { name: 'Announcements' })).toBeVisible();
+    await page.getByRole('link', { name: 'Announcements' }).click();
+    await expect(page).toHaveURL(/\/announcements/);
+
+    // Student cannot access /admin or /analytics -> redirected to /dashboard
+    await page.goto('/admin');
+    await expect(page).toHaveURL(/\/dashboard/);
+
+    await page.goto('/analytics');
+    await expect(page).toHaveURL(/\/dashboard/);
+  });
+});

@@ -1,0 +1,169 @@
+import React, { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { KeyRound, Laptop, ShieldAlert, UserCheck } from 'lucide-react';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Label, Textarea } from '@/components/ui/primitives';
+import { ConfirmDialog } from '@/components/ui/Modal';
+import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
+import { apiRequest } from '@/lib/api';
+import { formatDateTime } from '@/lib/utils';
+
+export const ProfilePage: React.FC = () => {
+  const { user, refreshUser, logout } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const [fullName, setFullName] = useState(user?.fullName || '');
+  const [phone, setPhone] = useState(user?.phone || '');
+  const [bio, setBio] = useState(user?.bio || '');
+  const [hostelBlock, setHostelBlock] = useState(user?.studentProfile?.hostelBlock || '');
+  const [officeRoom, setOfficeRoom] = useState(user?.facultyProfile?.officeRoom || '');
+  const [interests, setInterests] = useState((user?.studentProfile?.interests || []).join(', '));
+
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [deactivateOpen, setDeactivateOpen] = useState(false);
+
+  const { data: sessionsData } = useQuery({
+    queryKey: ['auth-sessions'],
+    queryFn: async () =>
+      (await apiRequest<{ sessions: Array<{ id: string; userAgent?: string; ipAddress?: string; createdAt: string; expiresAt: string }> }>('/auth/sessions')).data,
+  });
+
+  const updateProfileMutation = useMutation({
+    mutationFn: () =>
+      apiRequest('/auth/profile', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          fullName,
+          phone: phone || null,
+          bio: bio || null,
+          ...(user?.studentProfile
+            ? {
+                hostelBlock: hostelBlock || null,
+                interests: interests
+                  .split(',')
+                  .map((s) => s.trim())
+                  .filter(Boolean),
+              }
+            : {}),
+          ...(user?.facultyProfile ? { officeRoom: officeRoom || null } : {}),
+        }),
+      }),
+    onSuccess: async () => {
+      await refreshUser();
+      toast({ title: 'Profile updated', variant: 'success' });
+    },
+    onError: (e: Error) => toast({ title: 'Update failed', description: e.message, variant: 'error' }),
+  });
+
+  const changePasswordMutation = useMutation({
+    mutationFn: () =>
+      apiRequest('/auth/change-password', {
+        method: 'POST',
+        body: JSON.stringify({ currentPassword, newPassword }),
+      }),
+    onSuccess: async () => {
+      toast({ title: 'Password updated. Please sign in again.', variant: 'success' });
+      await logout();
+    },
+    onError: (e: Error) => toast({ title: 'Password change failed', description: e.message, variant: 'error' }),
+  });
+
+  const revokeSessionMutation = useMutation({
+    mutationFn: (id: string) => apiRequest(`/auth/sessions/${id}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      toast({ title: 'Session revoked', variant: 'info' });
+      queryClient.invalidateQueries({ queryKey: ['auth-sessions'] });
+    },
+  });
+
+  const selfDeactivateMutation = useMutation({
+    mutationFn: () => apiRequest('/auth/deactivate', { method: 'POST' }),
+    onSuccess: async () => {
+      toast({ title: 'Account deactivated', variant: 'info' });
+      await logout();
+    },
+  });
+
+  return (
+    <div className="space-y-6 max-w-4xl">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">Profile & Security</h1>
+        <p className="text-xs text-muted-foreground mt-1">Manage your permitted profile fields, password, and active login sessions</p>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader><CardTitle className="flex items-center gap-2"><UserCheck className="h-4 w-4 text-indigo-600" />Profile Details</CardTitle></CardHeader>
+          <CardContent className="space-y-3">
+            <div><Label>Full Name</Label><Input value={fullName} onChange={(e) => setFullName(e.target.value)} /></div>
+            <div><Label>Phone</Label><Input value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
+            <div><Label>Bio</Label><Textarea value={bio} onChange={(e) => setBio(e.target.value)} /></div>
+            {user?.studentProfile && (
+              <>
+                <div><Label>Hostel / Residence Block</Label><Input value={hostelBlock} onChange={(e) => setHostelBlock(e.target.value)} /></div>
+                <div><Label>Interests (comma-separated for Event Recommendations)</Label><Input value={interests} onChange={(e) => setInterests(e.target.value)} /></div>
+              </>
+            )}
+            {user?.facultyProfile && (
+              <div><Label>Office Room</Label><Input value={officeRoom} onChange={(e) => setOfficeRoom(e.target.value)} /></div>
+            )}
+            <Button onClick={() => updateProfileMutation.mutate()} disabled={updateProfileMutation.isPending}>
+              Save Profile
+            </Button>
+          </CardContent>
+        </Card>
+
+        <div className="space-y-6">
+          <Card>
+            <CardHeader><CardTitle className="flex items-center gap-2"><KeyRound className="h-4 w-4 text-indigo-600" />Change Password</CardTitle></CardHeader>
+            <CardContent className="space-y-3">
+              <div><Label>Current Password</Label><Input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} /></div>
+              <div><Label>New Password (8+ chars, upper, lower, number)</Label><Input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} /></div>
+              <Button variant="outline" onClick={() => changePasswordMutation.mutate()} disabled={changePasswordMutation.isPending}>
+                Update Password
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader><CardTitle className="flex items-center gap-2"><Laptop className="h-4 w-4 text-indigo-600" />Active Sessions</CardTitle></CardHeader>
+            <CardContent className="space-y-2.5">
+              {(sessionsData?.sessions ?? []).map((s) => (
+                <div key={s.id} className="flex items-center justify-between rounded-lg border p-2.5 text-xs">
+                  <div className="min-w-0">
+                    <p className="font-medium truncate">{s.userAgent || 'Web Browser Session'}</p>
+                    <p className="text-[11px] text-muted-foreground">Started {formatDateTime(s.createdAt)}</p>
+                  </div>
+                  <Button size="sm" variant="ghost" onClick={() => revokeSessionMutation.mutate(s.id)}>Revoke</Button>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+
+          <Card className="border-red-200 dark:border-red-900">
+            <CardHeader><CardTitle className="flex items-center gap-2 text-red-600"><ShieldAlert className="h-4 w-4" />Account Status</CardTitle></CardHeader>
+            <CardContent className="flex items-center justify-between text-xs">
+              <div>
+                <p className="font-medium">Current Status: <Badge variant="success">{user?.status}</Badge></p>
+                <p className="text-muted-foreground mt-1">Deactivating revokes all sessions until reactivated by an Admin.</p>
+              </div>
+              <Button size="sm" variant="destructive" onClick={() => setDeactivateOpen(true)}>Deactivate</Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      <ConfirmDialog
+        open={deactivateOpen}
+        onOpenChange={setDeactivateOpen}
+        title="Deactivate Your Account?"
+        description="You will be signed out immediately and will need a campus administrator to reactivate your account."
+        confirmLabel="Deactivate Account"
+        destructive
+        onConfirm={() => selfDeactivateMutation.mutate()}
+      />
+    </div>
+  );
+};

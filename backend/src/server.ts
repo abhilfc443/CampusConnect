@@ -1,0 +1,34 @@
+import http from 'http';
+import { createApp } from './app';
+import { env } from './config/env';
+import { prisma } from './config/prisma';
+import { initSocketServer } from './realtime/socket';
+import { logger } from './utils/logger';
+
+async function start() {
+  await prisma.$connect();
+  const app = createApp();
+  const server = http.createServer(app);
+  initSocketServer(server);
+
+  server.listen(env.PORT, () => {
+    logger.info(`CampusConnect API & Socket.IO listening on port ${env.PORT}`);
+    logger.info(`Swagger API docs available at http://localhost:${env.PORT}/api/docs`);
+  });
+
+  const shutdown = async () => {
+    logger.info('Shutting down CampusConnect server...');
+    server.close(async () => {
+      await prisma.$disconnect();
+      process.exit(0);
+    });
+  };
+
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+}
+
+start().catch((err) => {
+  logger.error('Failed to start server', { error: err instanceof Error ? err.message : String(err) });
+  process.exit(1);
+});
