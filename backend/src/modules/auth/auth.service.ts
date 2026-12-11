@@ -222,8 +222,13 @@ export async function activateInvitedAccount(params: {
 
   const passwordHash = await bcrypt.hash(params.password, BCRYPT_ROUNDS);
 
-  const updated = await prisma.user.update({
-    where: { id: user.id },
+  const { count } = await prisma.user.updateMany({
+    where: {
+      id: user.id,
+      status: AccountStatus.PENDING,
+      inviteTokenHash: tokenHash,
+      inviteExpiresAt: { gte: new Date() },
+    },
     data: {
       passwordHash,
       fullName: params.fullName ?? user.fullName,
@@ -231,8 +236,10 @@ export async function activateInvitedAccount(params: {
       inviteTokenHash: null,
       inviteExpiresAt: null,
     },
-    select: publicUserSelect,
   });
+  if (!count) throw new AppError(400, 'Invalid or expired invitation token', 'INVALID_INVITE_TOKEN');
+
+  const updated = await prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: publicUserSelect });
 
   await recordAuditLog({
     actorId: user.id,

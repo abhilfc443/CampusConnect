@@ -14,54 +14,67 @@ import {
 import { Download } from 'lucide-react';
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Select, Skeleton } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
 import { apiDownload, apiRequest } from '@/lib/api';
 
 interface AnalyticsPayload {
   isSeededDemoLabel: boolean;
   windowDays: number;
   departmentStats: Array<{ code: string; name: string; students: number; faculty: number; courses: number }>;
-  attendanceTrend: Array<{ date: string; course: string; attendancePct: number; totalStudents: number }>;
+  attendanceTrend: Array<{ date: string; course: string; attendancePct: number; totalStudents: number; attendedStudents: number }>;
   complaintSummary: {
     open: number;
     resolved: number;
-    avgResolutionHours: number;
+    avgResolutionHours: number | null;
     byCategory: Array<{ category: string; count: number }>;
   };
   eventRegistrationTrends: Array<{ title: string; capacity: number; confirmed: number; waitlisted: number }>;
-  assignmentSubmissionRates: Array<{ assignment: string; submitted: number; enrolled: number; ratePct: number }>;
+  assignmentSubmissionRates: Array<{ assignment: string; submitted: number; enrolled: number; ratePct: number | null }>;
   engagement: { messagesSent: number; announcementsRead: number; eventCheckIns: number };
+}
+
+function ChartBody({ empty, children }: { empty: boolean; children: React.ReactNode }) {
+  return (
+    <CardContent className="h-64 min-w-0">
+      {empty ? <p className="grid h-full place-items-center text-sm text-muted-foreground">No records for this view.</p> : children}
+    </CardContent>
+  );
 }
 
 export const AnalyticsPage: React.FC = () => {
   const { user } = useAuth();
+  const { toast } = useToast();
   const [days, setDays] = useState('30');
 
-  const { data, isLoading } = useQuery({
+  const { data, isPending, isError, refetch } = useQuery({
     queryKey: ['analytics-overview', days],
     queryFn: async () => (await apiRequest<AnalyticsPayload>(`/analytics/overview?days=${days}`)).data,
   });
 
-  if (isLoading || !data) {
-    return (
-      <div className="space-y-4">
-        <Skeleton className="h-10 w-64" />
-        <div className="grid gap-4 md:grid-cols-2"><Skeleton className="h-72" /><Skeleton className="h-72" /></div>
-      </div>
-    );
+  const attendanceByDate = new Map<string, { total: number; attended: number }>();
+  for (const session of data?.attendanceTrend ?? []) {
+    const day = attendanceByDate.get(session.date) ?? { total: 0, attended: 0 };
+    day.total += session.totalStudents;
+    day.attended += session.attendedStudents;
+    attendanceByDate.set(session.date, day);
   }
+  const dailyAttendance = Array.from(attendanceByDate, ([date, day]) => ({
+    date,
+    attendancePct: Math.round((day.attended / day.total) * 1000) / 10,
+  }));
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-primary/15 bg-gradient-to-br from-primary/10 via-card to-card p-5 sm:p-7 lg:flex-row lg:items-center">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight">Campus Analytics & Reporting</h1>
-            <Badge variant="neutral">Seeded Demo Data</Badge>
+            {data?.isSeededDemoLabel && <Badge variant="neutral">Seeded Demo Data</Badge>}
           </div>
-          <p className="text-xs text-muted-foreground mt-1">Live PostgreSQL aggregations across attendance, grievances, events, and engagement</p>
+          <p className="text-xs text-muted-foreground mt-1">Track attendance, campus activity, and complaint resolution.</p>
         </div>
-        <div className="flex items-center gap-2">
-          <Select className="w-36" value={days} onChange={(e) => setDays(e.target.value)}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Select aria-label="Reporting period" className="w-36" value={days} onChange={(e) => setDays(e.target.value)}>
             <option value="7">Last 7 days</option>
             <option value="30">Last 30 days</option>
             <option value="90">Last 90 days</option>
@@ -70,7 +83,10 @@ export const AnalyticsPage: React.FC = () => {
             <Button
               size="sm"
               variant="outline"
-              onClick={() => apiDownload('/analytics/export/complaints.csv', 'campusconnect-complaints-report.csv')}
+              onClick={() => {
+                void apiDownload('/analytics/export/complaints.csv', 'campusconnect-complaints-report.csv')
+                  .catch(() => toast({ title: 'Could not export complaints', variant: 'error' }));
+              }}
               className="gap-1.5"
             >
               <Download className="h-3.5 w-3.5" />Export Complaints CSV
@@ -79,77 +95,104 @@ export const AnalyticsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Engagement Summary */}
-      <div className="grid gap-4 sm:grid-cols-4">
-        <Card className="p-4"><p className="text-xs text-muted-foreground">Open vs Resolved Tickets</p><p className="text-xl font-bold mt-1">{data.complaintSummary.open} / {data.complaintSummary.resolved}</p></Card>
-        <Card className="p-4"><p className="text-xs text-muted-foreground">Avg Resolution Time</p><p className="text-xl font-bold mt-1">{data.complaintSummary.avgResolutionHours} hrs</p></Card>
-        <Card className="p-4"><p className="text-xs text-muted-foreground">Messages Sent ({days}d)</p><p className="text-xl font-bold mt-1">{data.engagement.messagesSent}</p></Card>
-        <Card className="p-4"><p className="text-xs text-muted-foreground">Announcement Reads</p><p className="text-xl font-bold mt-1">{data.engagement.announcementsRead}</p></Card>
-      </div>
+      {isError || (!isPending && !data) ? (
+        <Card className="flex flex-wrap items-center justify-between gap-3 p-5" role="alert">
+          <p className="text-sm">Analytics could not be loaded.</p>
+          <Button variant="outline" onClick={() => refetch()}>Retry</Button>
+        </Card>
+      ) : isPending || !data ? (
+        <div className="grid gap-4 md:grid-cols-2"><Skeleton className="h-72" /><Skeleton className="h-72" /></div>
+      ) : <>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+          <Card className="p-4"><p className="text-xs text-muted-foreground">Open vs Resolved Tickets</p><p className="text-xl font-bold mt-1">{data.complaintSummary.open} / {data.complaintSummary.resolved}</p></Card>
+          <Card className="p-4"><p className="text-xs text-muted-foreground">Avg Resolution Time</p><p className="text-xl font-bold mt-1">{data.complaintSummary.avgResolutionHours == null ? '—' : data.complaintSummary.avgResolutionHours + ' hrs'}</p></Card>
+          <Card className="p-4"><p className="text-xs text-muted-foreground">Messages Sent ({days}d)</p><p className="text-xl font-bold mt-1">{data.engagement.messagesSent}</p></Card>
+          <Card className="p-4"><p className="text-xs text-muted-foreground">Announcement Reads</p><p className="text-xl font-bold mt-1">{data.engagement.announcementsRead}</p></Card>
+          <Card className="p-4"><p className="text-xs text-muted-foreground">Event Check-ins</p><p className="text-xl font-bold mt-1">{data.engagement.eventCheckIns}</p></Card>
+        </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card>
+            <CardHeader><CardTitle>Attendance Percentage Trend (%)</CardTitle></CardHeader>
+            <ChartBody empty={!dailyAttendance.length}>
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={dailyAttendance}>
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+                  <XAxis dataKey="date" tick={{ fontSize: 11 }} />
+                  <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
+                  <Tooltip />
+                  <Area type="monotone" dataKey="attendancePct" name="Attendance (%)" stroke="#4F46E5" fill="#4F46E5" fillOpacity={0.18} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </ChartBody>
+          </Card>
+
+          <Card>
+            <CardHeader><CardTitle>Department Student & Faculty Counts</CardTitle></CardHeader>
+            <ChartBody empty={!data.departmentStats.length}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={data.departmentStats}>
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+                  <XAxis dataKey="code" tick={{ fontSize: 11 }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                  <Tooltip />
+                  <Bar dataKey="students" name="Students" fill="#4F46E5" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="faculty" name="Faculty" fill="#10B981" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </ChartBody>
+          </Card>
+
+          <Card>
+            <CardHeader><CardTitle>Complaints by Category</CardTitle></CardHeader>
+            <ChartBody empty={!data.complaintSummary.byCategory.length}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={data.complaintSummary.byCategory}>
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+                  <XAxis dataKey="category" tick={{ fontSize: 10 }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                  <Tooltip />
+                  <Bar dataKey="count" name="Tickets" fill="#F59E0B" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </ChartBody>
+          </Card>
+
+          <Card>
+            <CardHeader><CardTitle>Event Registrations vs Capacity</CardTitle></CardHeader>
+            <ChartBody empty={!data.eventRegistrationTrends.length}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={data.eventRegistrationTrends}>
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+                  <XAxis dataKey="title" tick={{ fontSize: 10 }} tickFormatter={(title: string) => title.length > 14 ? title.slice(0, 13) + "…" : title} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                  <Tooltip />
+                  <Bar dataKey="confirmed" name="Confirmed" fill="#4F46E5" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="waitlisted" name="Waitlisted" fill="#F59E0B" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="capacity" name="Capacity" fill="#94A3B8" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </ChartBody>
+          </Card>
+        </div>
         <Card>
-          <CardHeader><CardTitle>Attendance Percentage Trend (%)</CardTitle></CardHeader>
-          <CardContent className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={data.attendanceTrend}>
-                <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Area type="monotone" dataKey="attendancePct" stroke="#4F46E5" fill="#4F46E5" fillOpacity={0.18} />
-              </AreaChart>
-            </ResponsiveContainer>
+          <CardHeader><CardTitle>Assignment Submissions</CardTitle></CardHeader>
+          <CardContent>
+            {data.assignmentSubmissionRates.length ? (
+              <div className="divide-y">
+                {data.assignmentSubmissionRates.map((assignment, index) => (
+                  <div key={index} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
+                    <span className="font-medium">{assignment.assignment}</span>
+                    <span className="text-muted-foreground">
+                      {assignment.enrolled ? assignment.submitted + ' / ' + assignment.enrolled + ' submitted' : 'No students enrolled'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : <p className="text-sm text-muted-foreground">No assignments for this view.</p>}
           </CardContent>
         </Card>
-
-        <Card>
-          <CardHeader><CardTitle>Department Student & Faculty Counts</CardTitle></CardHeader>
-          <CardContent className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data.departmentStats}>
-                <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                <XAxis dataKey="code" tick={{ fontSize: 11 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Bar dataKey="students" name="Students" fill="#4F46E5" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="faculty" name="Faculty" fill="#10B981" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader><CardTitle>Complaints by Category</CardTitle></CardHeader>
-          <CardContent className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data.complaintSummary.byCategory}>
-                <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                <XAxis dataKey="category" tick={{ fontSize: 10 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Bar dataKey="count" name="Tickets" fill="#F59E0B" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader><CardTitle>Event Registrations vs Capacity</CardTitle></CardHeader>
-          <CardContent className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data.eventRegistrationTrends}>
-                <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                <XAxis dataKey="title" tick={{ fontSize: 10 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Bar dataKey="confirmed" name="Confirmed" fill="#4F46E5" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="capacity" name="Capacity" fill="#94A3B8" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-      </div>
+      </>}
     </div>
   );
 };

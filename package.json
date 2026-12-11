@@ -7,6 +7,7 @@
     "dev": "concurrently -n \"PG,API,WEB\" -c \"yellow,blue,green\" \"npm run db:local\" \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
     "db:local": "node backend/scripts/local-pg.mjs",
     "db:migrate": "npm --prefix backend run prisma:migrate",
+    "db:setup-demo": "npm --prefix backend run prisma:deploy && npm --prefix backend run prisma:seed",
     "db:seed": "npm --prefix backend run prisma:seed",
     "build": "npm --prefix backend run build && npm --prefix frontend run build",
     "test:backend": "npm --prefix backend test",

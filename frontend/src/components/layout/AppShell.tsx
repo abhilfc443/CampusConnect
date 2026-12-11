@@ -342,8 +342,10 @@ export const AppShell: React.FC = () => {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
-          <Outlet />
+        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+          <React.Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading workspace…</p>}>
+            <Outlet />
+          </React.Suspense>
         </main>
       </div>
 

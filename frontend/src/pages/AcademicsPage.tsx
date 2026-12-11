@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BookOpen, Calendar, CheckCircle2, Download, FileUp, Plus } from 'lucide-react';
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState, Input, Label, Select, Textarea } from '@/components/ui/primitives';
@@ -14,7 +15,12 @@ export const AcademicsPage: React.FC = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<Tab>('courses');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTab = searchParams.get('tab');
+  const tab = requestedTab === 'timetable' || requestedTab === 'attendance' || requestedTab === 'assignments' || requestedTab === 'resources'
+    ? requestedTab
+    : 'courses';
+  const setTab = (tab: Tab) => setSearchParams(tab === 'courses' ? {} : { tab });
 
   // Faculty Attendance recording modal state
   const [attModalOpen, setAttModalOpen] = useState(false);
@@ -90,14 +96,14 @@ export const AcademicsPage: React.FC = () => {
     queryFn: async () =>
       (
         await apiRequest<{
-          overallPercentage?: number;
+          overallPercentage?: number | null;
           subjects?: Array<{
             courseId: string;
             courseCode: string;
             courseName: string;
             totalSessions: number;
             attendedSessions: number;
-            percentage: number;
+            percentage: number | null;
             records: Array<{ id: string; date: string; topic?: string; status: string }>;
           }>;
           sessions?: Array<{
@@ -384,11 +390,13 @@ export const AcademicsPage: React.FC = () => {
               <Card className="p-5 flex items-center justify-between">
                 <div>
                   <p className="text-xs text-muted-foreground">Cumulative Attendance</p>
-                  <p className="text-2xl font-bold mt-1">{attendanceData.overallPercentage}%</p>
+                  <p className="text-2xl font-bold mt-1">{attendanceData.overallPercentage == null ? '—' : `${attendanceData.overallPercentage}%`}</p>
                 </div>
-                <Badge variant={(attendanceData.overallPercentage ?? 100) >= 75 ? 'success' : 'danger'}>
-                  {(attendanceData.overallPercentage ?? 100) >= 75 ? 'Eligible (≥75%)' : 'Below 75% Threshold'}
-                </Badge>
+                {attendanceData.overallPercentage == null ? <Badge variant="neutral">No sessions recorded</Badge> : (
+                  <Badge variant={attendanceData.overallPercentage >= 75 ? 'success' : 'danger'}>
+                    {attendanceData.overallPercentage >= 75 ? 'Eligible (≥75%)' : 'Below 75% Threshold'}
+                  </Badge>
+                )}
               </Card>
               <div className="grid gap-4 md:grid-cols-2">
                 {attendanceData.subjects.map((sub) => (
@@ -398,15 +406,19 @@ export const AcademicsPage: React.FC = () => {
                         <p className="text-sm font-semibold">{sub.courseCode} · {sub.courseName}</p>
                         <p className="text-xs text-muted-foreground">{sub.attendedSessions} / {sub.totalSessions} sessions attended</p>
                       </div>
-                      <Badge variant={sub.percentage >= 75 ? 'success' : 'danger'}>{sub.percentage}%</Badge>
+                      {sub.percentage == null ? <Badge variant="neutral">No sessions recorded</Badge> : (
+                        <Badge variant={sub.percentage >= 75 ? 'success' : 'danger'}>{sub.percentage}%</Badge>
+                      )}
                     </div>
                     <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
-                      <div className="h-full bg-indigo-600 rounded-full" style={{ width: `${Math.min(100, sub.percentage)}%` }} />
+                      <div className="h-full bg-indigo-600 rounded-full" style={{ width: `${sub.percentage ?? 0}%` }} />
                     </div>
                   </Card>
                 ))}
               </div>
             </>
+          ) : user?.role === 'STUDENT' ? (
+            <Card className="p-5 text-sm text-muted-foreground">Attendance records are currently unavailable.</Card>
           ) : (
             <div className="space-y-4">
               {courses.length > 0 && (

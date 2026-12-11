@@ -5,21 +5,25 @@ import { AppShell } from '@/components/layout/AppShell';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { ToastProvider } from '@/context/ToastContext';
-import { AcademicsPage } from '@/pages/AcademicsPage';
-import { AdminPage } from '@/pages/AdminPage';
 import { AiAssistantPage } from '@/pages/AiAssistantPage';
-import { AnalyticsPage } from '@/pages/AnalyticsPage';
 import { AnnouncementsPage } from '@/pages/AnnouncementsPage';
 import { ActivateAccountPage, ForgotPasswordPage, ResetPasswordPage } from '@/pages/AuthFlows';
 import { ComplaintDetailPage } from '@/pages/ComplaintDetailPage';
 import { ComplaintsPage } from '@/pages/ComplaintsPage';
 import { DashboardPage } from '@/pages/DashboardPage';
-import { EventsPage } from '@/pages/EventsPage';
 import { LandingPage } from '@/pages/LandingPage';
 import { LoginPage } from '@/pages/LoginPage';
-import { MessagesPage } from '@/pages/MessagesPage';
 import { ProfilePage } from '@/pages/ProfilePage';
 import type { Role } from '@/types';
+
+const AcademicsPage = React.lazy(() => import('@/pages/AcademicsPage').then(({ AcademicsPage }) => ({ default: AcademicsPage })));
+const AdminPage = React.lazy(() => import('@/pages/AdminPage').then(({ AdminPage }) => ({ default: AdminPage })));
+const EventsPage = React.lazy(() => import('@/pages/EventsPage').then(({ EventsPage }) => ({ default: EventsPage })));
+const MessagesPage = React.lazy(() => import('@/pages/MessagesPage').then(({ MessagesPage }) => ({ default: MessagesPage })));
+const AnalyticsPage = React.lazy(async () => {
+  const { AnalyticsPage } = await import('@/pages/AnalyticsPage');
+  return { default: AnalyticsPage };
+});
 
 const queryClient = new QueryClient({
   defaultOptions: {

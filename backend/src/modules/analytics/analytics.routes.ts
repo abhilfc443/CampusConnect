@@ -1,4 +1,4 @@
-import { AttendanceStatus, ComplaintStatus, RegistrationStatus, Role } from '@prisma/client';
+import { AttendanceStatus, ComplaintStatus, EventStatus, RegistrationStatus, Role } from '@prisma/client';
 import { Router, Request, Response } from 'express';
 import { prisma } from '../../config/prisma';
 import { authenticate, requireRole } from '../../middleware/auth';
@@ -19,7 +19,10 @@ analyticsRouter.get(
   '/overview',
   asyncHandler(async (req: Request, res: Response) => {
     const days = Math.min(180, Math.max(7, Number(req.query.days) || 30));
-    const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+    const now = new Date();
+    const since = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+    const faculty = req.user!.role === Role.FACULTY;
+    const facultyScope = faculty ? { facultyId: req.user!.facultyProfileId ?? { in: [] } } : {};
 
     // 1. Department-wise student counts
     const departments = await prisma.department.findMany({
@@ -39,10 +42,8 @@ analyticsRouter.get(
     // 2. Attendance trends from real AttendanceSession + AttendanceRecord
     const sessions = await prisma.attendanceSession.findMany({
       where: {
-        date: { gte: since },
-        ...(req.user!.role === Role.FACULTY && req.user!.facultyProfileId
-          ? { facultyId: req.user!.facultyProfileId }
-          : {}),
+        date: { gte: since, lte: now },
+        ...facultyScope,
       },
       orderBy: { date: 'asc' },
       include: {
@@ -51,7 +52,7 @@ analyticsRouter.get(
       },
     });
 
-    const attendanceTrend = sessions.map((s) => {
+    const attendanceTrend = sessions.filter((session) => session.records.length > 0).map((s) => {
       const total = s.records.length;
       const present = s.records.filter(
         (r) =>
@@ -62,7 +63,8 @@ analyticsRouter.get(
       return {
         date: s.date.toISOString().slice(0, 10),
         course: s.course.code,
-        attendancePct: total > 0 ? Math.round((present / total) * 1000) / 10 : 0,
+        attendancePct: Math.round((present / total) * 1000) / 10,
+        attendedStudents: present,
         totalStudents: total,
       };
     });
@@ -99,7 +101,7 @@ analyticsRouter.get(
       categoryMap.set(c.category, (categoryMap.get(c.category) ?? 0) + 1);
       if (c.status === ComplaintStatus.RESOLVED || c.status === ComplaintStatus.CLOSED) {
         resolvedCount++;
-        if (c.resolvedAt) {
+        if (c.resolvedAt && c.resolvedAt >= c.createdAt) {
           resolutionHours.push((c.resolvedAt.getTime() - c.createdAt.getTime()) / (1000 * 60 * 60));
         }
       } else {
@@ -115,11 +117,12 @@ analyticsRouter.get(
     const avgResolutionHours =
       resolutionHours.length > 0
         ? Math.round((resolutionHours.reduce((a, b) => a + b, 0) / resolutionHours.length) * 10) / 10
-        : 0;
+        : null;
 
     // 4. Event Registration Trends
     const events = await prisma.event.findMany({
-      orderBy: { startTime: 'asc' },
+      where: { status: { in: [EventStatus.APPROVED, EventStatus.COMPLETED] }, startTime: { gte: since } },
+      orderBy: { startTime: 'desc' },
       take: 8,
       include: {
         registrations: {
@@ -130,7 +133,7 @@ analyticsRouter.get(
     });
 
     const eventRegistrationTrends = events.map((e) => ({
-      title: e.title.length > 22 ? `${e.title.slice(0, 22)}…` : e.title,
+      title: e.title,
       capacity: e.capacity,
       confirmed: e.registrations.filter(
         (r) => r.status === RegistrationStatus.REGISTERED || r.status === RegistrationStatus.ATTENDED
@@ -140,10 +143,8 @@ analyticsRouter.get(
 
     // 5. Assignment Submission Rates
     const assignments = await prisma.assignment.findMany({
-      where:
-        req.user!.role === Role.FACULTY && req.user!.facultyProfileId
-          ? { facultyId: req.user!.facultyProfileId }
-          : undefined,
+      where: { ...facultyScope, dueDate: { gte: since } },
+      orderBy: { dueDate: 'desc' },
       include: {
         course: { select: { code: true, _count: { select: { enrollments: true } } } },
         _count: { select: { submissions: true } },
@@ -158,7 +159,7 @@ analyticsRouter.get(
         assignment: `${a.course.code}: ${a.title.slice(0, 18)}`,
         submitted,
         enrolled,
-        ratePct: enrolled > 0 ? Math.round((submitted / enrolled) * 100) : 0,
+        ratePct: enrolled > 0 ? Math.round((submitted / enrolled) * 100) : null,
       };
     });
 
@@ -170,7 +171,7 @@ analyticsRouter.get(
     ]);
 
     return sendSuccess(res, {
-      isSeededDemoLabel: true,
+      isSeededDemoLabel: process.env.DEMO_MODE === 'true',
       windowDays: days,
       departmentStats,
       attendanceTrend,

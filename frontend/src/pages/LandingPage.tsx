@@ -15,6 +15,7 @@ import { Logo } from '@/components/Logo';
 import { Badge, Button, Card } from '@/components/ui/primitives';
 import { useTheme } from '@/context/ThemeContext';
 import { Moon, Sun } from 'lucide-react';
+import { showDemoAccounts } from '@/lib/utils';
 
 const FAQS = [
   {
@@ -76,12 +77,12 @@ export const LandingPage: React.FC = () => {
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <Link to="/login">
               <Button size="lg" className="gap-2">
-                Launch Demo Workspace
+                {showDemoAccounts ? 'Launch Demo Workspace' : 'Open Campus Workspace'}
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
             <a href="#features">
-              <Button variant="outline" size="lg">Explore Architecture</Button>
+              <Button variant="outline" size="lg">Explore Features</Button>
             </a>
           </div>
         </div>
@@ -93,7 +94,7 @@ export const LandingPage: React.FC = () => {
               <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-700" />
               <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-700" />
               <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-700" />
-              <span className="ml-2 text-xs font-medium text-muted-foreground">CampusConnect · Interactive SaaS Preview</span>
+              <span className="ml-2 text-xs font-medium text-muted-foreground">CampusConnect workspace features</span>
             </div>
             <Badge variant="neutral">Role-Based Portals</Badge>
           </div>
@@ -244,7 +245,7 @@ export const LandingPage: React.FC = () => {
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <h2 className="text-2xl font-bold tracking-tight mb-6">Frequently asked questions</h2>
           <div className="divide-y rounded-xl border bg-card">
-            {FAQS.map((item, idx) => (
+            {(showDemoAccounts ? FAQS : FAQS.slice(0, -1)).map((item, idx) => (
               <div key={item.q} className="p-4">
                 <button
                   type="button"
@@ -261,7 +262,7 @@ export const LandingPage: React.FC = () => {
             ))}
           </div>
 
-          <div className="mt-10 rounded-xl border bg-indigo-50/60 dark:bg-indigo-950/30 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          {showDemoAccounts && <div className="mt-10 rounded-xl border bg-indigo-50/60 dark:bg-indigo-950/30 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 text-sm font-semibold">
                 <Users className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
@@ -274,14 +275,14 @@ export const LandingPage: React.FC = () => {
             <Link to="/login">
               <Button>Open Demo Login</Button>
             </Link>
-          </div>
+          </div>}
         </div>
       </section>
 
       <footer className="border-t py-8 text-center text-xs text-muted-foreground">
         <div className="mx-auto max-w-6xl px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <Logo compact />
-          <p>CampusConnect — Portfolio Engineering Platform (Fictional Demonstration Environment)</p>
+          {showDemoAccounts && <p>Fictional demonstration environment</p>}
         </div>
       </footer>
     </div>

@@ -8,7 +8,9 @@ export default defineConfig({
   workers: 1,
   use: {
     baseURL: 'http://localhost:5173',
-    channel: 'chrome',
+    ...(process.env.PLAYWRIGHT_CHROMIUM_PATH
+      ? { launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH } }
+      : { channel: 'chrome' }),
     headless: true,
     viewport: { width: 1366, height: 860 },
     screenshot: 'only-on-failure',

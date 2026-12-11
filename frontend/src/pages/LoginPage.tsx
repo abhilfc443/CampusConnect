@@ -9,6 +9,7 @@ import { Badge, Button, Card, Input, Label } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { ApiError } from '@/lib/api';
+import { showDemoAccounts } from '@/lib/utils';
 
 const loginSchema = z.object({
   email: z.string().email('Enter a valid email address'),
@@ -136,8 +137,7 @@ export const LoginPage: React.FC = () => {
           </div>
         </Card>
 
-        {/* Demo Accounts Box */}
-        <Card className="p-4 bg-muted/40">
+        {showDemoAccounts && <Card className="p-4 bg-muted/40">
           <div className="flex items-center justify-between mb-2.5">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
               <Sparkles className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
@@ -162,7 +162,7 @@ export const LoginPage: React.FC = () => {
               </button>
             ))}
           </div>
-        </Card>
+        </Card>}
       </div>
     </div>
   );

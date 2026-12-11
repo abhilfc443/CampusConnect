@@ -2,7 +2,7 @@ import { test, expect, Page } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
 
-const SCREENSHOT_DIR = path.resolve(__dirname, '../docs/screenshots');
+const SCREENSHOT_DIR = process.env.E2E_SCREENSHOT_DIR ?? path.resolve(__dirname, '../docs/screenshots');
 if (!fs.existsSync(SCREENSHOT_DIR)) {
   fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
 }
@@ -33,6 +33,7 @@ test.describe('CampusConnect End-to-End Workflows', () => {
     await loginAs(page, 'aarav.sharma@campusconnect.edu', 'Student@123');
     await expect(page.getByText(/Welcome, Aarav Sharma/i)).toBeVisible();
     await expect(page.getByText(/Overall Attendance/i)).toBeVisible();
+    await expect(page.getByText(/^\d+(?:\.\d+)?%$/)).toBeVisible();
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'student-dashboard.png') });
 
     // 2. Student complaint submission
@@ -177,10 +178,28 @@ test.describe('CampusConnect End-to-End Workflows', () => {
     // Analytics screenshot as Faculty/Admin
     await facultyPage.goto('/analytics');
     await expect(facultyPage.getByText(/Department Student & Faculty Counts/i)).toBeVisible();
+    await expect(facultyPage.getByText('Assignment Submissions', { exact: true })).toBeVisible();
     await facultyPage.screenshot({ path: path.join(SCREENSHOT_DIR, 'analytics-dashboard.png') });
 
     await ctx1.close();
     await ctx2.close();
+  });
+
+  test('Analytics keeps navigation usable and recovers from a failed request', async ({ page }) => {
+    await loginAs(page, 'priya.menon@campusconnect.edu', 'Faculty@123');
+    await expect(page.getByRole('heading', { name: 'Faculty Workspace' })).toBeVisible();
+    await expect(page.getByText('Grading Queue', { exact: true })).toBeVisible();
+
+    const overview = '**/api/v1/analytics/overview?days=*';
+    await page.route(overview, (route) => route.fulfill({ status: 503, json: { success: false } }));
+    await page.getByRole('button', { name: 'View Analytics' }).click();
+    await expect(page.getByRole('heading', { name: 'Campus Analytics & Reporting' })).toBeVisible();
+    await expect(page.getByRole('alert')).toContainText('Analytics could not be loaded.');
+    await page.unroute(overview);
+    await page.getByRole('button', { name: 'Retry' }).click();
+    await expect(page.getByText('Attendance Percentage Trend (%)')).toBeVisible();
+    await page.getByLabel('Reporting period').selectOption('7');
+    await expect(page.getByText('Messages Sent (7d)')).toBeVisible();
   });
 
   test('12, 13: Mobile navigation and Role-based access restrictions', async ({ page }) => {

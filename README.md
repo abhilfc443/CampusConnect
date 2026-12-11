@@ -23,7 +23,7 @@ Educational institutions commonly operate across disconnected tools: email threa
 - **Intelligent Grievance Desk**: Ticket numbers, strict privacy isolation, SLA overdue tracking, status workflow (`SUBMITTED → UNDER_REVIEW → ASSIGNED → IN_PROGRESS → RESOLVED → CLOSED` + Reopen), internal vs. public comments, resolution ratings, and Gemini AI categorization with heuristic fallback.
 - **Real-Time Collaboration (Socket.IO)**: Authenticated WebSocket rooms for direct messages, department forums, course channels, and group discussions with typing indicators, online presence, read timestamps, and authorized file attachments.
 - **CampusAI Assistant**: Access-controlled retrieval-augmented Q&A grounded in campus knowledge-base documents, announcements, and approved events with source citations and graceful fallback when `GEMINI_API_KEY` is absent.
-- **Analytics & Reporting**: Live PostgreSQL-backed Recharts visualizations for attendance trends, department counts, complaint distributions, event capacity utilization, and CSV exports (labeled as seeded demo data).
+- **Analytics & Reporting**: Live PostgreSQL-backed Recharts visualizations for attendance trends, department counts, complaint distributions, event capacity utilization, and CSV exports, with a demo badge on demo deployments.
 
 ---
 
@@ -101,8 +101,9 @@ npm --prefix frontend install
 npm run db:local
 
 # 4. Run database migrations & seed fictional demo data
-npm --prefix backend run prisma:migrate
-npm --prefix backend run prisma:seed
+npm --prefix backend run prisma:generate
+# Load root .env for both Prisma CLI and the seed process.
+node --env-file=.env -e 'require("node:child_process").execSync("npm run db:setup-demo", { stdio: "inherit" })'
 
 # 5. Start Backend API (port 5000) and Frontend (port 5173)
 npm --prefix backend run dev
@@ -121,7 +122,9 @@ docker compose up --build
 
 ## 7. Demo Accounts (Fictional Demonstration Data)
 
-All accounts below use strictly fictional profiles and seeded demonstration data:
+All accounts below use fictional profiles and records. Seed a disposable database only. An existing demo database can be reset with `RESET_DEMO_DATA=true` when running the seed command. Reset replaces its records. Set `DEMO_MODE=true` on the demo backend to display a demo-data badge in analytics. For a production-built frontend connected to an isolated demo database, set `VITE_DEMO_MODE=true` to show the demo login panel.
+
+Demo accounts:
 
 | Role | Email | Password |
 | --- | --- | --- |
@@ -159,9 +162,12 @@ npx playwright test
 
 ## 10. Deployment Guide
 
-- **Frontend (Vercel)**: Deploy `frontend/` using `frontend/vercel.json` SPA rewrites and set `VITE_API_URL` and `VITE_SOCKET_URL` to your deployed backend URL.
-- **Backend (Render)**: Deploy using root `render.yaml` (`rootDir: backend`, `npm run build`, `npx prisma migrate deploy && npm start`, health check `/api/v1/health`).
-- **Database (Neon / Supabase)**: Provision a PostgreSQL database and supply its connection string as `DATABASE_URL`.
+- **Frontend (Vercel)**: Deploy `frontend/` using `frontend/vercel.json` SPA rewrites and set `VITE_API_URL=https://api.example.edu/api/v1` and `VITE_SOCKET_URL=https://api.example.edu`. Use HTTPS frontend and API domains under the same site (for example, `campus.example.edu` and `api.example.edu`) so the refresh cookie works across page reloads. The supplied Docker frontend also supports a same-origin API and Socket.IO proxy.
+- **Backend (Render)**: Deploy using root `render.yaml` (`rootDir: backend`, `npm run build`, `npm run prisma:deploy && npm start`, health check `/api/v1/health`).
+- **Database (Neon / Supabase)**: Provision PostgreSQL and provide a connection with migration privileges as `DATABASE_URL`. Use a direct connection when the provider’s pooler cannot run Prisma migrations.
+- Set `FRONTEND_URL` to the exact HTTPS origin of the web app and configure two distinct generated JWT secrets. Mount persistent storage for uploads if the deployment must retain attachments across restarts. Reserve demo accounts for an isolated environment.
+- To provision the first administrator, run `npm run admin:bootstrap` from the built backend with `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_NAME` set. Run it in a private shell after migration and open the one-hour activation link privately to set the password. Capture the link before closing the shell.
+- After rollout, verify `/api/v1/health`, sign in with a provisioned account and reload the dashboard, send a real-time message, and upload and download an attachment.
 
 ---
 
@@ -176,8 +182,7 @@ npx playwright test
 ### Known Limitations
 - Local file uploads reside on local disk (`backend/uploads/`) unless replaced with S3/R2 object storage for multi-instance horizontal scaling.
 - CampusAI retrieval uses PostgreSQL keyword/term scoring rather than vector embeddings (`pgvector`).
-- Password reset does not send external emails unless real SMTP credentials are configured (in development mode, a reset token is surfaced for local verification).
-- Frontend bundle is currently a single chunk; route-level `React.lazy()` code splitting can further reduce initial bundle size.
+- Password reset currently issues tokens without delivering email. Development can expose the token for local testing. Production requires an email delivery integration for self-service password resets.
 
 ---
 
