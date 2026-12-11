@@ -219,8 +219,8 @@ export const EventsPage: React.FC = () => {
           {events.map((evt) => (
             <div key={evt.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-4">
-                <div className="rounded-lg bg-indigo-50 dark:bg-indigo-950/60 px-3 py-2 text-center shrink-0">
-                  <p className="text-[10px] font-bold uppercase text-indigo-600 dark:text-indigo-400">
+                <div className="rounded-lg bg-accent px-3 py-2 text-center shrink-0">
+                  <p className="text-[10px] font-bold uppercase text-primary">
                     {new Date(evt.startTime).toLocaleString('en-US', { month: 'short' })}
                   </p>
                   <p className="text-lg font-bold leading-tight">{new Date(evt.startTime).getDate()}</p>
@@ -286,7 +286,7 @@ export const EventsPage: React.FC = () => {
                     <div className="rounded-lg bg-muted/60 px-3 py-2 flex items-center justify-between text-xs">
                       <span>
                         Status:{' '}
-                        <strong className={reg.status === 'WAITLISTED' ? 'text-amber-600' : 'text-emerald-600'}>
+                        <strong className={reg.status === 'WAITLISTED' ? 'text-amber-800 dark:text-amber-300' : 'text-emerald-800 dark:text-emerald-300'}>
                           {reg.status}
                         </strong>
                       </span>
@@ -389,8 +389,8 @@ export const EventsPage: React.FC = () => {
       <Modal open={Boolean(feedbackEventId)} onOpenChange={(o) => !o && setFeedbackEventId(null)} title="Event Feedback">
         <div className="space-y-3">
           <div>
-            <Label>Rating (1–5)</Label>
-            <Select value={rating} onChange={(e) => setRating(e.target.value)}>
+            <Label htmlFor="eventspage-rating-1-5-1">Rating (1–5)</Label>
+            <Select id="eventspage-rating-1-5-1" value={rating} onChange={(e) => setRating(e.target.value)}>
               <option value="5">5 — Excellent</option>
               <option value="4">4 — Good</option>
               <option value="3">3 — Average</option>
@@ -398,7 +398,7 @@ export const EventsPage: React.FC = () => {
               <option value="1">1 — Poor</option>
             </Select>
           </div>
-          <div><Label>Comment (optional)</Label><Textarea value={comment} onChange={(e) => setComment(e.target.value)} /></div>
+          <div><Label htmlFor="eventspage-comment-optional-1">Comment (optional)</Label><Textarea id="eventspage-comment-optional-1" value={comment} onChange={(e) => setComment(e.target.value)} /></div>
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setFeedbackEventId(null)}>Cancel</Button>
             <Button onClick={() => feedbackMutation.mutate()}>Submit Feedback</Button>
@@ -409,12 +409,12 @@ export const EventsPage: React.FC = () => {
       {/* Create Event Modal */}
       <Modal open={createOpen} onOpenChange={setCreateOpen} title="Create Campus Event">
         <div className="space-y-3">
-          <div><Label>Event Title</Label><Input value={evtTitle} onChange={(e) => setEvtTitle(e.target.value)} /></div>
-          <div><Label>Description</Label><Textarea value={evtDesc} onChange={(e) => setEvtDesc(e.target.value)} /></div>
+          <div><Label htmlFor="eventspage-event-title-1">Event Title</Label><Input id="eventspage-event-title-1" value={evtTitle} onChange={(e) => setEvtTitle(e.target.value)} /></div>
+          <div><Label htmlFor="eventspage-description-1">Description</Label><Textarea id="eventspage-description-1" value={evtDesc} onChange={(e) => setEvtDesc(e.target.value)} /></div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>Category</Label>
-              <Select value={evtCategory} onChange={(e) => setEvtCategory(e.target.value)}>
+              <Label htmlFor="eventspage-category-1">Category</Label>
+              <Select id="eventspage-category-1" value={evtCategory} onChange={(e) => setEvtCategory(e.target.value)}>
                 <option value="Workshop">Workshop</option>
                 <option value="Hackathon">Hackathon</option>
                 <option value="Technical">Technical</option>
@@ -422,13 +422,13 @@ export const EventsPage: React.FC = () => {
                 <option value="Sports">Sports</option>
               </Select>
             </div>
-            <div><Label>Capacity</Label><Input type="number" value={evtCapacity} onChange={(e) => setEvtCapacity(e.target.value)} /></div>
+            <div><Label htmlFor="eventspage-capacity-1">Capacity</Label><Input id="eventspage-capacity-1" type="number" value={evtCapacity} onChange={(e) => setEvtCapacity(e.target.value)} /></div>
           </div>
-          <div><Label>Location</Label><Input value={evtLocation} onChange={(e) => setEvtLocation(e.target.value)} /></div>
+          <div><Label htmlFor="eventspage-location-1">Location</Label><Input id="eventspage-location-1" value={evtLocation} onChange={(e) => setEvtLocation(e.target.value)} /></div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <div><Label>Start Time</Label><Input type="datetime-local" value={evtStart} onChange={(e) => setEvtStart(e.target.value)} /></div>
-            <div><Label>End Time</Label><Input type="datetime-local" value={evtEnd} onChange={(e) => setEvtEnd(e.target.value)} /></div>
-            <div><Label>Reg. Deadline</Label><Input type="datetime-local" value={evtDeadline} onChange={(e) => setEvtDeadline(e.target.value)} /></div>
+            <div><Label htmlFor="eventspage-start-time-1">Start Time</Label><Input id="eventspage-start-time-1" type="datetime-local" value={evtStart} onChange={(e) => setEvtStart(e.target.value)} /></div>
+            <div><Label htmlFor="eventspage-end-time-1">End Time</Label><Input id="eventspage-end-time-1" type="datetime-local" value={evtEnd} onChange={(e) => setEvtEnd(e.target.value)} /></div>
+            <div><Label htmlFor="eventspage-reg-deadline-1">Reg. Deadline</Label><Input id="eventspage-reg-deadline-1" type="datetime-local" value={evtDeadline} onChange={(e) => setEvtDeadline(e.target.value)} /></div>
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>

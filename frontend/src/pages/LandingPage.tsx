@@ -16,8 +16,8 @@ const portals = [
 const features = [
   { icon: BookOpen, title: 'Academics', tone: 'blue', art: 'systems', text: 'Coordinate classes, attendance, submissions, grades, and shared course resources.' },
   { icon: Megaphone, title: 'Announcements', tone: 'amber', text: 'Publish notices to the students, faculty, departments, or semesters they concern.' },
-  { icon: CalendarDays, title: 'Events', tone: 'coral', art: 'campus-event', text: 'Approve events, manage limited seats and waitlists, and validate single-use QR passes.' },
-  { icon: MessagesSquare, title: 'Collaboration', tone: 'mint', text: 'Talk in course and department channels, share files, and continue in direct messages.' },
+  { icon: CalendarDays, title: 'Events', tone: 'highlight', art: 'campus-event', text: 'Approve events, manage limited seats and waitlists, and validate single-use QR passes.' },
+  { icon: MessagesSquare, title: 'Collaboration', tone: 'teal', text: 'Talk in course and department channels, share files, and continue in direct messages.' },
   { icon: ShieldCheck, title: 'Grievance desk', tone: 'pink', text: 'Route private reports to the right team and follow their progress through resolution.' },
   { icon: Sparkles, title: 'CampusAI', tone: 'violet', art: 'intelligence', text: 'Ask about campus policies and services and follow citations to permitted source material.' },
 ];
@@ -38,7 +38,7 @@ export function LandingPage() {
       <a href="#landing-main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-card focus:p-3">Skip to content</a>
       <header className="border-b bg-card">
         <div className="mx-auto flex min-h-16 max-w-[1320px] flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-8">
-          <Link to="/" aria-label="CampusConnect home"><Logo className="max-[360px]:gap-1.5 max-[360px]:[&_svg]:size-6 max-[360px]:[&_span]:text-xs" /></Link>
+          <Link to="/"><Logo className="max-[360px]:gap-1.5 max-[360px]:[&_svg]:size-6 max-[360px]:[&_span]:text-xs" /></Link>
           <nav className="hidden items-center gap-7 text-sm font-medium text-muted-foreground md:flex" aria-label="Main navigation">
             <a className="hover:text-primary" href="#product">Workspaces</a>
             <a className="hover:text-primary" href="#features">Features</a>
@@ -64,13 +64,13 @@ export function LandingPage() {
       </header>
       <main id="landing-main">
         <section className="mx-auto max-w-[1320px] px-4 pt-10 sm:px-8 sm:pt-16">
-          <div className="landing-hero workspace-hero grid items-center gap-8 px-5 py-9 sm:px-9 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14 lg:px-12 lg:py-12">
+          <div className="landing-hero grid items-center gap-8 px-5 py-9 sm:px-9 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14 lg:px-12 lg:py-12">
             <div className="space-y-5">
-              <p className="workspace-label text-violet-200">Campus management and collaboration</p>
+              <p className="workspace-label mocha-hero-eyebrow">Campus management and collaboration</p>
               <h1 className="max-w-xl text-4xl font-extrabold leading-[1.04] tracking-[-0.065em] sm:text-5xl xl:text-[4rem]">
                 One intelligent workspace for campus life.
               </h1>
-              <p className="max-w-md text-sm leading-relaxed text-violet-100 sm:text-base">
+              <p className="max-w-md text-sm leading-relaxed mocha-hero-secondary sm:text-base">
                 Connect the work students, faculty, and administrators do every day, from coursework and events to campus services and support.
               </p>
               <div className="flex flex-wrap gap-3">
@@ -80,18 +80,18 @@ export function LandingPage() {
                 <a href="#features" className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-white hover:bg-white/10">See features <ArrowDown size={15} /></a>
               </div>
             </div>
-            <div id="product" className="min-w-0 scroll-mt-6 rounded-xl border border-violet-300/30 bg-[#0e1327] p-2.5 sm:p-3">
+            <div id="product" className="landing-preview min-w-0 scroll-mt-6 p-2.5 sm:p-3">
               <div role="group" aria-label="Workspace preview" className="mb-2.5 flex flex-wrap gap-1">
                 {portals.map(({ name, icon: Icon }, index) => (
                   <button key={name} type="button" aria-pressed={index === active} onClick={() => setActive(index)}
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-violet-100 hover:bg-white/10 aria-pressed:bg-violet-100 aria-pressed:text-violet-950 sm:px-3">
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold mocha-hero-secondary hover:bg-white/10 aria-pressed:bg-[#f2d3b0] aria-pressed:text-[#24150a] sm:px-3">
                     <Icon size={15} />{name}
                   </button>
                 ))}
               </div>
-              <img key={portal.image} className="aspect-[3/2] w-full rounded-lg border border-white/15 bg-[#eae6f3] object-cover object-top" src={'/product/' + portal.image}
+              <img key={portal.image} className="aspect-[3/2] w-full rounded-lg border border-white/15 bg-card object-cover object-top" src={'/product/' + portal.image}
                 width="1440" height="960" alt={'CampusConnect ' + portal.name.toLowerCase() + ' workspace with fictional demo data'} />
-              <p aria-live="polite" className="px-1 pb-1 pt-3 text-xs leading-relaxed text-violet-100">{portal.description}</p>
+              <p aria-live="polite" className="px-1 pb-1 pt-3 text-xs leading-relaxed mocha-hero-secondary">{portal.description}</p>
             </div>
           </div>
         </section>

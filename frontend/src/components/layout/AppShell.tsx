@@ -196,7 +196,7 @@ export const AppShell: React.FC = () => {
 
       {/* Mobile Sidebar Drawer */}
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-slate-950/60 lg:hidden" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60 lg:hidden" />
         <Dialog.Content className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] border-r bg-card shadow-xl lg:hidden" aria-describedby={undefined}>
           <Dialog.Title className="sr-only">Workspace navigation</Dialog.Title>
           {SidebarContent}
@@ -255,10 +255,10 @@ export const AppShell: React.FC = () => {
                 <Popover.Content
                   align="end"
                   sideOffset={8}
-                  className="z-50 w-[min(24rem,calc(100vw-1.25rem))] overflow-hidden rounded-xl border bg-card p-0 shadow-xl"
+                  className="notification-panel z-50 w-[min(24rem,calc(100vw-1.25rem))] overflow-hidden rounded-xl border bg-card p-0 shadow-xl"
                 >
-                  <div className="flex items-center justify-between border-b px-4 py-3">
-                    <span className="text-sm font-semibold">Notifications</span>
+                  <div className="notification-panel-header flex items-center justify-between gap-3 border-b px-4 py-3">
+                    <h2 className="text-base font-semibold">Notifications</h2>
                     {unreadCount > 0 && (
                       <button
                         type="button"

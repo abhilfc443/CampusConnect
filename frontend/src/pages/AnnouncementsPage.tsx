@@ -113,11 +113,11 @@ export const AnnouncementsPage: React.FC = () => {
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-[220px]">
+        <div className="relative flex-1 min-w-0 sm:min-w-[220px]">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input aria-label="Search announcements" className="pl-9" placeholder="Search announcements..." value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
-        <Select className="w-40" value={priority} onChange={(e) => setPriority(e.target.value)}>
+        <Select aria-label="Filter announcements by priority" className="w-40" value={priority} onChange={(e) => setPriority(e.target.value)}>
           <option value="">All Priorities</option>
           <option value="URGENT">Urgent</option>
           <option value="HIGH">High</option>
@@ -168,7 +168,7 @@ export const AnnouncementsPage: React.FC = () => {
 
                 <div className="flex items-center gap-1.5">
                   <Button size="sm" variant="ghost" onClick={() => summarizeMutation.mutate(a.id)} className="gap-1 text-xs">
-                    <Sparkles className="h-3.5 w-3.5 text-indigo-600" />Summarize
+                    <Sparkles className="h-3.5 w-3.5 text-primary" />Summarize
                   </Button>
                   {!a.isRead && (
                     <Button size="sm" variant="ghost" onClick={() => readMutation.mutate(a.id)} aria-label="Mark as read">
@@ -181,7 +181,7 @@ export const AnnouncementsPage: React.FC = () => {
                     onClick={() => bookmarkMutation.mutate(a.id)}
                     aria-label={a.isBookmarked ? 'Remove bookmark' : 'Bookmark announcement'}
                   >
-                    <Bookmark className={`h-4 w-4 ${a.isBookmarked ? 'fill-indigo-600 text-indigo-600' : ''}`} />
+                    <Bookmark className={`h-4 w-4 ${a.isBookmarked ? 'fill-primary text-primary' : ''}`} />
                   </Button>
                 </div>
               </div>
@@ -192,8 +192,8 @@ export const AnnouncementsPage: React.FC = () => {
               </div>
 
               {summaries[a.id] && (
-                <div className="rounded-lg border border-indigo-200 dark:border-indigo-900 bg-indigo-50/50 dark:bg-indigo-950/30 p-3 text-xs space-y-1">
-                  <p className="font-semibold text-indigo-700 dark:text-indigo-300">CampusAI Summary</p>
+                <div className="rounded-lg border border-border bg-accent p-3 text-xs space-y-1">
+                  <p className="font-semibold text-primary">CampusAI Summary</p>
                   <p className="whitespace-pre-line text-foreground">{summaries[a.id]}</p>
                 </div>
               )}
@@ -210,12 +210,12 @@ export const AnnouncementsPage: React.FC = () => {
       {/* Create Announcement Modal */}
       <Modal open={createOpen} onOpenChange={setCreateOpen} title="Publish Announcement">
         <div className="space-y-3">
-          <div><Label>Title</Label><Input value={title} onChange={(e) => setTitle(e.target.value)} /></div>
-          <div><Label>Content</Label><Textarea value={content} onChange={(e) => setContent(e.target.value)} /></div>
+          <div><Label htmlFor="announcementspage-title-1">Title</Label><Input id="announcementspage-title-1" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
+          <div><Label htmlFor="announcementspage-content-1">Content</Label><Textarea id="announcementspage-content-1" value={content} onChange={(e) => setContent(e.target.value)} /></div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>Priority</Label>
-              <Select value={newPriority} onChange={(e) => setNewPriority(e.target.value)}>
+              <Label htmlFor="announcementspage-priority-1">Priority</Label>
+              <Select id="announcementspage-priority-1" value={newPriority} onChange={(e) => setNewPriority(e.target.value)}>
                 <option value="LOW">LOW</option>
                 <option value="NORMAL">NORMAL</option>
                 <option value="HIGH">HIGH</option>
@@ -223,8 +223,8 @@ export const AnnouncementsPage: React.FC = () => {
               </Select>
             </div>
             <div>
-              <Label>Audience Scope</Label>
-              <Select value={scope} onChange={(e) => setScope(e.target.value)}>
+              <Label htmlFor="announcementspage-audience-scope-1">Audience Scope</Label>
+              <Select id="announcementspage-audience-scope-1" value={scope} onChange={(e) => setScope(e.target.value)}>
                 {user?.role === 'ADMIN' && <option value="CAMPUS">Campus-Wide</option>}
                 <option value="DEPARTMENT">Department</option>
                 <option value="SEMESTER">Semester</option>
@@ -235,8 +235,8 @@ export const AnnouncementsPage: React.FC = () => {
 
           {scope === 'DEPARTMENT' && (
             <div>
-              <Label>Target Department</Label>
-              <Select value={targetDepartmentId} onChange={(e) => setTargetDepartmentId(e.target.value)}>
+              <Label htmlFor="announcementspage-target-department-1">Target Department</Label>
+              <Select id="announcementspage-target-department-1" value={targetDepartmentId} onChange={(e) => setTargetDepartmentId(e.target.value)}>
                 <option value="">Select department</option>
                 {(meta?.departments ?? []).map((d) => <option key={d.id} value={d.id}>{d.code} — {d.name}</option>)}
               </Select>
@@ -245,8 +245,8 @@ export const AnnouncementsPage: React.FC = () => {
 
           {scope === 'SEMESTER' && (
             <div>
-              <Label>Target Semester</Label>
-              <Select value={targetSemesterId} onChange={(e) => setTargetSemesterId(e.target.value)}>
+              <Label htmlFor="announcementspage-target-semester-1">Target Semester</Label>
+              <Select id="announcementspage-target-semester-1" value={targetSemesterId} onChange={(e) => setTargetSemesterId(e.target.value)}>
                 <option value="">Select semester</option>
                 {(meta?.semesters ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </Select>
@@ -255,8 +255,8 @@ export const AnnouncementsPage: React.FC = () => {
 
           {scope === 'ROLE' && (
             <div>
-              <Label>Target Role</Label>
-              <Select value={targetRole} onChange={(e) => setTargetRole(e.target.value)}>
+              <Label htmlFor="announcementspage-target-role-1">Target Role</Label>
+              <Select id="announcementspage-target-role-1" value={targetRole} onChange={(e) => setTargetRole(e.target.value)}>
                 <option value="STUDENT">STUDENT</option>
                 <option value="FACULTY">FACULTY</option>
                 <option value="ADMIN">ADMIN</option>

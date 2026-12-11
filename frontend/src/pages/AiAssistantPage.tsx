@@ -1,4 +1,3 @@
-import { SubjectArt } from '@/components/SubjectArt';
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BookOpen, CalendarDays, MessageSquare, Send, Sparkles } from 'lucide-react';
@@ -80,12 +79,12 @@ export const AiAssistantPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="assistant-header flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <SubjectArt image="intelligence" />
+        <img src="/art/mocha-campus-ai.svg" alt="" width="360" height="180" />
         <div className="relative">
           <h1 className="page-heading flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-indigo-600" />CampusAI Assistant
+            <Sparkles className="h-5 w-5 shrink-0 mocha-hero-eyebrow" />CampusAI Assistant
           </h1>
-          <p className="mt-1 text-xs text-violet-100">
+          <p className="mt-1 text-xs mocha-hero-secondary">
             Access-controlled retrieval-augmented assistant grounded in official campus handbooks, notices, and events
           </p>
         </div>
@@ -96,7 +95,7 @@ export const AiAssistantPage: React.FC = () => {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         {/* Chat Interface */}
-        <Card className="flex flex-col h-[560px]">
+        <Card className="flex flex-col assistant-conversation min-h-[28rem] sm:h-[560px]">
           <div className="border-b px-4 py-3 flex items-center justify-between">
             <span className="text-xs font-semibold">Ask CampusAI</span>
             <Button
@@ -114,7 +113,7 @@ export const AiAssistantPage: React.FC = () => {
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
             {messages.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto space-y-4">
-                <div className="h-11 w-11 rounded-full bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center text-indigo-600">
+                <div className="h-11 w-11 rounded-full bg-accent flex items-center justify-center text-primary">
                   <Sparkles className="h-5 w-5" />
                 </div>
                 <div>
@@ -129,7 +128,7 @@ export const AiAssistantPage: React.FC = () => {
                       key={p}
                       type="button"
                       onClick={() => sendPrompt(p)}
-                      className="rounded-lg border px-3 py-2 text-left text-xs hover:border-indigo-400 hover:bg-muted/40 transition-colors"
+                      className="rounded-lg border px-3 py-2 text-left text-xs hover:border-primary hover:bg-muted/40 transition-colors"
                     >
                       {p}
                     </button>
@@ -142,7 +141,7 @@ export const AiAssistantPage: React.FC = () => {
                   <div
                     className={
                       m.role === 'user'
-                        ? 'max-w-[80%] rounded-xl bg-indigo-600 text-white px-4 py-2.5 text-xs'
+                        ? 'max-w-[80%] rounded-xl bg-primary text-primary-foreground px-4 py-2.5 text-xs'
                         : 'max-w-[90%] rounded-xl border bg-muted/40 px-4 py-3 text-xs space-y-2.5'
                     }
                   >
@@ -179,7 +178,7 @@ export const AiAssistantPage: React.FC = () => {
             className="border-t p-3 flex gap-2"
           >
             <Input
-              placeholder="Ask about attendance policy, grievance SLA, upcoming events..."
+              aria-label="Question for CampusAI" placeholder="Ask about attendance policy, grievance SLA, upcoming events..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
             />
@@ -192,12 +191,12 @@ export const AiAssistantPage: React.FC = () => {
         {/* Sidebar: Event Recommendations & History */}
         <div className="space-y-4">
           <Card>
-            <CardHeader><CardTitle className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-indigo-600" />Recommended Events</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-primary" />Recommended Events</CardTitle></CardHeader>
             <CardContent className="space-y-2.5">
               {(recsData?.recommendations ?? []).map((r) => (
                 <div key={r.event.id} className="rounded-lg border p-3 text-xs">
                   <p className="font-semibold">{r.event.title}</p>
-                  <p className="text-[11px] text-indigo-600 dark:text-indigo-400 mt-0.5">{r.reason}</p>
+                  <p className="text-[11px] text-primary mt-0.5">{r.reason}</p>
                   <p className="text-[11px] text-muted-foreground mt-0.5">{formatDateTime(r.event.startTime)}</p>
                 </div>
               ))}
@@ -205,7 +204,7 @@ export const AiAssistantPage: React.FC = () => {
           </Card>
 
           <Card>
-            <CardHeader><CardTitle className="flex items-center gap-2"><MessageSquare className="h-4 w-4 text-indigo-600" />Recent AI Sessions</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="flex items-center gap-2"><MessageSquare className="h-4 w-4 text-primary" />Recent AI Sessions</CardTitle></CardHeader>
             <CardContent className="space-y-1.5">
               {(historyData?.conversations ?? []).slice(0, 5).map((conv) => (
                 <button

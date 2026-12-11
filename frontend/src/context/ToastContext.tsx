@@ -46,7 +46,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             key={item.id}
             role="status"
             className={cn(
-              'pointer-events-auto flex items-start gap-3 rounded-lg border bg-card p-3.5 shadow-lg transition-all',
+              'pointer-events-auto flex items-start gap-3 rounded-[var(--radius)] border border-l-4 border-l-primary bg-card p-3.5 shadow-lg',
               item.variant === 'error' && 'border-red-300 dark:border-red-800',
               item.variant === 'success' && 'border-emerald-300 dark:border-emerald-800'
             )}
@@ -62,7 +62,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               type="button"
               onClick={() => dismiss(item.id)}
               aria-label="Dismiss notification"
-              className="text-muted-foreground hover:text-foreground rounded p-0.5"
+              className="grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <X className="h-4 w-4" />
             </button>

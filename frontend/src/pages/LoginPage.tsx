@@ -1,4 +1,3 @@
-import { SubjectArt } from '@/components/SubjectArt';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -62,16 +61,16 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <main className="mx-auto grid min-h-screen max-w-[1400px] items-center gap-8 px-4 py-8 sm:px-8 lg:grid-cols-2 lg:py-12">
-      <aside className="workspace-hero hidden min-h-[36rem] flex-col justify-center gap-5 p-12 lg:flex">
-        <p className="workspace-label text-violet-200">CampusConnect</p>
-        <p className="max-w-md text-5xl font-semibold leading-[1.06] tracking-[-0.06em]">Campus work, all in one place.</p>
-        <ul className="mt-4 space-y-4 text-sm text-violet-100">
+    <main className="auth-page mx-auto grid min-h-screen max-w-[1400px] items-center gap-8 px-4 py-8 sm:px-8 lg:grid-cols-2 lg:py-12">
+      <aside className="auth-hero hidden min-h-[36rem] flex-col justify-center gap-5 p-12 lg:flex">
+        <p className="workspace-label mocha-hero-eyebrow">CampusConnect</p>
+        <p className="auth-title max-w-md text-5xl font-semibold leading-[1.06] tracking-[-0.06em]">Campus work, all in one place.</p>
+        <ul className="mt-4 space-y-4 text-sm mocha-hero-secondary">
           <li className="flex items-center gap-3"><BookOpen size={18} /> Coursework and teaching</li>
           <li className="flex items-center gap-3"><CalendarDays size={18} /> Announcements and events</li>
           <li className="flex items-center gap-3"><ShieldCheck size={18} /> Campus operations and support</li>
         </ul>
-        <SubjectArt image="systems" className="mt-2 max-h-48 rounded-xl border border-blue-300/30" eager />
+        <img className="auth-art" src="/art/mocha-administration.svg" alt="" width="360" height="180" />
       </aside>
       <div className="mx-auto w-full max-w-md space-y-5">
         <div className="flex justify-end">
@@ -112,13 +111,13 @@ export const LoginPage: React.FC = () => {
                   {...register('email')}
                 />
               </div>
-              {errors.email && <p id="email-error" className="mt-1 text-xs text-red-600">{errors.email.message}</p>}
+              {errors.email && <p id="email-error" className="mt-1 text-xs text-red-700 dark:text-red-300">{errors.email.message}</p>}
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <Label htmlFor="password" className="mb-0">Password</Label>
-                <Link to="/forgot-password" className="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400">
+                <Link to="/forgot-password" className="text-xs font-medium text-primary hover:underline">
                   Forgot password?
                 </Link>
               </div>
@@ -138,12 +137,12 @@ export const LoginPage: React.FC = () => {
                   type="button"
                   onClick={() => setShowPassword((p) => !p)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-2 text-muted-foreground hover:text-foreground p-0.5"
+                  className="absolute right-1 top-1 grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
-              {errors.password && <p id="password-error" className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
+              {errors.password && <p id="password-error" className="mt-1 text-xs text-red-700 dark:text-red-300">{errors.password.message}</p>}
             </div>
 
             <Button type="submit" className="w-full" disabled={isSubmitting}>
@@ -153,7 +152,7 @@ export const LoginPage: React.FC = () => {
 
           <div className="mt-4 pt-4 border-t text-center text-xs text-muted-foreground">
             Have an invitation token?{' '}
-            <Link to="/activate-account" className="font-medium text-indigo-600 hover:underline dark:text-indigo-400">
+            <Link to="/activate-account" className="font-medium text-primary hover:underline">
               Activate account
             </Link>
           </div>
@@ -162,7 +161,7 @@ export const LoginPage: React.FC = () => {
         {showDemoAccounts && <Card className="p-4 bg-muted/40">
           <div className="flex items-center justify-between mb-2.5">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
-              <Sparkles className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+              <Sparkles className="h-3.5 w-3.5 text-primary" />
               Development / Demo Accounts (Fictional Data)
             </span>
             <Badge variant="neutral">Click to fill</Badge>
@@ -173,14 +172,14 @@ export const LoginPage: React.FC = () => {
                 key={acc.email}
                 type="button"
                 onClick={() => fillDemo(acc.email, acc.pass)}
-                className="w-full flex items-center justify-between rounded-lg border bg-card px-3 py-2 text-left text-xs hover:border-indigo-400 transition-colors"
+                className="w-full flex items-center justify-between rounded-lg border bg-card px-3 py-2 text-left text-xs hover:border-input hover:bg-accent transition-colors"
               >
                 <div>
                   <span className="font-semibold text-foreground">{acc.role}:</span>{' '}
                   <span className="text-muted-foreground">{acc.name}</span>
                   <div className="text-[11px] text-muted-foreground">{acc.email}</div>
                 </div>
-                <span className="text-[11px] font-medium text-indigo-600 dark:text-indigo-400">Use</span>
+                <span className="text-[11px] font-medium text-primary">Use</span>
               </button>
             ))}
           </div>

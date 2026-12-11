@@ -180,7 +180,7 @@ export const MessagesPage: React.FC = () => {
         </Button>
       </div>
 
-      <Card className="grid grid-rows-[auto_minmax(24rem,1fr)] overflow-hidden md:h-[calc(100vh-220px)] md:min-h-[480px] md:grid-cols-[minmax(13rem,16rem)_minmax(0,1fr)] md:grid-rows-1">
+      <Card className="chat-workspace grid grid-rows-[auto_minmax(24rem,1fr)] overflow-hidden md:h-[calc(100vh-220px)] md:min-h-[480px] md:grid-cols-[minmax(13rem,16rem)_minmax(0,1fr)] md:grid-rows-1">
         {/* Conversation List */}
         <div className="flex max-h-48 min-w-0 flex-col overflow-y-auto border-b bg-muted/20 md:max-h-none md:border-b-0 md:border-r">
           <div className="p-3 border-b text-xs font-semibold text-muted-foreground">Channels & Direct Messages</div>
@@ -205,7 +205,7 @@ export const MessagesPage: React.FC = () => {
                   <div className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-1.5 text-xs font-semibold truncate">
                       {conv.type === 'DIRECT' ? (
-                        <span className={`h-2 w-2 rounded-full ${otherOnline ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+                        <span aria-label={otherOnline ? "Online" : "Offline"} role="img" className={`size-2 shrink-0 rounded-full ${otherOnline ? 'bg-emerald-500' : 'bg-input'}`} />
                       ) : conv.type === 'GROUP' ? (
                         <Users className="h-3.5 w-3.5 text-primary shrink-0" />
                       ) : (
@@ -257,10 +257,10 @@ export const MessagesPage: React.FC = () => {
                       <div
                         className={cn(
                           'rounded-xl px-3.5 py-2 text-xs leading-relaxed',
-                          isMine ? 'bg-indigo-600 text-white' : 'border bg-muted/50 text-foreground'
+                          isMine ? 'bg-primary text-primary-foreground' : 'border bg-muted/50 text-foreground'
                         )}
                       >
-                        <p className="whitespace-pre-wrap">{m.content}</p>
+                        <p className="whitespace-pre-wrap break-words">{m.content}</p>
                         {m.attachmentUrl && (
                           <button
                             type="button"
@@ -284,13 +284,14 @@ export const MessagesPage: React.FC = () => {
                   if (!draft.trim() && !attachment) return;
                   sendMutation.mutate();
                 }}
-                className="border-t p-3 flex items-center gap-2"
+                className="chat-composer"
               >
-                <label className="cursor-pointer rounded-lg border p-2 hover:bg-muted" title="Attach file">
+                <label className="cursor-pointer rounded-lg border p-2 hover:bg-muted focus-within:ring-2 focus-within:ring-ring" title="Attach file">
                   <Paperclip className="h-4 w-4 text-muted-foreground" />
-                  <input type="file" className="hidden" onChange={(e) => setAttachment(e.target.files?.[0] || null)} />
+                  <input type="file" aria-label="Attach file" className="sr-only" onChange={(e) => setAttachment(e.target.files?.[0] || null)} />
                 </label>
                 <Input
+                  aria-label="Message"
                   placeholder={attachment ? `Attached: ${attachment.name} — add message...` : 'Write a message...'}
                   value={draft}
                   onChange={(e) => handleDraftChange(e.target.value)}
@@ -308,14 +309,14 @@ export const MessagesPage: React.FC = () => {
       <Modal open={newConvOpen} onOpenChange={setNewConvOpen} title="Start Conversation">
         <div className="space-y-3">
           <div>
-            <Label>Conversation Type</Label>
-            <Select value={convType} onChange={(e) => { setConvType(e.target.value as 'DIRECT' | 'GROUP'); setSelectedMembers([]); }}>
+            <Label htmlFor="messagespage-conversation-type-1">Conversation Type</Label>
+            <Select id="messagespage-conversation-type-1" value={convType} onChange={(e) => { setConvType(e.target.value as 'DIRECT' | 'GROUP'); setSelectedMembers([]); }}>
               <option value="DIRECT">Direct Message</option>
               <option value="GROUP">Group Discussion</option>
             </Select>
           </div>
           {convType === 'GROUP' && (
-            <div><Label>Group Name</Label><Input value={groupName} onChange={(e) => setGroupName(e.target.value)} placeholder="e.g. Distributed Systems Study Group" /></div>
+            <div><Label htmlFor="messagespage-group-name-1">Group Name</Label><Input id="messagespage-group-name-1" value={groupName} onChange={(e) => setGroupName(e.target.value)} placeholder="e.g. Distributed Systems Study Group" /></div>
           )}
           <div>
             <Label>Select Participants</Label>

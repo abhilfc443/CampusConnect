@@ -34,16 +34,16 @@ export const ActivateAccountPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center bg-background px-4 py-10">
+    <div className="auth-page min-h-screen flex flex-col justify-center px-4 py-10">
       <div className="mx-auto w-full max-w-md space-y-5">
-        <div className="flex flex-col items-center text-center">
+        <div className="auth-recovery-heading flex flex-col items-center text-center">
           <Link to="/" className="mb-3"><Logo /></Link>
           <h1 className="page-heading">Activate Invited Account</h1>
           <p className="text-xs text-muted-foreground mt-1">Enter your invitation token and set a strong password.</p>
         </div>
         <Card className="p-6">
           <form onSubmit={handleSubmit} className="space-y-4">
-            {error && <p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
+            {error && <p role="alert" className="form-error">{error}</p>}
             <div>
               <Label htmlFor="invite-token">Invitation Token</Label>
               <Input id="invite-token" value={token} onChange={(e) => setToken(e.target.value)} required />
@@ -61,7 +61,7 @@ export const ActivateAccountPage: React.FC = () => {
             </Button>
           </form>
           <div className="mt-4 text-center text-xs">
-            <Link to="/login" className="text-indigo-600 hover:underline">Back to Sign In</Link>
+            <Link to="/login" className="text-primary hover:underline">Back to Sign In</Link>
           </div>
         </Card>
       </div>
@@ -94,9 +94,9 @@ export const ForgotPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center bg-background px-4 py-10">
+    <div className="auth-page min-h-screen flex flex-col justify-center px-4 py-10">
       <div className="mx-auto w-full max-w-md space-y-5">
-        <div className="flex flex-col items-center text-center">
+        <div className="auth-recovery-heading flex flex-col items-center text-center">
           <Link to="/" className="mb-3"><Logo /></Link>
           <h1 className="page-heading">Reset Password</h1>
           <p className="text-xs text-muted-foreground mt-1">Use your campus email to request help accessing your account.</p>
@@ -121,7 +121,7 @@ export const ForgotPasswordPage: React.FC = () => {
                   <code className="block break-all rounded bg-card p-2 border">{result.devResetToken}</code>
                   <Link
                     to={`/reset-password?token=${result.devResetToken}`}
-                    className="inline-block font-medium text-indigo-600 hover:underline"
+                    className="inline-block font-medium text-primary hover:underline"
                   >
                     Continue to Reset Password →
                   </Link>
@@ -130,7 +130,7 @@ export const ForgotPasswordPage: React.FC = () => {
             </div>
           )}
           <div className="text-center text-xs">
-            <Link to="/login" className="text-indigo-600 hover:underline">Back to Sign In</Link>
+            <Link to="/login" className="text-primary hover:underline">Back to Sign In</Link>
           </div>
         </Card>
       </div>
@@ -166,15 +166,15 @@ export const ResetPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center bg-background px-4 py-10">
+    <div className="auth-page min-h-screen flex flex-col justify-center px-4 py-10">
       <div className="mx-auto w-full max-w-md space-y-5">
-        <div className="flex flex-col items-center text-center">
+        <div className="auth-recovery-heading flex flex-col items-center text-center">
           <Link to="/" className="mb-3"><Logo /></Link>
           <h1 className="page-heading">Set New Password</h1>
         </div>
         <Card className="p-6">
           <form onSubmit={handleSubmit} className="space-y-4">
-            {error && <p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
+            {error && <p role="alert" className="form-error">{error}</p>}
             <div>
               <Label htmlFor="token">Reset Token</Label>
               <Input id="token" value={token} onChange={(e) => setToken(e.target.value)} required />

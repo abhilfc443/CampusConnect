@@ -93,9 +93,9 @@ export const ProfilePage: React.FC = () => {
         <p className="text-xs text-muted-foreground mt-1">Update your personal details and review your account sessions.</p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader><CardTitle className="flex items-center gap-2"><UserCheck className="h-4 w-4 text-indigo-600" />Profile Details</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="flex items-center gap-2"><UserCheck className="h-4 w-4 text-primary" />Profile Details</CardTitle></CardHeader>
           <CardContent className="space-y-3">
             <div className="flex items-center gap-3 rounded-xl border bg-muted/40 p-3">
               <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent font-bold text-accent-foreground">{user?.fullName.slice(0, 1)}</span>
@@ -119,12 +119,12 @@ export const ProfilePage: React.FC = () => {
           </CardContent>
         </Card>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <Card>
-            <CardHeader><CardTitle className="flex items-center gap-2"><KeyRound className="h-4 w-4 text-indigo-600" />Change Password</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="flex items-center gap-2"><KeyRound className="h-4 w-4 text-primary" />Change Password</CardTitle></CardHeader>
             <CardContent className="space-y-3">
-              <div><Label>Current Password</Label><Input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} /></div>
-              <div><Label>New Password (8+ chars, upper, lower, number)</Label><Input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} /></div>
+              <div><Label htmlFor="profilepage-current-password-1">Current Password</Label><Input id="profilepage-current-password-1" type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} /></div>
+              <div><Label htmlFor="profilepage-new-password-8-chars-upper-lower-number-1">New Password (8+ chars, upper, lower, number)</Label><Input id="profilepage-new-password-8-chars-upper-lower-number-1" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} /></div>
               <Button variant="outline" onClick={() => changePasswordMutation.mutate()} disabled={changePasswordMutation.isPending}>
                 Update Password
               </Button>
@@ -132,25 +132,29 @@ export const ProfilePage: React.FC = () => {
           </Card>
 
           <Card>
-            <CardHeader><CardTitle className="flex items-center gap-2"><Laptop className="h-4 w-4 text-indigo-600" />Active Sessions</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="flex items-center gap-2"><Laptop className="h-4 w-4 text-primary" />Active Sessions</CardTitle></CardHeader>
             <CardContent className="space-y-2.5">
               {sessionsPending && <p role="status" className="text-sm text-muted-foreground">Loading account sessions…</p>}
-          {sessionsFailed && <LoadError title="Could not load account sessions." retry={retrySessions} />}
-          {(sessionsData?.sessions ?? []).map((s) => (
-                <div key={s.id} className="flex items-center justify-between rounded-lg border p-2.5 text-xs">
-                  <div className="min-w-0">
-                    <p className="font-medium truncate">{s.userAgent || 'Web Browser Session'}</p>
-                    <p className="text-[11px] text-muted-foreground">Started {formatDateTime(s.createdAt)}</p>
-                  </div>
-                  <Button size="sm" variant="ghost" onClick={() => revokeSessionMutation.mutate(s.id)}>Revoke</Button>
+              {sessionsFailed && <LoadError title="Could not load account sessions." retry={retrySessions} />}
+              {Boolean(sessionsData?.sessions.length) && (
+                <div className="max-h-72 space-y-2 overflow-auto p-1" role="region" aria-label="Active session list" tabIndex={0}>
+                  {sessionsData?.sessions.map((s) => (
+                    <div key={s.id} className="flex items-center justify-between gap-2 rounded-lg border p-2.5 text-xs">
+                      <div className="min-w-0">
+                        <p className="truncate font-medium">{s.userAgent || 'Web Browser Session'}</p>
+                        <p className="text-[11px] text-muted-foreground">Started {formatDateTime(s.createdAt)}</p>
+                      </div>
+                      <Button size="sm" variant="ghost" onClick={() => revokeSessionMutation.mutate(s.id)}>Revoke</Button>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              )}
             </CardContent>
           </Card>
 
           <Card className="border-red-200 dark:border-red-900">
-            <CardHeader><CardTitle className="flex items-center gap-2 text-red-600"><ShieldAlert className="h-4 w-4" />Account Status</CardTitle></CardHeader>
-            <CardContent className="flex items-center justify-between text-xs">
+            <CardHeader><CardTitle className="flex items-center gap-2 text-red-700 dark:text-red-300"><ShieldAlert className="h-4 w-4" />Account Status</CardTitle></CardHeader>
+            <CardContent className="flex flex-wrap items-center justify-between gap-3 text-xs">
               <div>
                 <p className="font-medium">Current Status: <Badge variant="success">{user?.status}</Badge></p>
                 <p className="text-muted-foreground mt-1">Deactivating revokes all sessions until reactivated by an Admin.</p>

@@ -344,7 +344,7 @@ export const AcademicsPage: React.FC = () => {
       {tab === 'courses' && !coursesFailed && (
         <div className="grid gap-4 md:grid-cols-2">
           {courses.map((c) => (
-            <Card key={c.id} className="module-art">
+            <Card key={c.id} className={`module-art course-module-art data-${subjectVisual(c.name).tone}`}>
               <SubjectArt image={subjectVisual(c.name).image} />
               <CardHeader>
                 <div className="flex items-center justify-between">
@@ -368,7 +368,7 @@ export const AcademicsPage: React.FC = () => {
       {tab === 'timetable' && timetableFailed && <LoadError title="Could not load timetable." retry={retryTimetable} />}
       {tab === 'timetable' && !timetableFailed && (
         <Card>
-          <CardHeader><CardTitle className="flex items-center gap-2"><Calendar className="h-4 w-4 text-indigo-600" />Weekly Timetable</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="flex items-center gap-2"><Calendar className="h-4 w-4 text-primary" />Weekly Timetable</CardTitle></CardHeader>
           <CardContent className="divide-y">
             {(timetableData?.slots ?? []).map((s) => (
               <div key={s.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
@@ -416,7 +416,7 @@ export const AcademicsPage: React.FC = () => {
                       )}
                     </div>
                     <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
-                      <div className="h-full bg-indigo-600 rounded-full" style={{ width: `${sub.percentage ?? 0}%` }} />
+                      <div className="h-full bg-primary rounded-full" style={{ width: `${sub.percentage ?? 0}%` }} />
                     </div>
                   </Card>
                 ))}
@@ -593,6 +593,7 @@ export const AcademicsPage: React.FC = () => {
                 <span><strong>{s.rollNumber}</strong> · {s.fullName}</span>
                 <Select
                   className="w-32 h-8 text-xs"
+                  aria-label={`Attendance for ${s.fullName}`}
                   value={attStatuses[s.studentProfileId] || 'PRESENT'}
                   onChange={(e) =>
                     setAttStatuses((prev) => ({
@@ -622,16 +623,16 @@ export const AcademicsPage: React.FC = () => {
       <Modal open={assignModalOpen} onOpenChange={setAssignModalOpen} title="Publish Assignment">
         <div className="space-y-3">
           <div>
-            <Label>Course</Label>
-            <Select value={assignCourse} onChange={(e) => setAssignCourse(e.target.value)}>
+            <Label htmlFor="academicspage-course-1">Course</Label>
+            <Select id="academicspage-course-1" value={assignCourse} onChange={(e) => setAssignCourse(e.target.value)}>
               {courses.map((c) => <option key={c.id} value={c.id}>{c.code} — {c.name}</option>)}
             </Select>
           </div>
-          <div><Label>Title</Label><Input value={assignTitle} onChange={(e) => setAssignTitle(e.target.value)} /></div>
-          <div><Label>Description</Label><Textarea value={assignDesc} onChange={(e) => setAssignDesc(e.target.value)} /></div>
+          <div><Label htmlFor="academicspage-title-1">Title</Label><Input id="academicspage-title-1" value={assignTitle} onChange={(e) => setAssignTitle(e.target.value)} /></div>
+          <div><Label htmlFor="academicspage-description-1">Description</Label><Textarea id="academicspage-description-1" value={assignDesc} onChange={(e) => setAssignDesc(e.target.value)} /></div>
           <div className="grid grid-cols-2 gap-3">
-            <div><Label>Due Date</Label><Input type="datetime-local" value={assignDue} onChange={(e) => setAssignDue(e.target.value)} /></div>
-            <div><Label>Max Marks</Label><Input type="number" value={assignMax} onChange={(e) => setAssignMax(e.target.value)} /></div>
+            <div><Label htmlFor="academicspage-due-date-1">Due Date</Label><Input id="academicspage-due-date-1" type="datetime-local" value={assignDue} onChange={(e) => setAssignDue(e.target.value)} /></div>
+            <div><Label htmlFor="academicspage-max-marks-1">Max Marks</Label><Input id="academicspage-max-marks-1" type="number" value={assignMax} onChange={(e) => setAssignMax(e.target.value)} /></div>
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setAssignModalOpen(false)}>Cancel</Button>
@@ -643,8 +644,8 @@ export const AcademicsPage: React.FC = () => {
       {/* Student Submit Assignment Modal */}
       <Modal open={Boolean(submitModalId)} onOpenChange={(o) => !o && setSubmitModalId(null)} title="Submit Assignment">
         <div className="space-y-3">
-          <div><Label>Submission Notes / Links</Label><Textarea value={submitText} onChange={(e) => setSubmitText(e.target.value)} placeholder="Describe your solution or repository notes..." /></div>
-          <div><Label>Attachment (optional)</Label><Input type="file" onChange={(e) => setSubmitFile(e.target.files?.[0] || null)} /></div>
+          <div><Label htmlFor="academicspage-submission-notes-links-1">Submission Notes / Links</Label><Textarea id="academicspage-submission-notes-links-1" value={submitText} onChange={(e) => setSubmitText(e.target.value)} placeholder="Describe your solution or repository notes..." /></div>
+          <div><Label htmlFor="academicspage-attachment-optional-1">Attachment (optional)</Label><Input id="academicspage-attachment-optional-1" type="file" onChange={(e) => setSubmitFile(e.target.files?.[0] || null)} /></div>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setSubmitModalId(null)}>Cancel</Button>
             <Button onClick={() => submitAssignMutation.mutate()} disabled={submitAssignMutation.isPending}>Submit</Button>
@@ -655,8 +656,8 @@ export const AcademicsPage: React.FC = () => {
       {/* Grade Modal */}
       <Modal open={Boolean(gradeTarget)} onOpenChange={(o) => !o && setGradeTarget(null)} title={`Grade Submission · ${gradeTarget?.studentName}`}>
         <div className="space-y-3">
-          <div><Label>Marks (Max {gradeTarget?.maxMarks})</Label><Input type="number" value={gradeMarks} onChange={(e) => setGradeMarks(e.target.value)} /></div>
-          <div><Label>Feedback</Label><Textarea value={gradeFeedback} onChange={(e) => setGradeFeedback(e.target.value)} /></div>
+          <div><Label htmlFor="grade-marks">Marks (Max {gradeTarget?.maxMarks})</Label><Input id="grade-marks" type="number" value={gradeMarks} onChange={(e) => setGradeMarks(e.target.value)} /></div>
+          <div><Label htmlFor="academicspage-feedback-1">Feedback</Label><Textarea id="academicspage-feedback-1" value={gradeFeedback} onChange={(e) => setGradeFeedback(e.target.value)} /></div>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setGradeTarget(null)}>Cancel</Button>
             <Button onClick={() => gradeMutation.mutate()} disabled={gradeMutation.isPending}>Save Grade</Button>
@@ -668,14 +669,14 @@ export const AcademicsPage: React.FC = () => {
       <Modal open={resModalOpen} onOpenChange={setResModalOpen} title="Upload Academic Resource">
         <div className="space-y-3">
           <div>
-            <Label>Course</Label>
-            <Select value={resCourseId} onChange={(e) => setResCourseId(e.target.value)}>
+            <Label htmlFor="academicspage-course-2">Course</Label>
+            <Select id="academicspage-course-2" value={resCourseId} onChange={(e) => setResCourseId(e.target.value)}>
               {courses.map((c) => <option key={c.id} value={c.id}>{c.code} — {c.name}</option>)}
             </Select>
           </div>
-          <div><Label>Resource Title</Label><Input value={resTitle} onChange={(e) => setResTitle(e.target.value)} /></div>
-          <div><Label>Category</Label><Input value={resCategory} onChange={(e) => setResCategory(e.target.value)} /></div>
-          <div><Label>File</Label><Input type="file" onChange={(e) => setResFile(e.target.files?.[0] || null)} /></div>
+          <div><Label htmlFor="academicspage-resource-title-1">Resource Title</Label><Input id="academicspage-resource-title-1" value={resTitle} onChange={(e) => setResTitle(e.target.value)} /></div>
+          <div><Label htmlFor="academicspage-category-1">Category</Label><Input id="academicspage-category-1" value={resCategory} onChange={(e) => setResCategory(e.target.value)} /></div>
+          <div><Label htmlFor="academicspage-file-1">File</Label><Input id="academicspage-file-1" type="file" onChange={(e) => setResFile(e.target.files?.[0] || null)} /></div>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setResModalOpen(false)}>Cancel</Button>
             <Button onClick={() => uploadResourceMutation.mutate()} disabled={uploadResourceMutation.isPending}>Upload</Button>

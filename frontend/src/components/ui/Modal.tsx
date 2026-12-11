@@ -22,20 +22,21 @@ export const Modal: React.FC<ModalProps> = ({
 }) => (
   <Dialog.Root open={open} onOpenChange={onOpenChange}>
     <Dialog.Portal>
-      <Dialog.Overlay className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[1px]" />
+      <Dialog.Overlay className="fixed inset-0 z-50 bg-black/[.55]" />
       <Dialog.Content
-        className={`fixed left-1/2 top-1/2 z-50 w-[94vw] ${maxWidth} -translate-x-1/2 -translate-y-1/2 rounded-xl border bg-card p-6 shadow-xl max-h-[90vh] overflow-y-auto`}
+        {...(!description ? { 'aria-describedby': undefined } : {})}
+        className={`mocha-modal fixed left-1/2 top-1/2 z-50 w-[94vw] ${maxWidth} -translate-x-1/2 -translate-y-1/2 border bg-card p-4 sm:p-6 shadow-xl max-h-[90dvh] overflow-y-auto`}
       >
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
-            <Dialog.Title className="text-base font-semibold text-foreground">{title}</Dialog.Title>
+            <Dialog.Title className="mocha-modal-title text-lg font-semibold text-foreground">{title}</Dialog.Title>
             {description && <Dialog.Description className="text-xs text-muted-foreground mt-1">{description}</Dialog.Description>}
           </div>
           <Dialog.Close asChild>
             <button
               type="button"
               aria-label="Close dialog"
-              className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <X className="h-4 w-4" />
             </button>
