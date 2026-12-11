@@ -102,10 +102,10 @@ type SubjectAttendance = {
 };
 
 const attendanceStatuses = [
-  { code: 'PRESENT', label: 'Present', color: 'var(--chart-coral)' },
+  { code: 'PRESENT', label: 'Present', color: 'var(--chart-success)' },
   { code: 'LATE', label: 'Late', color: 'var(--data-amber)' },
-  { code: 'EXCUSED', label: 'Excused', color: 'var(--chart-sky)' },
-  { code: 'ABSENT', label: 'Absent', color: 'var(--data-pink)' },
+  { code: 'EXCUSED', label: 'Excused', color: 'var(--chart-blue)' },
+  { code: 'ABSENT', label: 'Absent', color: 'var(--chart-error)' },
 ] as const;
 
 function AttendanceRing({ percentage, subjects }: { percentage: number | null; subjects: SubjectAttendance[] }) {
@@ -124,7 +124,7 @@ function AttendanceRing({ percentage, subjects }: { percentage: number | null; s
             <defs>
               <linearGradient id={gradientId} x1="0" y1="1" x2="1" y2="0" gradientUnits="objectBoundingBox">
                 <stop stopColor="var(--chart-primary)" />
-                <stop offset=".85" stopColor="var(--chart-pink)" />
+                <stop offset=".85" stopColor="var(--chart-violet)" />
               </linearGradient>
             </defs>
             <circle cx="70" cy="70" r="58" fill="none" className="ring-track" strokeWidth="11" />
@@ -170,7 +170,7 @@ function AttendanceTrend({ subjects }: { subjects: SubjectAttendance[] }) {
       <defs>
         <linearGradient id={gradientId} x2="0" y2="1" gradientUnits="objectBoundingBox">
           <stop stopColor="var(--chart-primary)" stopOpacity=".44" />
-          <stop offset="1" stopColor="var(--chart-pink)" stopOpacity="0" />
+          <stop offset="1" stopColor="var(--chart-violet)" stopOpacity="0" />
         </linearGradient>
       </defs>
       {[0, 50, 100].map((percent) => <line key={percent} x1="46" x2="554" y1={130 - percent * 1.1} y2={130 - percent * 1.1} className="trend-grid" />)}
@@ -231,7 +231,7 @@ function DashboardInsights({ admin = false }: { admin?: boolean }) {
           <PanelStatus query={query} empty={!sessions.length} message="No attendance recorded in this period." />
           {sessions.length > 0 && <div className="attendance-columns">
             {sessions.map((session, index) => (
-              <div key={session.date + session.course + index} className={'attendance-column data-' + ['blue', 'violet', 'mint'][index % 3]}>
+              <div key={session.date + session.course + index} className={'attendance-column data-' + ['blue', 'violet', 'cyan'][index % 3]}>
                 <span className="text-[11px] font-extrabold tabular-nums">{session.attendancePct}%</span>
                 <div className="attendance-column-track" role="img" aria-label={session.course + ' on ' + session.date + ': ' + session.attendancePct + '% attendance'}>
                   <span style={{ height: session.attendancePct + '%' }} />
@@ -385,11 +385,11 @@ const StudentDashboard: React.FC = () => {
   return (
     <div className="dashboard-v2 student-dashboard space-y-6">
       <header className="student-welcome">
-        <img src="/art/ember-campus.svg" alt="" className="student-welcome-art" width="420" height="236" />
+        <img src="/art/ocean-campus.svg" alt="" className="student-welcome-art" width="420" height="236" />
         <div className="student-welcome-content">
           <p className="workspace-label">Student workspace</p>
           <h1 className="page-heading mt-2">Welcome, {user?.fullName}</h1>
-          <p className="mt-2 text-sm text-primary-foreground">
+          <p className="mt-2 text-sm">
             {[user?.studentProfile?.department.name, user?.studentProfile?.semester.name].filter(Boolean).join(' · ')}
           </p>
           <div className="hero-class">
@@ -405,7 +405,7 @@ const StudentDashboard: React.FC = () => {
 
       {/* KPI Strip */}
       <div className="grid gap-4 min-[360px]:grid-cols-2 min-[720px]:grid-cols-4">
-        <Card className="metric-tile data-mint">
+        <Card className="metric-tile data-cyan">
           <CardContent className="p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
               <span>Overall Attendance</span>

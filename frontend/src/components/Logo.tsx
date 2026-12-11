@@ -32,7 +32,7 @@ export const Logo: React.FC<LogoProps> = ({ className, showWordmark = true, comp
           strokeWidth="2"
           strokeLinecap="round"
         />
-        <circle cx="26.5" cy="24.5" r="2.5" className="fill-orange-100" />
+        <circle cx="26.5" cy="24.5" r="2.5" className="fill-sky-100" />
         <path d="M26.5 12.5V22" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
       </svg>
       {showWordmark && (
