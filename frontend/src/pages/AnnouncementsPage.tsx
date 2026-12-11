@@ -149,7 +149,7 @@ export const AnnouncementsPage: React.FC = () => {
       ) : (
         <div className="space-y-4">
           {announcements.map((a) => (
-            <Card key={a.id} className="p-5 space-y-3">
+            <Card key={a.id} data-priority={a.priority} className="notice-panel p-5 space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   {a.isPinned && (
@@ -187,7 +187,7 @@ export const AnnouncementsPage: React.FC = () => {
               </div>
 
               <div>
-                <h2 className="text-base font-semibold">{a.title}</h2>
+                <h2 className="text-lg font-extrabold">{a.title}</h2>
                 <p className="mt-1.5 text-sm text-muted-foreground whitespace-pre-line">{a.content}</p>
               </div>
 

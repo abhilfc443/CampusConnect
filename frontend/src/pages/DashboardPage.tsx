@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { eventVisual, SubjectArt, subjectVisual } from '@/components/SubjectArt';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -58,19 +59,65 @@ function Progress({ value, max, label }: { value: number; max: number; label: st
   return <progress className="workspace-progress" aria-label={label} value={value} max={max} />;
 }
 
-function AttendanceRing({ percentage }: { percentage: number | null }) {
-  if (percentage === null) return null;
+type SubjectAttendance = {
+  courseCode: string;
+  courseName: string;
+  percentage: number | null;
+  records: Array<{ status: 'PRESENT' | 'LATE' | 'EXCUSED' | 'ABSENT' }>;
+};
+
+const attendanceStatuses = [
+  { code: 'PRESENT', label: 'Present', color: 'var(--data-blue)' },
+  { code: 'LATE', label: 'Late', color: 'var(--data-amber)' },
+  { code: 'EXCUSED', label: 'Excused', color: 'var(--data-mint)' },
+  { code: 'ABSENT', label: 'Absent', color: 'var(--data-pink)' },
+] as const;
+
+function AttendanceRing({ percentage, subjects }: { percentage: number | null; subjects: SubjectAttendance[] }) {
+  const records = subjects.flatMap((subject) => subject.records);
+  if (percentage === null || !records.length) return null;
+  const segments = attendanceStatuses.map((entry) => ({
+    ...entry,
+    count: records.filter((record) => record.status === entry.code).length,
+  }));
+  let offset = 0;
+  const stops = segments.filter(({ count }) => count).map(({ color, count }) => {
+    const start = offset;
+    offset += count / records.length * 100;
+    return color + ' ' + start + '% ' + offset + '%';
+  });
   return (
-    <div className="mb-5 flex items-center gap-4 rounded-xl border bg-muted/35 p-3" aria-label={'Overall attendance ' + percentage + '%'} role="img">
-      <div className="grid h-[4.5rem] w-[4.5rem] shrink-0 place-items-center rounded-full"
-        style={{ background: 'conic-gradient(var(--chart-primary) ' + percentage + '%, hsl(var(--muted)) 0)' }}>
-        <div className="grid h-14 w-14 place-items-center rounded-full bg-card text-sm font-bold tabular-nums">{percentage}%</div>
+    <>
+      <figure className="attendance-dial" aria-label={'Overall attendance ' + percentage + '% across ' + records.length + ' records'}>
+        <div className="attendance-wheel" style={{ backgroundImage: 'conic-gradient(from -90deg, ' + stops.join(', ') + ')' }} aria-hidden="true">
+          <div><strong>{percentage}%</strong><span>Attendance</span></div>
+        </div>
+      </figure>
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+        {segments.map(({ code, label, color, count }) => (
+          <div key={code} className="flex items-center gap-2">
+            <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+            <dt className="text-muted-foreground">{label}</dt><dd className="ml-auto font-bold tabular-nums">{count}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  );
+}
+
+function CourseTile({ name, code, children }: { name: string; code: string; children: React.ReactNode }) {
+  const { image, tone } = subjectVisual(name);
+  return (
+    <article className={'course-tile data-' + tone}>
+      <div className="course-cover">
+        <SubjectArt image={image} eager />
+        <span>{code}</span>
       </div>
-      <div className="min-w-0">
-        <p className="text-sm font-semibold">Across recorded classes</p>
-        <p className="mt-1 text-xs text-muted-foreground">Present, late, and excused sessions count toward this rate.</p>
+      <div className="course-body">
+        <h3 title={name}>{name}</h3>
+        {children}
       </div>
-    </div>
+    </article>
   );
 }
 
@@ -82,6 +129,7 @@ function DashboardInsights({ admin = false }: { admin?: boolean }) {
       departmentStats: Array<{ code: string; name: string; students: number; faculty: number }>;
       assignmentSubmissionRates: Array<{ assignment: string; submitted: number; enrolled: number; ratePct: number | null }>;
       complaintSummary: { open: number; resolved: number; avgResolutionHours: number | null };
+      eventRegistrationTrends: Array<{ title: string; capacity: number; confirmed: number; waitlisted: number }>;
       engagement: { messagesSent: number; announcementsRead: number; eventCheckIns: number };
     }>('/analytics/overview?days=30')).data,
   });
@@ -93,13 +141,18 @@ function DashboardInsights({ admin = false }: { admin?: boolean }) {
         <CardHeader><CardTitle>Recent Attendance</CardTitle><p className="text-xs text-muted-foreground">Recorded sessions in the last 30 days</p></CardHeader>
         <CardContent className="space-y-3">
           <PanelStatus query={query} empty={!sessions.length} message="No attendance recorded in this period." />
-          {sessions.map((session, index) => (
-            <div key={session.date + session.course + index} className="grid grid-cols-[minmax(6rem,1fr)_2fr_auto] items-center gap-3 text-xs">
-              <span><strong>{session.course}</strong><span className="ml-1 text-muted-foreground">{session.date.slice(5)}</span></span>
-              <Progress label={session.course + ' attendance on ' + session.date} value={session.attendancePct} max={100} />
-              <span className="tabular-nums">{session.attendancePct}%</span>
-            </div>
-          ))}
+          {sessions.length > 0 && <div className="attendance-columns">
+            {sessions.map((session, index) => (
+              <div key={session.date + session.course + index} className={'attendance-column data-' + ['blue', 'violet', 'mint'][index % 3]}>
+                <span className="text-[11px] font-extrabold tabular-nums">{session.attendancePct}%</span>
+                <div className="attendance-column-track" role="img" aria-label={session.course + ' on ' + session.date + ': ' + session.attendancePct + '% attendance'}>
+                  <span style={{ height: session.attendancePct + '%' }} />
+                </div>
+                <strong className="truncate text-[10px]">{session.course}</strong>
+                <span className="text-[10px] text-muted-foreground">{session.date.slice(5)}</span>
+              </div>
+            ))}
+          </div>}
         </CardContent>
       </Card>
       <Card>
@@ -127,9 +180,26 @@ function DashboardInsights({ admin = false }: { admin?: boolean }) {
             ['Announcement reads', data.engagement.announcementsRead],
             ['Messages sent', data.engagement.messagesSent],
             ['Average ticket resolution', data.complaintSummary.avgResolutionHours === null ? '—' : data.complaintSummary.avgResolutionHours + ' hr'],
-          ].map(([label, value]) => <div key={label} className="rounded-xl bg-muted p-4"><p className="text-xl font-semibold tabular-nums">{value}</p><p className="mt-1 text-xs text-muted-foreground">{label}</p></div>)}
+          ].map(([label, value]) => <div key={label} className="engagement-stat rounded-xl bg-muted p-4"><p className="text-xl font-extrabold tabular-nums">{value}</p><p className="mt-1 text-xs text-muted-foreground">{label}</p></div>)}
         </CardContent>
       </Card>}
+      {admin && data && data.eventRegistrationTrends.length > 0 && (
+        <Card className="lg:col-span-2">
+          <CardHeader className="flex-row justify-between gap-2">
+            <CardTitle>Event Participation</CardTitle>
+            <Link to="/analytics" className="shrink-0 text-xs font-bold text-primary hover:underline">Full report</Link>
+          </CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-2">
+            {data.eventRegistrationTrends.slice(0, 4).map((event, index) => (
+              <div key={event.title + index} className="event-utilization space-y-2 rounded-xl bg-muted/60 p-3">
+                <p className="text-sm font-bold">{event.title}</p>
+                <Progress value={event.confirmed} max={event.capacity} label={event.title + ' confirmed registrations'} />
+                <p className="text-xs text-muted-foreground">{event.confirmed} / {event.capacity} confirmed · {event.waitlisted} waitlisted</p>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
@@ -167,7 +237,7 @@ const StudentDashboard: React.FC = () => {
 
   const attendanceQuery = useQuery({
     queryKey: ['academics-attendance', 'dashboard'],
-    queryFn: async () => (await apiRequest<{ overallPercentage: number | null; subjects: Array<{ courseCode: string; courseName: string; percentage: number | null }> }>('/academics/attendance')).data,
+    queryFn: async () => (await apiRequest<{ overallPercentage: number | null; subjects: SubjectAttendance[] }>('/academics/attendance')).data,
   });
 
   const timetableQuery = useQuery({
@@ -219,26 +289,24 @@ const StudentDashboard: React.FC = () => {
 
 
   return (
-    <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="workspace-hero flex flex-col justify-between gap-5 xl:flex-row xl:items-center">
+    <div className="dashboard-v2 space-y-5">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="workspace-label mb-2 text-violet-200">Student portal</p>
-          <h1 className="page-heading lg:text-4xl">Welcome, {user?.fullName}</h1>
-          <p className="mt-2 text-sm text-violet-100">
-            {user?.studentProfile?.department.name} · {user?.studentProfile?.semester.name} · Roll No:{' '}
-            <span className="font-medium text-white">{user?.studentProfile?.rollNumber}</span>
+          <p className="text-xs font-bold text-primary">Student workspace</p>
+          <h1 className="page-heading mt-1 lg:text-[2.1rem]">Welcome, {user?.fullName}</h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            {[user?.studentProfile?.department.name, user?.studentProfile?.semester.name, user?.studentProfile?.rollNumber].filter(Boolean).join(' · ')}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <ActionLink to="/complaints?new=1" variant="outline" className="workspace-hero-action">Submit Complaint</ActionLink>
-          <ActionLink to="/ai-assistant" className="workspace-hero-action bg-violet-200 text-violet-950 hover:bg-violet-100"><Sparkles className="h-4 w-4" />Ask CampusAI</ActionLink>
+          <ActionLink to="/complaints?new=1" variant="outline" size="sm">Submit Complaint</ActionLink>
+          <ActionLink to="/ai-assistant" size="sm" className="sm:hidden"><Sparkles size={14} /> Ask CampusAI</ActionLink>
         </div>
-      </div>
+      </header>
 
       {/* KPI Strip */}
-      <div className="grid gap-3 min-[360px]:grid-cols-2 lg:grid-cols-4">
-        <Card>
+      <div className="grid gap-3 min-[360px]:grid-cols-2 min-[720px]:grid-cols-4">
+        <Card className="metric-tile data-mint">
           <CardContent className="p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
               <span>Overall Attendance</span>
@@ -253,11 +321,11 @@ const StudentDashboard: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="metric-tile data-amber">
           <CardContent className="p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
               <span>Pending Assignments</span>
-              <span className="metric-icon metric-icon-violet" aria-hidden="true"><ClipboardList size={17} /></span>
+              <span className="metric-icon metric-icon-amber" aria-hidden="true"><ClipboardList size={17} /></span>
             </div>
             <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{assignments && !assignmentsQuery.isError ? pendingAssignments.length : '—'}</p>
             <Link to="/academics?tab=assignments" className="text-[11px] text-primary hover:underline mt-1 inline-block">
@@ -266,11 +334,11 @@ const StudentDashboard: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="metric-tile data-pink">
           <CardContent className="p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
               <span>Active Complaints</span>
-              <span className="metric-icon metric-icon-amber" aria-hidden="true"><MessageSquareWarning size={17} /></span>
+              <span className="metric-icon metric-icon-pink" aria-hidden="true"><MessageSquareWarning size={17} /></span>
             </div>
             <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{complaintsQuery.isError ? '—' : String(complaintsQuery.data?.meta?.total ?? '—')}</p>
             <Link to="/complaints" className="text-[11px] text-primary hover:underline mt-1 inline-block">
@@ -279,11 +347,11 @@ const StudentDashboard: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="metric-tile data-blue">
           <CardContent className="p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
               <span>Upcoming Events</span>
-              <span className="metric-icon metric-icon-violet" aria-hidden="true"><CalendarDays size={17} /></span>
+              <span className="metric-icon metric-icon-blue" aria-hidden="true"><CalendarDays size={17} /></span>
             </div>
             <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{eventsQuery.isError ? '—' : String(eventsQuery.data?.meta?.total ?? '—')}</p>
             <Link to="/events" className="text-[11px] text-primary hover:underline mt-1 inline-block">
@@ -293,7 +361,25 @@ const StudentDashboard: React.FC = () => {
         </Card>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
+      <div className="dashboard-primary">
+        <div className="min-w-0 space-y-5">
+          <section aria-labelledby="course-heading">
+            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 id="course-heading" className="text-lg font-extrabold tracking-tight">Your Courses</h2>
+              <Link to="/academics" className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline">View all <ArrowRight size={13} /></Link>
+            </div>
+            <PanelStatus query={attendanceQuery} empty={!attendance?.subjects.length} message="No courses are linked to your enrollment." />
+            <div className="course-grid">
+              {attendance?.subjects.map((course) => (
+                <CourseTile key={course.courseCode} name={course.courseName} code={course.courseCode}>
+                  <div className="mt-auto flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                    <span>Attendance</span><strong className="text-foreground">{course.percentage === null ? 'No sessions' : course.percentage + '%'}</strong>
+                  </div>
+                  {course.percentage !== null && <Progress value={course.percentage} max={100} label={course.courseCode + ' attendance'} />}
+                </CourseTile>
+              ))}
+            </div>
+          </section>
         <Card>
           <CardHeader className="flex-row items-center justify-between gap-2">
             <CardTitle>Assignment Deadlines</CardTitle>
@@ -316,30 +402,32 @@ const StudentDashboard: React.FC = () => {
             </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader className="flex-row items-center justify-between gap-2">
-            <CardTitle>Attendance by Course</CardTitle>
-            <Link to="/academics?tab=attendance" className="shrink-0 text-xs text-primary hover:underline">View records</Link>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <PanelStatus query={attendanceQuery} empty={!attendance?.subjects.length} message="No course attendance records." />
-            {attendance && <AttendanceRing percentage={attendance.overallPercentage} />}
-            {attendance?.subjects.map((course) => (
-              <div key={course.courseCode} className="space-y-2">
-                <div className="flex justify-between gap-3 text-xs"><span><strong>{course.courseCode}</strong> · {course.courseName}</span><span className="shrink-0 tabular-nums text-muted-foreground">{course.percentage === null ? 'No sessions' : course.percentage + '%'}</span></div>
-                {course.percentage !== null && <Progress value={course.percentage} max={100} label={course.courseCode + ' attendance'} />}
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+        </div>
+        <aside className="min-w-0 space-y-5" aria-label="Attendance and campus assistance">
+          <Card className="attendance-panel">
+            <CardHeader className="flex-row items-center justify-between gap-2">
+              <CardTitle>Attendance by Course</CardTitle>
+              <Link to="/academics?tab=attendance" className="shrink-0 text-xs font-semibold text-primary hover:underline">Records</Link>
+            </CardHeader>
+            <CardContent>
+              <PanelStatus query={attendanceQuery} empty={attendance?.overallPercentage == null} message="No attendance records yet." />
+              {attendance && <AttendanceRing percentage={attendance.overallPercentage} subjects={attendance.subjects} />}
+            </CardContent>
+          </Card>
+          <Link to="/ai-assistant" className="assistant-card">
+            <SubjectArt image="intelligence" />
+            <div><Sparkles size={18} className="mb-2 text-fuchsia-200" /><h2>Ask CampusAI</h2><p>Find answers in campus resources.</p></div>
+            <ArrowRight size={17} className="relative shrink-0" aria-hidden="true" />
+          </Link>
+        </aside>
       </div>
 
       {/* Main Grid */}
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Timetable & Subject Attendance */}
-        <Card className="lg:col-span-2">
-          <CardHeader className="flex-row items-center justify-between">
-            <CardTitle className="flex items-center gap-2"><span className="metric-icon metric-icon-emerald" aria-hidden="true"><Clock size={17} /></span>Weekly Class Schedule</CardTitle>
+        <Card className="lg:col-span-2" role="region" aria-labelledby="weekly-schedule-heading">
+          <CardHeader className="flex-row flex-wrap items-center justify-between gap-x-2">
+            <CardTitle id="weekly-schedule-heading" className="flex items-center gap-2"><span className="metric-icon metric-icon-emerald" aria-hidden="true"><Clock size={17} /></span>Weekly Class Schedule</CardTitle>
             <Link to="/academics?tab=timetable" className="text-xs text-primary hover:underline">Full Academics</Link>
           </CardHeader>
           <CardContent>
@@ -350,7 +438,7 @@ const StudentDashboard: React.FC = () => {
 
         {/* Recent Announcements */}
         <Card>
-          <CardHeader className="flex-row items-center justify-between">
+          <CardHeader className="flex-row flex-wrap items-center justify-between gap-x-2">
             <CardTitle className="flex items-center gap-2"><Megaphone className="h-4 w-4 text-indigo-600" />Announcements</CardTitle>
             <Link to="/announcements" className="text-xs text-primary hover:underline">View all</Link>
           </CardHeader>
@@ -373,34 +461,35 @@ const StudentDashboard: React.FC = () => {
       </div>
 
       {/* Bottom Row: Events + Resources */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader className="flex-row items-center justify-between">
+          <CardHeader className="flex-row flex-wrap items-center justify-between gap-x-2">
             <CardTitle>Upcoming Campus Events</CardTitle>
             <Link to="/events" className="text-xs text-primary hover:underline inline-flex items-center gap-1">
               Explore <ArrowRight className="h-3 w-3" />
             </Link>
           </CardHeader>
-          <CardContent className="space-y-2.5">
+          <CardContent>
             <PanelStatus query={eventsQuery} empty={!events?.events.length} message="No upcoming events." />
-            {(events?.events ?? []).slice(0, 3).map((evt) => (
-              <div key={evt.id} className="flex items-center justify-between gap-3 rounded-lg border p-3">
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold truncate">{evt.title}</p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
-                    {formatDateTime(evt.startTime)} · {evt.location}
-                  </p>
-                </div>
-                <Badge variant={evt.myRegistration?.status === 'REGISTERED' ? 'success' : 'neutral'}>
-                  {evt.myRegistration?.status === 'REGISTERED' ? 'Registered' : `${evt.registeredCount}/${evt.capacity}`}
-                </Badge>
-              </div>
-            ))}
+            <div className="grid gap-3">
+              {(events?.events ?? []).map((evt) => (
+                <article key={evt.id} className="event-mini">
+                  <SubjectArt image={eventVisual(evt.category)} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold">{evt.title}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{formatDateTime(evt.startTime)} · {evt.location}</p>
+                    <p className="mt-1 text-xs font-bold text-primary">
+                      {evt.myRegistration?.status === 'REGISTERED' ? 'Registered' : evt.registeredCount + ' / ' + evt.capacity + ' registered'}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex-row items-center justify-between">
+          <CardHeader className="flex-row flex-wrap items-center justify-between gap-x-2">
             <CardTitle className="flex items-center gap-2"><FileText className="h-4 w-4 text-indigo-600" />Academic Resources</CardTitle>
             <Link to="/academics?tab=resources" className="text-xs text-primary hover:underline">All resources</Link>
           </CardHeader>
@@ -475,8 +564,8 @@ const FacultyDashboard: React.FC = () => {
   );
 
   return (
-    <div className="space-y-6">
-      <div className="workspace-hero flex flex-col justify-between gap-5 xl:flex-row xl:items-center">
+    <div className="dashboard-v2 space-y-5">
+      <div className="workspace-hero staff-hero flex flex-col justify-between gap-5 xl:flex-row xl:items-center">
         <div>
           <p className="workspace-label mb-2 text-violet-200">Teaching & coursework</p>
           <h1 className="page-heading lg:text-4xl">Faculty Workspace</h1>
@@ -485,7 +574,7 @@ const FacultyDashboard: React.FC = () => {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <ActionLink to="/academics?tab=attendance" className="workspace-hero-action bg-violet-200 text-violet-950 hover:bg-violet-100">Record Attendance</ActionLink>
+          <ActionLink to="/academics?tab=attendance" className="workspace-hero-action">Record Attendance</ActionLink>
           <ActionLink to="/announcements" variant="outline" className="workspace-hero-action">Announcements</ActionLink>
           <ActionLink to="/analytics" variant="outline" className="workspace-hero-action">View Analytics</ActionLink>
         </div>
@@ -521,9 +610,24 @@ const FacultyDashboard: React.FC = () => {
         </Card>
       </div>
 
+      <section aria-labelledby="teaching-courses">
+        <div className="mb-3 flex items-baseline justify-between gap-2">
+          <h2 id="teaching-courses" className="text-lg font-extrabold">Your Assigned Courses</h2>
+          <Link to="/academics" className="text-xs font-bold text-primary hover:underline">Manage courses</Link>
+        </div>
+        <PanelStatus query={coursesQuery} empty={!courses?.courses.length} message="No courses assigned to you." />
+        <div className="course-grid">
+          {courses?.courses.map((course) => (
+            <CourseTile key={course.id} name={course.name} code={course.code}>
+              {course._count && <p className="text-xs text-muted-foreground">{course._count.enrollments} enrolled · {course._count.assignments} assignments</p>}
+            </CourseTile>
+          ))}
+        </div>
+      </section>
+
       <DashboardInsights />
       <Card>
-        <CardHeader className="flex-row items-center justify-between">
+        <CardHeader className="flex-row flex-wrap items-center justify-between gap-x-2">
           <CardTitle>Grading Queue</CardTitle>
           <Link to="/academics?tab=assignments" className="text-sm text-primary hover:underline">Open coursework</Link>
         </CardHeader>
@@ -538,25 +642,7 @@ const FacultyDashboard: React.FC = () => {
         </CardContent>
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader><CardTitle>Your Assigned Courses</CardTitle></CardHeader>
-          <CardContent className="space-y-3">
-            <PanelStatus query={coursesQuery} empty={!courses?.courses.length} message="No courses assigned to you." />
-            {(courses?.courses ?? []).map((c) => (
-              <div key={c.id} className="flex items-center justify-between rounded-lg border p-3.5">
-                <div>
-                  <p className="text-sm font-semibold">{c.code} — {c.name}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {c._count ? c._count.enrollments + ' enrolled students · ' + c._count.assignments + ' assignments' : 'Course roster available in Academics'}
-                  </p>
-                </div>
-                <Link to="/academics"><Button size="sm" variant="outline">Manage</Button></Link>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-
+      <div>
         <Card>
           <CardHeader><CardTitle>Teaching Schedule</CardTitle></CardHeader>
           <CardContent className="divide-y">
@@ -595,29 +681,29 @@ const AdminDashboard: React.FC = () => {
   const m = data?.metrics;
 
   return (
-    <div className="space-y-6">
-      <div className="workspace-hero flex flex-col justify-between gap-5 xl:flex-row xl:items-center">
+    <div className="dashboard-v2 space-y-5">
+      <div className="workspace-hero staff-hero flex flex-col justify-between gap-5 xl:flex-row xl:items-center">
         <div>
           <p className="workspace-label mb-2 text-violet-200">Campus operations</p>
           <h1 className="page-heading lg:text-4xl">Campus Administration Control Center</h1>
           <p className="mt-2 text-sm text-violet-100">Real-time operational overview across users, events, and grievance SLAs</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <ActionLink to="/admin" className="workspace-hero-action bg-violet-200 text-violet-950 hover:bg-violet-100"><ShieldCheck className="h-4 w-4" />Manage Campus</ActionLink>
+          <ActionLink to="/admin" className="workspace-hero-action"><ShieldCheck className="h-4 w-4" />Manage Campus</ActionLink>
           <ActionLink to="/analytics" variant="outline" className="workspace-hero-action">Full Analytics</ActionLink>
         </div>
       </div>
 
-      <div className="grid gap-3 min-[360px]:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 min-[360px]:grid-cols-2 min-[720px]:grid-cols-4">
         {[
-          { label: 'Active Students', value: m?.totalStudents ?? 0, sub: `${m?.departmentsCount ?? 0} departments`, icon: Users },
-          { label: 'Active Faculty', value: m?.totalFaculty ?? 0, sub: `${m?.activeUsers ?? 0} total active users`, icon: BookOpen },
-          { label: 'Upcoming / Pending Events', value: `${m?.upcomingEvents ?? 0} / ${m?.pendingEvents ?? 0}`, sub: 'Pending items require review', icon: CalendarDays },
-          { label: 'Open / Resolved Complaints', value: `${m?.openComplaints ?? 0} / ${m?.resolvedComplaints ?? 0}`, sub: 'Live grievance pipeline', icon: MessageSquareWarning },
+          { label: 'Active Students', value: m?.totalStudents ?? 0, sub: `${m?.departmentsCount ?? 0} departments`, icon: Users, tone: 'blue' },
+          { label: 'Active Faculty', value: m?.totalFaculty ?? 0, sub: `${m?.activeUsers ?? 0} total active users`, icon: BookOpen, tone: 'mint' },
+          { label: 'Upcoming / Pending Events', value: `${m?.upcomingEvents ?? 0} / ${m?.pendingEvents ?? 0}`, sub: 'Pending items require review', icon: CalendarDays, tone: 'violet' },
+          { label: 'Open / Resolved Complaints', value: `${m?.openComplaints ?? 0} / ${m?.resolvedComplaints ?? 0}`, sub: 'Live grievance pipeline', icon: MessageSquareWarning, tone: 'pink' },
         ].map((card) => {
           const Icon = card.icon;
           return (
-            <Card key={card.label}>
+            <Card key={card.label} className={'metric-tile data-' + card.tone}>
               <CardContent className="p-4 sm:p-5">
                 <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
                   <span>{card.label}</span>
@@ -633,9 +719,9 @@ const AdminDashboard: React.FC = () => {
 
       <DashboardInsights admin />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader className="flex-row items-center justify-between">
+          <CardHeader className="flex-row flex-wrap items-center justify-between gap-x-2">
             <CardTitle>Recent Complaints</CardTitle>
             <Link to="/complaints" className="text-xs text-primary hover:underline">Manage all</Link>
           </CardHeader>
@@ -656,7 +742,7 @@ const AdminDashboard: React.FC = () => {
         </Card>
 
         <Card>
-          <CardHeader className="flex-row items-center justify-between">
+          <CardHeader className="flex-row flex-wrap items-center justify-between gap-x-2">
             <CardTitle>Recent Audit Activity</CardTitle>
             <Link to="/admin" className="text-xs text-primary hover:underline">Full audit logs</Link>
           </CardHeader>

@@ -161,7 +161,7 @@ export const AppShell: React.FC = () => {
                 cn(
                   'workspace-nav-link relative flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                   isActive
-                    ? 'bg-accent text-accent-foreground font-semibold'
+                    ? 'workspace-nav-active font-extrabold'
                     : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                 )
               }
@@ -190,7 +190,7 @@ export const AppShell: React.FC = () => {
     <div className="min-h-screen flex bg-background text-foreground">
       <a href="#workspace-main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-card focus:p-3">Skip to content</a>
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-56 xl:w-60 shrink-0 border-r bg-card dark:bg-[#131725] sticky top-0 h-screen">
+      <aside className="hidden lg:block w-56 xl:w-60 shrink-0 border-r bg-card dark:bg-[#101010] sticky top-0 h-screen">
         {SidebarContent}
       </aside>
 
@@ -348,7 +348,7 @@ export const AppShell: React.FC = () => {
           </div>
         </header>
 
-        <main id="workspace-main" tabIndex={-1} className="workspace-main min-w-0 flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main id="workspace-main" tabIndex={-1} data-module={location.pathname.split('/')[1]} className="workspace-main min-w-0 flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
           <React.Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading workspace…</p>}>
             <Outlet />
           </React.Suspense>

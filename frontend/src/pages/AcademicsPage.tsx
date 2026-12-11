@@ -1,3 +1,4 @@
+import { SubjectArt, subjectVisual } from '@/components/SubjectArt';
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -343,7 +344,8 @@ export const AcademicsPage: React.FC = () => {
       {tab === 'courses' && !coursesFailed && (
         <div className="grid gap-4 md:grid-cols-2">
           {courses.map((c) => (
-            <Card key={c.id}>
+            <Card key={c.id} className="module-art">
+              <SubjectArt image={subjectVisual(c.name).image} />
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <Badge variant="default">{c.code}</Badge>

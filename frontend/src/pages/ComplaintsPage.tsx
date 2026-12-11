@@ -143,7 +143,7 @@ export const ComplaintsPage: React.FC = () => {
         <div className="space-y-3">
           {complaints.map((c) => (
             <Link key={c.id} to={`/complaints/${c.id}`} className="block">
-              <Card className="p-4 hover:border-indigo-400 transition-colors">
+              <Card data-priority={c.priority} className="notice-panel p-4 transition-colors hover:border-primary/50">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2 mb-1">

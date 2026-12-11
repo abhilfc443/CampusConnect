@@ -1,3 +1,4 @@
+import { eventVisual, SubjectArt } from '@/components/SubjectArt';
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { QRCodeSVG } from 'qrcode.react';
@@ -254,7 +255,8 @@ export const EventsPage: React.FC = () => {
             const isFull = evt.registeredCount >= evt.capacity;
 
             return (
-              <Card key={evt.id} className="flex flex-col justify-between overflow-hidden">
+              <Card key={evt.id} className="module-art flex flex-col justify-start">
+                <SubjectArt image={eventVisual(evt.category)} />
                 <CardContent className="p-5 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowDown, ArrowRight, BarChart3, BookOpen, CalendarDays, GraduationCap, Megaphone, MessagesSquare, Moon, ShieldCheck, Sparkles, Sun } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { SubjectArt } from '@/components/SubjectArt';
 import { Logo } from '@/components/Logo';
 import { ActionLink, Button } from '@/components/ui/primitives';
 import { useTheme } from '@/context/ThemeContext';
@@ -13,12 +14,12 @@ const portals = [
 ];
 
 const features = [
-  { icon: BookOpen, title: 'Academics', text: 'Coordinate classes, attendance, submissions, grades, and shared course resources.' },
-  { icon: Megaphone, title: 'Announcements', text: 'Publish notices to the students, faculty, departments, or semesters they concern.' },
-  { icon: CalendarDays, title: 'Events', text: 'Approve events, manage limited seats and waitlists, and validate single-use QR passes.' },
-  { icon: MessagesSquare, title: 'Collaboration', text: 'Talk in course and department channels, share files, and continue in direct messages.' },
-  { icon: ShieldCheck, title: 'Grievance desk', text: 'Route private reports to the right team and follow their progress through resolution.' },
-  { icon: Sparkles, title: 'CampusAI', text: 'Ask about campus policies and services and follow citations to permitted source material.' },
+  { icon: BookOpen, title: 'Academics', tone: 'blue', art: 'systems', text: 'Coordinate classes, attendance, submissions, grades, and shared course resources.' },
+  { icon: Megaphone, title: 'Announcements', tone: 'amber', text: 'Publish notices to the students, faculty, departments, or semesters they concern.' },
+  { icon: CalendarDays, title: 'Events', tone: 'coral', art: 'campus-event', text: 'Approve events, manage limited seats and waitlists, and validate single-use QR passes.' },
+  { icon: MessagesSquare, title: 'Collaboration', tone: 'mint', text: 'Talk in course and department channels, share files, and continue in direct messages.' },
+  { icon: ShieldCheck, title: 'Grievance desk', tone: 'pink', text: 'Route private reports to the right team and follow their progress through resolution.' },
+  { icon: Sparkles, title: 'CampusAI', tone: 'violet', art: 'intelligence', text: 'Ask about campus policies and services and follow citations to permitted source material.' },
 ];
 
 const faqs = [
@@ -36,8 +37,8 @@ export function LandingPage() {
     <div className="min-h-screen bg-background text-foreground">
       <a href="#landing-main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-card focus:p-3">Skip to content</a>
       <header className="border-b bg-card">
-        <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-3 px-4 sm:px-8">
-          <Link to="/" aria-label="CampusConnect home"><Logo /></Link>
+        <div className="mx-auto flex min-h-16 max-w-[1320px] flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-8">
+          <Link to="/" aria-label="CampusConnect home"><Logo className="max-[360px]:gap-1.5 max-[360px]:[&_svg]:size-6 max-[360px]:[&_span]:text-xs" /></Link>
           <nav className="hidden items-center gap-7 text-sm font-medium text-muted-foreground md:flex" aria-label="Main navigation">
             <a className="hover:text-primary" href="#product">Workspaces</a>
             <a className="hover:text-primary" href="#features">Features</a>
@@ -45,32 +46,41 @@ export function LandingPage() {
             <a className="hover:text-primary" href="#faq">FAQ</a>
           </nav>
           <div className="flex items-center gap-1.5">
-            <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
+            <details className="relative md:hidden">
+              <summary className="cursor-pointer rounded-lg px-2 py-2 text-xs font-bold text-muted-foreground hover:text-primary">Menu</summary>
+              <nav aria-label="Mobile navigation" className="absolute right-0 top-full z-30 mt-2 grid min-w-36 gap-1 rounded-xl border bg-card p-2 text-xs font-semibold shadow-lg">
+                <a className="rounded-md p-2 hover:bg-muted" href="#product">Workspaces</a>
+                <a className="rounded-md p-2 hover:bg-muted" href="#features">Features</a>
+                <a className="rounded-md p-2 hover:bg-muted" href="#architecture">Architecture</a>
+                <a className="rounded-md p-2 hover:bg-muted" href="#faq">FAQ</a>
+              </nav>
+            </details>
+            <Button variant="ghost" size="icon" className="max-[360px]:size-8" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </Button>
-            <ActionLink to="/login" variant="outline" size="sm">Sign in</ActionLink>
+            <ActionLink to="/login" variant="outline" size="sm" className="max-[360px]:px-2">Sign in</ActionLink>
           </div>
         </div>
       </header>
       <main id="landing-main">
         <section className="mx-auto max-w-[1320px] px-4 pt-10 sm:px-8 sm:pt-16">
-          <div className="workspace-hero grid items-center gap-8 px-5 py-9 sm:px-9 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14 lg:px-12 lg:py-12">
+          <div className="landing-hero workspace-hero grid items-center gap-8 px-5 py-9 sm:px-9 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14 lg:px-12 lg:py-12">
             <div className="space-y-5">
               <p className="workspace-label text-violet-200">Campus management and collaboration</p>
-              <h1 className="max-w-xl text-4xl font-semibold leading-[1.04] tracking-[-0.065em] sm:text-5xl xl:text-[4rem]">
+              <h1 className="max-w-xl text-4xl font-extrabold leading-[1.04] tracking-[-0.065em] sm:text-5xl xl:text-[4rem]">
                 One intelligent workspace for campus life.
               </h1>
               <p className="max-w-md text-sm leading-relaxed text-violet-100 sm:text-base">
                 Connect the work students, faculty, and administrators do every day, from coursework and events to campus services and support.
               </p>
               <div className="flex flex-wrap gap-3">
-                <ActionLink to="/login" size="lg" className="workspace-hero-action bg-violet-200 text-violet-950 hover:bg-violet-100">
+                <ActionLink to="/login" size="lg" className="workspace-hero-action">
                   {showDemoAccounts ? 'Explore the demo' : 'Open your workspace'} <ArrowRight size={17} />
                 </ActionLink>
                 <a href="#features" className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-white hover:bg-white/10">See features <ArrowDown size={15} /></a>
               </div>
             </div>
-            <div id="product" className="min-w-0 scroll-mt-6 rounded-xl border border-violet-300/30 bg-[#321f53] p-2.5 sm:p-3">
+            <div id="product" className="min-w-0 scroll-mt-6 rounded-xl border border-violet-300/30 bg-[#0e1327] p-2.5 sm:p-3">
               <div role="group" aria-label="Workspace preview" className="mb-2.5 flex flex-wrap gap-1">
                 {portals.map(({ name, icon: Icon }, index) => (
                   <button key={name} type="button" aria-pressed={index === active} onClick={() => setActive(index)}
@@ -88,11 +98,12 @@ export function LandingPage() {
         <section id="features" className="mx-auto max-w-[1320px] scroll-mt-8 px-4 py-14 sm:px-8 sm:py-20">
           <h2 className="page-heading">Run campus work in one place</h2>
           <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map(({ icon: Icon, title, text }) => (
-              <article key={title} className="product-card rounded-xl border bg-card p-5">
-                <div className="grid h-10 w-10 place-items-center rounded-xl bg-accent text-accent-foreground"><Icon size={19} /></div>
-                <h3 className="mt-4 text-lg font-semibold tracking-tight">{title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{text}</p>
+            {features.map(({ icon: Icon, title, text, art, tone }) => (
+              <article key={title} className={'product-card landing-feature data-' + tone}>
+                {art && <SubjectArt image={art} className="landing-feature-art" />}
+                <div className="landing-feature-icon"><Icon size={20} /></div>
+                <h3 className="mt-4 text-lg font-extrabold tracking-tight">{title}</h3>
+                <p className="mt-1.5 max-w-[32ch] text-sm leading-relaxed text-muted-foreground">{text}</p>
               </article>
             ))}
           </div>

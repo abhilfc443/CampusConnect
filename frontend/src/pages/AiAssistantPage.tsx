@@ -1,3 +1,4 @@
+import { SubjectArt } from '@/components/SubjectArt';
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BookOpen, CalendarDays, MessageSquare, Send, Sparkles } from 'lucide-react';
@@ -78,16 +79,17 @@ export const AiAssistantPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
+      <div className="assistant-header flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <SubjectArt image="intelligence" />
+        <div className="relative">
           <h1 className="page-heading flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-indigo-600" />CampusAI Assistant
           </h1>
-          <p className="text-xs text-muted-foreground mt-1">
+          <p className="mt-1 text-xs text-violet-100">
             Access-controlled retrieval-augmented assistant grounded in official campus handbooks, notices, and events
           </p>
         </div>
-        <Badge variant={statusData?.geminiConfigured ? 'success' : 'neutral'}>
+        <Badge className="relative self-start sm:self-auto" variant={statusData?.geminiConfigured ? 'success' : 'neutral'}>
           {statusData?.geminiConfigured ? 'Gemini configured' : statusData ? 'Campus source excerpts' : 'Availability unknown'}
         </Badge>
       </div>
@@ -121,7 +123,7 @@ export const AiAssistantPage: React.FC = () => {
                     Only documents, announcements, and events authorized for your role are retrieved.
                   </p>
                 </div>
-                <div className="grid gap-2 w-full">
+                <div role="group" aria-label="Suggested questions" className="grid gap-2 w-full">
                   {SUGGESTED_PROMPTS.map((p) => (
                     <button
                       key={p}

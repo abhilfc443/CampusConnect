@@ -1,3 +1,4 @@
+import { SubjectArt } from '@/components/SubjectArt';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -70,6 +71,7 @@ export const LoginPage: React.FC = () => {
           <li className="flex items-center gap-3"><CalendarDays size={18} /> Announcements and events</li>
           <li className="flex items-center gap-3"><ShieldCheck size={18} /> Campus operations and support</li>
         </ul>
+        <SubjectArt image="systems" className="mt-2 max-h-48 rounded-xl border border-blue-300/30" eager />
       </aside>
       <div className="mx-auto w-full max-w-md space-y-5">
         <div className="flex justify-end">

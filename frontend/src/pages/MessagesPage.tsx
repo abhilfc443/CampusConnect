@@ -199,7 +199,7 @@ export const MessagesPage: React.FC = () => {
                   onClick={() => { setActiveId(conv.id); setTypingUser(null); }}
                   className={cn(
                     'w-full text-left px-3.5 py-3 hover:bg-muted/60 transition-colors',
-                    conv.id === effectiveActiveId && 'bg-indigo-50/70 dark:bg-indigo-950/40'
+                    conv.id === effectiveActiveId && 'workspace-nav-active'
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -207,9 +207,9 @@ export const MessagesPage: React.FC = () => {
                       {conv.type === 'DIRECT' ? (
                         <span className={`h-2 w-2 rounded-full ${otherOnline ? 'bg-emerald-500' : 'bg-slate-400'}`} />
                       ) : conv.type === 'GROUP' ? (
-                        <Users className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
+                        <Users className="h-3.5 w-3.5 text-primary shrink-0" />
                       ) : (
-                        <Hash className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
+                        <Hash className="h-3.5 w-3.5 text-primary shrink-0" />
                       )}
                       <span className="truncate">{conv.name}</span>
                     </span>

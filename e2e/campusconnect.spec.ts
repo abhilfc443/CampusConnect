@@ -31,6 +31,10 @@ test.describe('CampusConnect End-to-End Workflows', () => {
     await expect(page.getByRole('img', { name: /faculty workspace/i })).toBeVisible();
     await preview.getByRole('button', { name: 'Student' }).click();
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'landing-page.png'), fullPage: false });
+    await page.setViewportSize({ width: 320, height: 760 });
+    await page.getByText('Menu', { exact: true }).click();
+    await expect(page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Workspaces' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   });
 
   test('1, 2, 3, 4, 11: Student login, complaint submission, Admin assignment & status update, notification delivery', async ({ page }) => {
@@ -176,7 +180,7 @@ test.describe('CampusConnect End-to-End Workflows', () => {
 
     // CampusAI screenshot
     await studentPage.goto('/ai-assistant');
-    await studentPage.getByText(/What is the minimum attendance requirement\?/i).click();
+    await studentPage.getByRole('group', { name: 'Suggested questions' }).getByRole('button', { name: 'What is the minimum attendance requirement?' }).click();
     await expect(studentPage.getByText(/75%/i).first()).toBeVisible();
     await studentPage.screenshot({ path: path.join(SCREENSHOT_DIR, 'campus-ai.png') });
 
@@ -213,7 +217,7 @@ test.describe('CampusConnect End-to-End Workflows', () => {
     const week = page.getByRole('group', { name: 'Day of the week' });
     await week.getByRole('button', { name: 'Monday', exact: true }).click();
     await expect(week.getByRole('button', { name: 'Monday', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByText('Distributed Systems', { exact: true })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Weekly Class Schedule' }).getByText('Distributed Systems', { exact: true })).toBeVisible();
     await week.getByRole('button', { name: 'Sunday', exact: true }).click();
     await expect(page.getByText('No classes scheduled on Sunday.')).toBeVisible();
     await page.getByRole('button', { name: 'Switch to light theme' }).click();
@@ -221,6 +225,21 @@ test.describe('CampusConnect End-to-End Workflows', () => {
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Welcome, Aarav Sharma' })).toBeVisible();
     await expect(page.locator('html')).not.toHaveClass(/dark/);
+  });
+
+  test('Student course art and attendance stay visible on tablet and mobile', async ({ page }) => {
+    await loginAs(page, 'aarav.sharma@campusconnect.edu', 'Student@123');
+    const courses = page.getByRole('region', { name: 'Your Courses' });
+    await expect(courses.getByRole('heading', { name: 'Distributed Systems' })).toBeVisible();
+    await expect(courses.getByRole('progressbar', { name: 'CS501 attendance' })).toBeVisible();
+    await expect(page.getByRole('figure', { name: /Overall attendance.*records/i })).toBeVisible();
+    await expect(courses.locator('.course-cover img').first()).toHaveJSProperty('complete', true);
+
+    for (const width of [834, 390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expect(courses.getByRole('heading', { name: 'Distributed Systems' })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
   });
 
   test('12, 13: Mobile navigation and Role-based access restrictions', async ({ page }) => {
