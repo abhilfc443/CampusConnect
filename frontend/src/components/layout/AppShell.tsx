@@ -187,10 +187,10 @@ export const AppShell: React.FC = () => {
 
   return (
     <Dialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
-    <div className="min-h-screen flex bg-background text-foreground">
+    <div className="min-h-screen flex workspace-frame bg-background text-foreground">
       <a href="#workspace-main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-card focus:p-3">Skip to content</a>
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-56 xl:w-60 shrink-0 border-r bg-card dark:bg-background sticky top-0 h-screen">
+      <aside className="hidden lg:block w-56 xl:w-60 shrink-0 border-r workspace-sidebar sticky top-0 h-screen">
         {SidebarContent}
       </aside>
 
@@ -205,7 +205,7 @@ export const AppShell: React.FC = () => {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 h-16 border-b bg-card px-4 lg:px-6 flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-30 h-16 border-b workspace-topbar px-4 lg:px-6 flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <Dialog.Trigger asChild><button
               type="button"

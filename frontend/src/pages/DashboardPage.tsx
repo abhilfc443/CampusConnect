@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { eventVisual, SubjectArt, subjectVisual } from '@/components/SubjectArt';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -24,7 +24,26 @@ import type { Announcement, CampusEvent, Complaint, NotificationItem } from '@/t
 
 type Slot = { id: string; dayOfWeek: number; startTime: string; endTime: string; room: string; course: { code: string; name: string } };
 
-function WeeklySchedule({ slots, timeline = false }: { slots: Slot[]; timeline?: boolean }) {
+function minutesOfDay(value: string) {
+  const [hours, minutes] = value.split(':').map(Number);
+  return hours * 60 + minutes;
+}
+
+function timetablePreview(slots: Slot[], now: Date) {
+  const weekday = now.getDay() || 7;
+  const minute = now.getHours() * 60 + now.getMinutes();
+  const current = slots.find((slot) =>
+    slot.dayOfWeek === weekday && minutesOfDay(slot.startTime) <= minute && minute < minutesOfDay(slot.endTime));
+  const upcoming = slots.map((slot) => {
+    let days = (slot.dayOfWeek - weekday + 7) % 7;
+    const minutes = minutesOfDay(slot.startTime);
+    if (days === 0 && minutes <= minute) days = 7;
+    return { slot, days, distance: days * 1440 + minutes - minute };
+  }).sort((a, b) => a.distance - b.distance)[0];
+  return { current, upcoming };
+}
+
+function WeeklySchedule({ slots, timeline = false, currentClassId }: { slots: Slot[]; timeline?: boolean; currentClassId?: string }) {
   const [day, setDay] = useState(new Date().getDay() || 7);
   const classes = slots.filter((slot) => slot.dayOfWeek === day);
   return (
@@ -42,13 +61,14 @@ function WeeklySchedule({ slots, timeline = false }: { slots: Slot[]; timeline?:
         {timeline && classes.length > 0 ? (
           <ol className="student-schedule" aria-label="Classes for the selected day">
             {classes.map((slot) => (
-              <li key={slot.id}>
+              <li key={slot.id} className={slot.id === currentClassId ? "timeline-current" : undefined}>
                 <div className="text-xs font-bold tabular-nums">
                   <time>{slot.startTime}</time>
                   <time className="mt-1 block text-[11px] font-medium text-muted-foreground">{slot.endTime}</time>
                 </div>
                 <div className="min-w-0 ps-2">
                   <p className="text-sm font-bold">{slot.course.name}</p>
+                  {slot.id === currentClassId && <span className="text-[11px] font-bold text-primary">In progress</span>}
                   <p className="mt-1 text-xs text-muted-foreground">{slot.course.code} · {slot.room}</p>
                 </div>
               </li>
@@ -78,7 +98,7 @@ type SubjectAttendance = {
   courseCode: string;
   courseName: string;
   percentage: number | null;
-  records: Array<{ status: 'PRESENT' | 'LATE' | 'EXCUSED' | 'ABSENT' }>;
+  records: Array<{ date: string; status: 'PRESENT' | 'LATE' | 'EXCUSED' | 'ABSENT' }>;
 };
 
 const attendanceStatuses = [
@@ -89,23 +109,30 @@ const attendanceStatuses = [
 ] as const;
 
 function AttendanceRing({ percentage, subjects }: { percentage: number | null; subjects: SubjectAttendance[] }) {
+  const gradientId = useId();
   const records = subjects.flatMap((subject) => subject.records);
   if (percentage === null || !records.length) return null;
   const segments = attendanceStatuses.map((entry) => ({
     ...entry,
     count: records.filter((record) => record.status === entry.code).length,
   }));
-  let offset = 0;
-  const stops = segments.filter(({ count }) => count).map(({ color, count }) => {
-    const start = offset;
-    offset += count / records.length * 100;
-    return color + ' ' + start + '% ' + offset + '%';
-  });
   return (
     <>
       <figure className="attendance-dial" aria-label={'Overall attendance ' + percentage + '% across ' + records.length + ' records'}>
-        <div className="attendance-wheel" style={{ backgroundImage: 'conic-gradient(from -90deg, ' + stops.join(', ') + ')' }} aria-hidden="true">
-          <div><strong>{percentage}%</strong><span>Attendance</span></div>
+        <div className="premium-attendance-ring" aria-hidden="true">
+          <svg viewBox="0 0 140 140">
+            <defs>
+              <linearGradient id={gradientId} x1="0" y1="1" x2="1" y2="0" gradientUnits="objectBoundingBox">
+                <stop stopColor="var(--chart-primary)" />
+                <stop offset=".85" stopColor="var(--chart-cyan)" />
+              </linearGradient>
+            </defs>
+            <circle cx="70" cy="70" r="58" fill="none" className="ring-track" strokeWidth="11" />
+            <circle cx="70" cy="70" r="58" fill="none" stroke={'url(#' + gradientId + ')'} strokeWidth="11"
+              strokeLinecap="round" pathLength="100" strokeDasharray={percentage + ' 100'}
+              transform="rotate(-90 70 70)" visibility={percentage ? undefined : 'hidden'} />
+          </svg>
+          <div><strong>{percentage}%</strong><span>Attendance rate</span></div>
         </div>
       </figure>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
@@ -117,6 +144,52 @@ function AttendanceRing({ percentage, subjects }: { percentage: number | null; s
         ))}
       </dl>
     </>
+  );
+}
+
+function AttendanceTrend({ subjects }: { subjects: SubjectAttendance[] }) {
+  const gradientId = useId();
+  const days = new Map<string, { total: number; attended: number }>();
+  for (const { date, status } of subjects.flatMap((subject) => subject.records)) {
+    const key = date.slice(0, 10);
+    const day = days.get(key) ?? { total: 0, attended: 0 };
+    day.total++;
+    if (status === 'PRESENT' || status === 'LATE' || status === 'EXCUSED') day.attended++;
+    days.set(key, day);
+  }
+  const recentDays = [...days].sort(([a], [b]) => a.localeCompare(b)).slice(-12);
+  if (recentDays.length < 2) return <p className="py-4 text-sm text-muted-foreground">The trend appears once attendance is recorded on two or more days.</p>;
+
+  const points = recentDays.map(([date, day], index) => {
+    const value = Math.round(day.attended / day.total * 100);
+    return { date, value, x: 50 + index * 500 / (recentDays.length - 1), y: 130 - value * 1.1 };
+  });
+  const path = points.map(({ x, y }, index) => (index ? 'L' : 'M') + x + ' ' + y).join(' ');
+  return (
+    <svg viewBox="0 0 600 154" className="attendance-trend w-full" role="group" aria-label="Attendance across recent recorded days">
+      <defs>
+        <linearGradient id={gradientId} x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stopColor="var(--chart-primary)" stopOpacity=".44" />
+          <stop offset="1" stopColor="var(--chart-cyan)" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {[0, 50, 100].map((percent) => <line key={percent} x1="46" x2="554" y1={130 - percent * 1.1} y2={130 - percent * 1.1} className="trend-grid" />)}
+      <path d={path + 'L550 130H50Z'} fill={'url(#' + gradientId + ')'} />
+      <path d={path} fill="none" stroke="var(--chart-primary)" strokeWidth="2.5" strokeLinejoin="round" />
+      {points.map(({ date, value, x, y }) => {
+        const label = formatDate(new Date(date + 'T12:00:00'));
+        const popupX = Math.min(Math.max(x - 44, 4), 508);
+        const popupY = y < 48 ? y + 10 : y - 30;
+        return <g key={date} className="trend-point" tabIndex={0} aria-label={label + ': ' + value + '% attendance'}>
+          <circle cx={x} cy={y} r="9" fill="transparent" />
+          <circle cx={x} cy={y} r="3.5" fill="var(--chart-primary)" />
+          <g className="trend-tooltip" aria-hidden="true" pointerEvents="none">
+            <rect x={popupX} y={popupY} width="88" height="22" rx="5" />
+            <text x={popupX + 44} y={popupY + 14} textAnchor="middle">{date.slice(5)} · {value}%</text>
+          </g>
+        </g>;
+      })}
+    </svg>
   );
 }
 
@@ -249,6 +322,11 @@ export const DashboardPage: React.FC = () => {
 
 const StudentDashboard: React.FC = () => {
   const { user } = useAuth();
+  const [clock, setClock] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(new Date()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const attendanceQuery = useQuery({
     queryKey: ['academics-attendance', 'dashboard'],
@@ -296,6 +374,7 @@ const StudentDashboard: React.FC = () => {
   const { data: announcements } = announcementsQuery;
   const { data: resources } = resourcesQuery;
   const events = eventsQuery.data?.data;
+  const { current, upcoming } = timetablePreview(timetable?.slots ?? [], clock);
 
   const pendingAssignments = (assignments?.assignments ?? []).filter((a) => a.submissions.length === 0)
     .sort((first, second) => Date.parse(first.dueDate) - Date.parse(second.dueDate));
@@ -305,17 +384,22 @@ const StudentDashboard: React.FC = () => {
 
   return (
     <div className="dashboard-v2 student-dashboard space-y-6">
-      <header className="student-welcome flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold text-primary">Student workspace</p>
-          <h1 className="page-heading mt-1 lg:text-[2.1rem]">Welcome, {user?.fullName}</h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            {[user?.studentProfile?.department.name, user?.studentProfile?.semester.name, user?.studentProfile?.rollNumber].filter(Boolean).join(' · ')}
+      <header className="student-welcome">
+        <img src="/art/orbit-campus.svg" alt="" className="student-welcome-art" width="420" height="236" />
+        <div className="student-welcome-content">
+          <p className="workspace-label text-emerald-100">Student workspace</p>
+          <h1 className="page-heading mt-2">Welcome, {user?.fullName}</h1>
+          <p className="mt-2 text-sm text-emerald-50/85">
+            {[user?.studentProfile?.department.name, user?.studentProfile?.semester.name].filter(Boolean).join(' · ')}
           </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <ActionLink to="/complaints?new=1" variant="outline" size="sm">Submit Complaint</ActionLink>
-          <ActionLink to="/ai-assistant" size="sm" className="sm:hidden"><Sparkles size={14} /> Ask CampusAI</ActionLink>
+          <div className="hero-class">
+            <Clock size={16} aria-hidden="true" />
+            {timetableQuery.isPending ? <span>Checking your timetable…</span> : timetableQuery.isError
+              ? <span>Timetable unavailable</span> : upcoming
+                ? <span><strong>Next class:</strong> {upcoming.slot.course.name} · {upcoming.days === 0 ? 'Today' : DAY_NAMES[upcoming.slot.dayOfWeek]} at {upcoming.slot.startTime}{upcoming.slot.room && ' · ' + upcoming.slot.room}</span>
+                : <span>No upcoming classes</span>}
+          </div>
+          <ActionLink to="/academics?tab=timetable" className="workspace-hero-action">View timetable <ArrowRight size={16} /></ActionLink>
         </div>
       </header>
 
@@ -332,7 +416,7 @@ const StudentDashboard: React.FC = () => {
             ) : (
               <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{attendanceQuery.isError || attendance?.overallPercentage == null ? '—' : attendance.overallPercentage + '%'}</p>
             )}
-            <p className="text-[11px] text-muted-foreground mt-1">{attendanceQuery.isError ? 'Attendance unavailable' : attendance?.overallPercentage === null ? 'No sessions recorded' : 'Minimum required: 75%'}</p>
+            <p className="text-[11px] text-muted-foreground mt-1">{attendanceQuery.isError ? 'Attendance unavailable' : attendance?.overallPercentage === null ? 'No sessions recorded' : 'Across recorded sessions'}</p>
           </CardContent>
         </Card>
 
@@ -342,7 +426,9 @@ const StudentDashboard: React.FC = () => {
               <span>Pending Assignments</span>
               <span className="metric-icon metric-icon-amber" aria-hidden="true"><ClipboardList size={17} /></span>
             </div>
-            <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{assignments && !assignmentsQuery.isError ? pendingAssignments.length : '—'}</p>
+            {assignmentsQuery.isPending ? <Skeleton className="mt-3 h-8 w-12" /> : (
+              <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{assignments && !assignmentsQuery.isError ? pendingAssignments.length : '—'}</p>
+            )}
             <Link to="/academics?tab=assignments" className="text-[11px] text-primary hover:underline mt-1 inline-block">
               View coursework →
             </Link>
@@ -355,20 +441,24 @@ const StudentDashboard: React.FC = () => {
               <span>Active Complaints</span>
               <span className="metric-icon" aria-hidden="true"><MessageSquareWarning size={17} /></span>
             </div>
-            <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{complaintsQuery.isError ? '—' : String(complaintsQuery.data?.meta?.total ?? '—')}</p>
+            {complaintsQuery.isPending ? <Skeleton className="mt-3 h-8 w-12" /> : (
+              <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{complaintsQuery.isError ? '—' : String(complaintsQuery.data?.meta?.total ?? '—')}</p>
+            )}
             <Link to="/complaints" className="text-[11px] text-primary hover:underline mt-1 inline-block">
               Track tickets →
             </Link>
           </CardContent>
         </Card>
 
-        <Card className="metric-tile data-blue">
+        <Card className="metric-tile data-violet">
           <CardContent className="p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
               <span>Upcoming Events</span>
               <span className="metric-icon" aria-hidden="true"><CalendarDays size={17} /></span>
             </div>
-            <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{eventsQuery.isError ? '—' : String(eventsQuery.data?.meta?.total ?? '—')}</p>
+            {eventsQuery.isPending ? <Skeleton className="mt-3 h-8 w-12" /> : (
+              <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{eventsQuery.isError ? '—' : String(eventsQuery.data?.meta?.total ?? '—')}</p>
+            )}
             <Link to="/events" className="text-[11px] text-primary hover:underline mt-1 inline-block">
               Discover events →
             </Link>
@@ -411,10 +501,17 @@ const StudentDashboard: React.FC = () => {
                 const hours = (Date.parse(assignment.dueDate) - Date.now()) / 3_600_000;
                 return <div key={assignment.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                   <div><p className="text-sm font-semibold">{assignment.title}</p><p className="mt-1 text-xs text-muted-foreground">{assignment.course.code} · {formatDateTime(assignment.dueDate)}</p></div>
-                  <Badge variant={hours < 0 ? 'danger' : hours <= 48 ? 'warning' : 'neutral'}>{hours < 0 ? 'Overdue' : hours <= 48 ? 'Due soon' : 'Upcoming'}</Badge>
+                  <Badge className="assignment-due" variant={hours < 0 ? 'danger' : hours <= 48 ? 'warning' : 'neutral'}>{hours < 0 ? 'Overdue' : hours <= 48 ? 'Due soon' : 'Upcoming'}</Badge>
                 </div>;
               })}
             </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader><CardTitle>Attendance trend</CardTitle><p className="text-xs text-muted-foreground">Attendance on your most recent recorded days</p></CardHeader>
+          <CardContent>
+            <PanelStatus query={attendanceQuery} empty={attendance?.overallPercentage == null} message="No attendance recorded yet." />
+            {attendance?.overallPercentage != null && <AttendanceTrend subjects={attendance.subjects} />}
           </CardContent>
         </Card>
         </div>
@@ -427,6 +524,19 @@ const StudentDashboard: React.FC = () => {
             <CardContent>
               <PanelStatus query={attendanceQuery} empty={attendance?.overallPercentage == null} message="No attendance records yet." />
               {attendance && <AttendanceRing percentage={attendance.overallPercentage} subjects={attendance.subjects} />}
+              {attendance?.subjects.some((subject) => subject.percentage !== null) && (
+                <div className="mt-5 space-y-3 border-t pt-4">
+                  {attendance.subjects.map((subject) => subject.percentage === null ? null : (
+                    <div key={subject.courseCode}>
+                      <div className="mb-1 flex justify-between gap-2 text-xs">
+                        <span className="truncate text-muted-foreground" title={subject.courseName}>{subject.courseCode}</span>
+                        <strong>{subject.percentage}%</strong>
+                      </div>
+                      <Progress value={subject.percentage} max={100} label={subject.courseCode + ' attendance breakdown'} />
+                    </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
         <Card role="region" aria-labelledby="weekly-schedule-heading">
@@ -436,7 +546,7 @@ const StudentDashboard: React.FC = () => {
           </CardHeader>
           <CardContent>
             <PanelStatus query={timetableQuery} empty={!timetable?.slots.length} message="No scheduled classes." />
-            {timetable?.slots.length ? <WeeklySchedule slots={timetable.slots} timeline /> : null}
+            {timetable?.slots.length ? <WeeklySchedule slots={timetable.slots} currentClassId={current?.id} timeline /> : null}
           </CardContent>
         </Card>
           <Link to="/ai-assistant" className="assistant-card">
@@ -498,7 +608,13 @@ const StudentDashboard: React.FC = () => {
             <div className="grid gap-3">
               {(events?.events ?? []).map((evt) => (
                 <article key={evt.id} className="event-mini">
-                  <SubjectArt image={eventVisual(evt.category)} />
+                  <div className="event-photo">
+                    <SubjectArt image={eventVisual(evt.category)} />
+                    <time dateTime={evt.startTime} className="event-date-chip">
+                      <span>{new Date(evt.startTime).toLocaleDateString('en-US', { month: 'short' })}</span>
+                      <strong>{new Date(evt.startTime).getDate()}</strong>
+                    </time>
+                  </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold">{evt.title}</p>
                     <p className="mt-1 text-xs text-muted-foreground">{formatDateTime(evt.startTime)} · {evt.location}</p>
@@ -533,7 +649,7 @@ const StudentDashboard: React.FC = () => {
       </div>
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>
-          <CardHeader><CardTitle>Active Tickets</CardTitle></CardHeader>
+          <CardHeader className="flex-row flex-wrap items-center justify-between gap-2"><CardTitle>Active Tickets</CardTitle><ActionLink to="/complaints?new=1" size="sm" variant="outline">Submit Complaint</ActionLink></CardHeader>
           <CardContent className="divide-y">
             <PanelStatus query={complaintsQuery} empty={!complaintsQuery.data?.data.complaints.length} message="No active requests." />
             {complaintsQuery.data?.data.complaints.map((ticket) => (
