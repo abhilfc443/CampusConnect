@@ -1,16 +1,22 @@
-# CampusConnect — Intelligent Campus Management & Collaboration Platform
+# ![CampusConnect · Campus management](.github/campusconnect.svg)
 
-> A full-stack, multi-role digital campus SaaS platform uniting academic management, role-scoped announcements, transactionally safe event registration with QR check-in, SLA-monitored grievance resolution, Socket.IO real-time messaging, and access-controlled CampusAI assistance.
+[**All projects**](https://github.com/abhilfc443/Projects/blob/main/PORTFOLIO.md)  /  [FinSight](https://github.com/abhilfc443/Project) · [RoleLens](https://github.com/abhilfc443/Projects) · **CampusConnect**
 
----
+**CampusConnect** brings coursework, campus events, announcements and messaging into one app. Students, faculty and administrators each get a dashboard and permissions tailored to their role.
 
-## 1. Problem Statement & Solution
+[Screenshots](#5-application-screenshots) · [Local setup](#6-local-setup-instructions) · [Demo accounts](#7-demo-accounts-fictional-demonstration-data) · [Tests](#9-testing) · [Download ZIP](https://codeload.github.com/abhilfc443/CampusConnect/zip/refs/heads/main)
 
-### Problem
-Educational institutions commonly operate across disconnected tools: email threads for announcements, spreadsheets for attendance, physical notice boards, ad-hoc chat groups, and manual complaint forms. This fragmentation causes missed deadlines, duplicate administrative effort, opaque grievance status, and weak visibility into campus operations.
+## 1. Project tour
 
-### Solution
-**CampusConnect** consolidates Student, Faculty, and Administrator workflows into a single, role-aware web application backed by a normalized PostgreSQL database, real-time WebSocket communication, and retrieval-augmented AI assistance.
+Follow an event from registration to check-in. When two students request the last seat, the API locks the event row while it checks capacity. The next student joins the waitlist. A cancellation frees up a place for the first person in line.
+
+| Start here | What to look for |
+| --- | --- |
+| [Web app](frontend/src) | React and TypeScript dashboards, course pages and real-time conversations |
+| [API modules](backend/src/modules) | Access checks, announcements, academic records, complaints and campus search |
+| [Event registration](backend/src/modules/events/events.routes.ts) | PostgreSQL transactions, waitlist promotion and single-use QR passes |
+| [Database schema](backend/prisma/schema.prisma) | Prisma models and relationships across the campus |
+| [Architecture](docs/architecture.md) · [Testing](docs/testing-and-erd.md) | System design, database diagram and test coverage |
 
 ---
 

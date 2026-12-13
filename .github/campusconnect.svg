@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="232" viewBox="0 0 1200 232" role="img" aria-labelledby="title">
+  <title id="title">CampusConnect · CAMPUS MANAGEMENT</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".35">
+      <stop stop-color="#101a37"/>
+      <stop offset="1" stop-color="#263f87"/>
+    </linearGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.6" fill="#9ed4ff" opacity=".23"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1200" height="232" rx="23"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="232" fill="url(#bg)"/>
+    <circle cx="962" cy="116" r="227" fill="url(#dots)"/>
+    <g fill="none" stroke="#6be6ce" stroke-width="1.5" opacity=".15">
+      <circle cx="962" cy="116" r="225"/>
+      <circle cx="962" cy="116" r="263"/>
+    </g>
+    <g font-family="Inter, Arial, Liberation Sans, sans-serif">
+      <path d="M60 63H93" stroke="#9ed4ff" stroke-width="5" stroke-linecap="round"/>
+      <text x="112" y="71" font-size="24" fill="#9ed4ff" font-weight="700" letter-spacing="3">CAMPUS MANAGEMENT</text>
+      <text x="54" y="166" font-size="74" font-weight="700" fill="#ffffff" letter-spacing="-2">CampusConnect</text>
+    </g>
+    <g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="6">
+      <path d="M810 184H1110M831 164H1089M852 96V163M900 96V163M1020 96V163M1068 96V163" stroke="#9ed4ff"/>
+      <path d="M826 92 960 33 1094 92Z" stroke="#6be6ce" fill="#1c3364"/>
+      <path d="M938 163V139 a22 22 0 1 1 44 0V163" stroke="#6be6ce"/>
+      <circle cx="960" cy="68" r="8" stroke="#6be6ce"/>
+    </g>
+  </g>
+</svg>
