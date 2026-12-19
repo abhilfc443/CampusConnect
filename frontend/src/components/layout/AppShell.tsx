@@ -30,7 +30,7 @@ import { Logo } from '@/components/Logo';
 import { Badge, Button, Input } from '@/components/ui/primitives';
 import { Modal } from '@/components/ui/Modal';
 import { useAuth } from '@/context/AuthContext';
-import { useTheme } from '@/context/ThemeContext';
+import { PalettePicker, useTheme } from '@/context/ThemeContext';
 import { apiRequest } from '@/lib/api';
 import { cn, formatRelativeTime } from '@/lib/utils';
 import type { NotificationItem, Role } from '@/types';
@@ -230,6 +230,7 @@ export const AppShell: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
+            <PalettePicker />
             <Button
               variant="ghost"
               size="icon"

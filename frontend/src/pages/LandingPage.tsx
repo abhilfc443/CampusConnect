@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { SubjectArt } from '@/components/SubjectArt';
 import { Logo } from '@/components/Logo';
 import { ActionLink, Button } from '@/components/ui/primitives';
-import { useTheme } from '@/context/ThemeContext';
+import { PalettePicker, useTheme } from '@/context/ThemeContext';
 import { showDemoAccounts } from '@/lib/utils';
 
 const portals = [
@@ -38,14 +38,14 @@ export function LandingPage() {
       <a href="#landing-main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-card focus:p-3">Skip to content</a>
       <header className="border-b bg-card">
         <div className="mx-auto flex min-h-16 max-w-[1320px] flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-8">
-          <Link to="/"><Logo className="max-[360px]:gap-1.5 max-[360px]:[&_svg]:size-6 max-[360px]:[&_span]:text-xs" /></Link>
+          <Link to="/"><Logo className="max-[420px]:gap-1.5 max-[420px]:[&_svg]:size-6 max-[420px]:[&_span]:text-xs" /></Link>
           <nav className="hidden items-center gap-7 text-sm font-medium text-muted-foreground md:flex" aria-label="Main navigation">
             <a className="hover:text-primary" href="#product">Workspaces</a>
             <a className="hover:text-primary" href="#features">Features</a>
             <a className="hover:text-primary" href="#architecture">Architecture</a>
             <a className="hover:text-primary" href="#faq">FAQ</a>
           </nav>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 max-[420px]:gap-0">
             <details className="relative md:hidden">
               <summary className="cursor-pointer rounded-lg px-2 py-2 text-xs font-bold text-muted-foreground hover:text-primary">Menu</summary>
               <nav aria-label="Mobile navigation" className="absolute right-0 top-full z-30 mt-2 grid min-w-36 gap-1 rounded-xl border bg-card p-2 text-xs font-semibold shadow-lg">
@@ -55,10 +55,11 @@ export function LandingPage() {
                 <a className="rounded-md p-2 hover:bg-muted" href="#faq">FAQ</a>
               </nav>
             </details>
-            <Button variant="ghost" size="icon" className="max-[360px]:size-8" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
+            <PalettePicker />
+            <Button variant="ghost" size="icon" className="max-[420px]:size-8" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </Button>
-            <ActionLink to="/login" variant="outline" size="sm" className="max-[360px]:px-2">Sign in</ActionLink>
+            <ActionLink to="/login" variant="outline" size="sm" className="max-[420px]:px-2">Sign in</ActionLink>
           </div>
         </div>
       </header>
@@ -84,7 +85,7 @@ export function LandingPage() {
               <div role="group" aria-label="Workspace preview" className="mb-2.5 flex flex-wrap gap-1">
                 {portals.map(({ name, icon: Icon }, index) => (
                   <button key={name} type="button" aria-pressed={index === active} onClick={() => setActive(index)}
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold mocha-hero-secondary hover:bg-white/10 aria-pressed:bg-[#f2d3b0] aria-pressed:text-[#24150a] sm:px-3">
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold mocha-hero-secondary hover:bg-white/10 aria-pressed:bg-[var(--mocha-end)] aria-pressed:text-[color:var(--mocha-ink)] sm:px-3">
                     <Icon size={15} />{name}
                   </button>
                 ))}
