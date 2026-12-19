@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { BookOpen, CalendarDays, Eye, EyeOff, Lock, Mail, Moon, ShieldCheck, Sparkles, Sun } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { Badge, Button, Card, Input, Label } from '@/components/ui/primitives';
-import { useTheme } from '@/context/ThemeContext';
+import { PalettePicker, useTheme } from '@/context/ThemeContext';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { ApiError } from '@/lib/api';
@@ -74,6 +74,7 @@ export const LoginPage: React.FC = () => {
       </aside>
       <div className="mx-auto w-full max-w-md space-y-5">
         <div className="flex justify-end">
+          <PalettePicker />
           <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
           </Button>

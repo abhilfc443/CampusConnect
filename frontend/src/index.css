@@ -603,3 +603,77 @@
     .staff-dashboard .attendance-columns { gap: .3rem; }
   }
 }
+
+.palette-picker {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 36px;
+  flex: none;
+  border-radius: 10px;
+}
+.palette-picker:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.palette-picker:focus-within { outline: 2px solid currentColor; outline-offset: 2px; }
+.palette-picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.dark .palette-picker select { color-scheme: dark; }
+.platinum .palette-picker { background: #252830; color: #f8f9fb; }
+.platinum.dark .palette-picker { background: #e1e6f1; color: #08090b; }
+
+/* Override the shared workspace tokens without changing the saved brightness. */
+:root.platinum {
+  --background: 220 16% 96%;
+  --sidebar: 220 18% 98%;
+  --raised: 220 15% 93%;
+  --foreground: 225 11% 7%;
+  --muted-foreground: 222 8% 34%;
+  --border: 220 14% 87%;
+  --primary: 222 23% 17%;
+  --muted: 220 16% 93%;
+  --secondary: 220 16% 93%;
+  --accent: 220 20% 90%;
+  --input: 222 8% 40%;
+  --espresso: #090a0d;
+  --espresso-raised: #22242a;
+  --espresso-ink: #f8f9fb;
+  --espresso-muted: #ccd1db;
+  --espresso-edge: #41444e;
+  --mocha-start: #fff;
+  --mocha-end: #cbd1db;
+  --mocha-ink: #08090b;
+  --chart-blue: #365679;
+  --chart-sage: #176655;
+  --chart-success: #086353;
+}
+:root.platinum.dark {
+  --background: 240 9% 2.16%;
+  --sidebar: 240 8% 5%;
+  --card: 240 5.56% 7.06%;
+  --raised: 240 5% 11%;
+  --foreground: 220 27% 98%;
+  --muted-foreground: 234 7% 71%;
+  --border: 240 6% 17.5%;
+  --border-opacity: 1;
+  --primary: 221 36% 91%;
+  --primary-foreground: 220 16% 4%;
+  --muted: 240 6% 13%;
+  --secondary: 240 6% 14%;
+  --accent: 230 8% 17%;
+  --input: 234 7% 64%;
+  --chart-blue: #a5bff0;
+  --chart-sage: #79dabb;
+  --chart-success: #79dabb;
+}
+.platinum :is(.workspace-hero,.landing-hero) {
+  background: radial-gradient(ellipse at 85% 0%, #42475360, transparent 62%), linear-gradient(125deg,#090a0d,#1b1b1e);
+  border-color: var(--espresso-edge);
+}
+.platinum .workspace-hero::before { border-color: #606573; box-shadow: 0 0 0 32px #ffffff09, 0 0 0 33px #ffffff22; }
+.platinum .landing-preview { background: #0b0b0d; border-color: #42444d; }
+.platinum :is(.landing-preview img,.auth-art,.student-welcome-art,.staff-masthead img,.assistant-header img,.assistant-card img,.landing-feature-art) { filter: grayscale(1); }
+.platinum .assistant-card::before { background: linear-gradient(90deg,#08090b,#17181bf0 65%,transparent); }
+.platinum :is(.assistant-card p,.admin-masthead .workspace-label) { color: var(--espresso-muted); }
+.platinum .admin-masthead a:not(.gradient-action) { background: #252830; border-color: #9097a6; }
+.platinum .admin-masthead a:not(.gradient-action):hover { background: #343945; }
+.platinum .faculty-masthead a.staff-primary-action, .platinum .faculty-masthead a:hover { background: white; }
+.platinum .event-date-chip { background: #08090bee; }
