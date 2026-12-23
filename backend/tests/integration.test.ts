@@ -130,19 +130,15 @@ describe('Integration Tests — API Auth, RBAC, Privacy, Concurrency & Persisten
     expect(r2.status).toBe(201);
     expect(r2.body.data.registration.status).toBe('WAITLISTED');
 
-    // Faculty checks in Student 1 using single-use QR token
-    const check1 = await request(app)
+    // Concurrent scans must yield a single attendance record and a predictable conflict.
+    const scan = () => request(app)
       .post(`/api/v1/events/${eventId}/check-in`)
       .set('Authorization', `Bearer ${facultyToken}`)
       .send({ qrToken });
-    expect(check1.status).toBe(200);
-
-    // Reusing same QR token must fail
-    const check2 = await request(app)
-      .post(`/api/v1/events/${eventId}/check-in`)
-      .set('Authorization', `Bearer ${facultyToken}`)
-      .send({ qrToken });
-    expect(check2.status).toBe(409);
+    const scans = await Promise.all([scan(), scan()]);
+    expect(scans.map((response) => response.status).sort()).toEqual([200, 409]);
+    expect(await prisma.eventCheckIn.count({ where: { eventId } })).toBe(1);
+    expect((await scan()).status).toBe(409);
 
     await prisma.event.delete({ where: { id: eventId } });
   });
