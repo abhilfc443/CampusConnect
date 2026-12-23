@@ -377,6 +377,8 @@ eventsRouter.post(
     const tokenHash = hashToken(qrToken);
 
     const checkInResult = await prisma.$transaction(async (tx) => {
+      // Match registration and cancellation lock order before reading QR state.
+      await tx.$queryRaw`SELECT id FROM "Event" WHERE id = ${eventId} FOR UPDATE`;
       const reg = await tx.eventRegistration.findUnique({
         where: { qrTokenHash: tokenHash },
         include: {
