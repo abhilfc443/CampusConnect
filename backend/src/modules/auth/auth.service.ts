@@ -157,12 +157,25 @@ export async function rotateRefreshSession(params: {
   const nextRawRefresh = generateOpaqueToken(40);
   const nextExpiresAt = new Date(Date.now() + env.JWT_REFRESH_EXPIRES_DAYS * 24 * 60 * 60 * 1000);
 
-  await prisma.$transaction([
-    prisma.refreshSession.update({
-      where: { id: existing.id },
+  const rotated = await prisma.$transaction(async (tx) => {
+    // Consume the old token only if it still has not been revoked. Two
+    // concurrent readers can observe the same valid row before either writes.
+    const { count } = await tx.refreshSession.updateMany({
+      where: { id: existing.id, revokedAt: null },
       data: { revokedAt: new Date() },
-    }),
-    prisma.refreshSession.create({
+    });
+
+    if (count !== 1) {
+      // Match the reuse policy above, including the successor created by the
+      // winning transaction. Return rather than throwing so revocation commits.
+      await tx.refreshSession.updateMany({
+        where: { userId: existing.userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      return false;
+    }
+
+    await tx.refreshSession.create({
       data: {
         userId: existing.userId,
         tokenHash: hashToken(nextRawRefresh),
@@ -170,8 +183,13 @@ export async function rotateRefreshSession(params: {
         ipAddress: params.ipAddress ?? null,
         expiresAt: nextExpiresAt,
       },
-    }),
-  ]);
+    });
+    return true;
+  });
+
+  if (!rotated) {
+    throw new AppError(401, 'Session token reuse detected. Please sign in again.', 'SESSION_REVOKED');
+  }
 
   const accessToken = signAccessToken({
     sub: existing.user.id,
