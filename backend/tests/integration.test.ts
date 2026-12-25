@@ -2,6 +2,9 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app';
 import { prisma } from '../src/config/prisma';
+import { randomUUID } from 'node:crypto';
+import { rotateRefreshSession } from '../src/modules/auth/auth.service';
+import { hashToken } from '../src/utils/crypto';
 
 const app = createApp();
 
@@ -30,6 +33,43 @@ describe('Integration Tests — API Auth, RBAC, Privacy, Concurrency & Persisten
 
   afterAll(async () => {
     await prisma.$disconnect();
+  });
+
+  it('consumes a refresh token once even when two rotations race', async () => {
+    const user = await prisma.user.create({
+      data: {
+        email: `refresh-test-${randomUUID()}@campusconnect.edu`,
+        fullName: 'Refresh Test',
+        status: 'ACTIVE',
+      },
+    });
+    try {
+      const rawRefreshToken = randomUUID();
+      await prisma.refreshSession.create({
+        data: {
+          userId: user.id,
+          tokenHash: hashToken(rawRefreshToken),
+          expiresAt: new Date(Date.now() + 60_000),
+        },
+      });
+      const results = await Promise.allSettled([
+        rotateRefreshSession({ rawRefreshToken }),
+        rotateRefreshSession({ rawRefreshToken }),
+      ]);
+      const succeeded = results.filter((result) => result.status === 'fulfilled');
+      const rejected = results.filter((result) => result.status === 'rejected');
+      expect(succeeded).toHaveLength(1);
+      expect(rejected).toHaveLength(1);
+      expect(rejected[0]).toMatchObject({ reason: { statusCode: 401, code: 'SESSION_REVOKED' } });
+
+      // Replay must not leave a second valid refresh session (or the successor).
+      expect(await prisma.refreshSession.count({ where: { userId: user.id } })).toBe(2);
+      expect(await prisma.refreshSession.count({
+        where: { userId: user.id, revokedAt: null },
+      })).toBe(0);
+    } finally {
+      await prisma.user.delete({ where: { id: user.id } });
+    }
   });
 
   it('rejects unauthenticated requests to protected endpoints', async () => {
