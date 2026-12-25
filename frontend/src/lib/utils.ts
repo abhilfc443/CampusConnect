@@ -30,3 +30,5 @@ export function formatRelativeTime(value: string | Date): string {
 }
 
 export const DAY_NAMES = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+export const showDemoAccounts = import.meta.env.DEV || import.meta.env.VITE_DEMO_MODE === 'true';

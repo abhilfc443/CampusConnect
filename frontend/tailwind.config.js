@@ -8,7 +8,7 @@ export default {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
       },
       colors: {
-        border: 'hsl(var(--border))',
+        border: 'hsl(var(--border) / var(--border-opacity, 1))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
         background: 'hsl(var(--background))',

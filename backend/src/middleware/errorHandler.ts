@@ -24,7 +24,7 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
       error: {
         code: 'VALIDATION_ERROR',
         message: 'Validation failed',
-        details: err.errors.map((e) => ({
+        details: err.issues.map((e) => ({
           path: e.path.join('.'),
           message: e.message,
         })),

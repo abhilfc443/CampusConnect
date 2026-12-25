@@ -272,8 +272,8 @@ export const AdminPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-          <ShieldCheck className="h-5 w-5 text-indigo-600" />Campus Administration
+        <h1 className="page-heading flex items-center gap-2">
+          <ShieldCheck className="h-5 w-5 text-primary" />Campus Administration
         </h1>
         <p className="text-xs text-muted-foreground mt-1">Manage users, departments, courses, timetables, CampusAI knowledge base, and audit logs</p>
       </div>
@@ -289,7 +289,7 @@ export const AdminPage: React.FC = () => {
             ['settings', 'Settings & Audit Logs'],
           ] as const
         ).map(([k, label]) => (
-          <Button key={k} size="sm" variant={tab === k ? 'default' : 'ghost'} onClick={() => setTab(k)}>
+          <Button key={k} size="sm" aria-pressed={tab === k} variant={tab === k ? 'default' : 'ghost'} onClick={() => setTab(k)}>
             {label}
           </Button>
         ))}
@@ -301,9 +301,9 @@ export const AdminPage: React.FC = () => {
             <div className="flex flex-wrap gap-2">
               <div className="relative w-60">
                 <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input className="pl-9" placeholder="Search name, email, roll no..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+                <Input aria-label="Search users" className="pl-9" placeholder="Search name, email, roll no..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
               </div>
-              <Select className="w-36" value={roleFilter} onChange={(e) => { setRoleFilter(e.target.value); setPage(1); }}>
+              <Select aria-label="Filter users by role" className="w-36" value={roleFilter} onChange={(e) => { setRoleFilter(e.target.value); setPage(1); }}>
                 <option value="">All Roles</option>
                 <option value="STUDENT">Student</option>
                 <option value="FACULTY">Faculty</option>
@@ -324,8 +324,8 @@ export const AdminPage: React.FC = () => {
             </Button>
           </div>
 
-          <Card className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <Card role="region" aria-label="Campus users table" tabIndex={0} className="mocha-table overflow-x-auto">
+            <table aria-label="Campus users" className="w-full min-w-[40rem] text-left text-sm">
               <thead className="border-b bg-muted/40 text-muted-foreground">
                 <tr>
                   <th className="px-4 py-3 font-medium">Name</th>
@@ -524,11 +524,11 @@ export const AdminPage: React.FC = () => {
       {/* Invite User Modal */}
       <Modal open={userModalOpen} onOpenChange={setUserModalOpen} title="Provision / Invite User">
         <div className="space-y-3">
-          <div><Label>Full Name</Label><Input value={uName} onChange={(e) => setUName(e.target.value)} /></div>
-          <div><Label>Email</Label><Input type="email" value={uEmail} onChange={(e) => setUEmail(e.target.value)} /></div>
+          <div><Label htmlFor="adminpage-full-name-1">Full Name</Label><Input id="adminpage-full-name-1" value={uName} onChange={(e) => setUName(e.target.value)} /></div>
+          <div><Label htmlFor="adminpage-email-1">Email</Label><Input id="adminpage-email-1" type="email" value={uEmail} onChange={(e) => setUEmail(e.target.value)} /></div>
           <div>
-            <Label>Role</Label>
-            <Select value={uRole} onChange={(e) => setURole(e.target.value as Role)}>
+            <Label htmlFor="adminpage-role-1">Role</Label>
+            <Select id="adminpage-role-1" value={uRole} onChange={(e) => setURole(e.target.value as Role)}>
               <option value="STUDENT">STUDENT</option>
               <option value="FACULTY">FACULTY</option>
               <option value="ADMIN">ADMIN</option>
@@ -536,18 +536,18 @@ export const AdminPage: React.FC = () => {
           </div>
           {uRole !== 'ADMIN' && (
             <div>
-              <Label>Department</Label>
-              <Select value={uDept} onChange={(e) => setUDept(e.target.value)}>
+              <Label htmlFor="adminpage-department-1">Department</Label>
+              <Select id="adminpage-department-1" value={uDept} onChange={(e) => setUDept(e.target.value)}>
                 {departments.map((d) => <option key={d.id} value={d.id}>{d.code} — {d.name}</option>)}
               </Select>
             </div>
           )}
           {uRole === 'STUDENT' && (
             <div className="grid grid-cols-2 gap-3">
-              <div><Label>Roll Number</Label><Input value={uRoll} onChange={(e) => setURoll(e.target.value)} placeholder="CS2024099" /></div>
+              <div><Label htmlFor="adminpage-roll-number-1">Roll Number</Label><Input id="adminpage-roll-number-1" value={uRoll} onChange={(e) => setURoll(e.target.value)} placeholder="CS2024099" /></div>
               <div>
-                <Label>Semester</Label>
-                <Select value={uSem} onChange={(e) => setUSem(e.target.value)}>
+                <Label htmlFor="adminpage-semester-1">Semester</Label>
+                <Select id="adminpage-semester-1" value={uSem} onChange={(e) => setUSem(e.target.value)}>
                   {semesters.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </Select>
               </div>
@@ -555,8 +555,8 @@ export const AdminPage: React.FC = () => {
           )}
           {uRole === 'FACULTY' && (
             <div className="grid grid-cols-2 gap-3">
-              <div><Label>Employee ID</Label><Input value={uEmp} onChange={(e) => setUEmp(e.target.value)} placeholder="FAC-CSE-099" /></div>
-              <div><Label>Designation</Label><Input value={uDesig} onChange={(e) => setUDesig(e.target.value)} /></div>
+              <div><Label htmlFor="adminpage-employee-id-1">Employee ID</Label><Input id="adminpage-employee-id-1" value={uEmp} onChange={(e) => setUEmp(e.target.value)} placeholder="FAC-CSE-099" /></div>
+              <div><Label htmlFor="adminpage-designation-1">Designation</Label><Input id="adminpage-designation-1" value={uDesig} onChange={(e) => setUDesig(e.target.value)} /></div>
             </div>
           )}
           {createdInvite && (
@@ -585,9 +585,9 @@ export const AdminPage: React.FC = () => {
       {/* Department Modal */}
       <Modal open={deptOpen} onOpenChange={setDeptOpen} title="Add Department">
         <div className="space-y-3">
-          <div><Label>Code</Label><Input value={deptCode} onChange={(e) => setDeptCode(e.target.value)} placeholder="AI" /></div>
-          <div><Label>Name</Label><Input value={deptName} onChange={(e) => setDeptName(e.target.value)} placeholder="Artificial Intelligence & Data Science" /></div>
-          <div><Label>HOD Name</Label><Input value={deptHod} onChange={(e) => setDeptHod(e.target.value)} /></div>
+          <div><Label htmlFor="adminpage-code-1">Code</Label><Input id="adminpage-code-1" value={deptCode} onChange={(e) => setDeptCode(e.target.value)} placeholder="AI" /></div>
+          <div><Label htmlFor="adminpage-name-1">Name</Label><Input id="adminpage-name-1" value={deptName} onChange={(e) => setDeptName(e.target.value)} placeholder="Artificial Intelligence & Data Science" /></div>
+          <div><Label htmlFor="adminpage-hod-name-1">HOD Name</Label><Input id="adminpage-hod-name-1" value={deptHod} onChange={(e) => setDeptHod(e.target.value)} /></div>
           <div className="flex justify-end gap-2"><Button variant="outline" onClick={() => setDeptOpen(false)}>Cancel</Button><Button onClick={() => createDeptMutation.mutate()}>Create</Button></div>
         </div>
       </Modal>
@@ -596,13 +596,13 @@ export const AdminPage: React.FC = () => {
       <Modal open={courseOpen} onOpenChange={setCourseOpen} title="Add Course">
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
-            <div><Label>Course Code</Label><Input value={cCode} onChange={(e) => setCCode(e.target.value)} placeholder="CS504" /></div>
-            <div><Label>Credits</Label><Input type="number" value={cCredits} onChange={(e) => setCCredits(e.target.value)} /></div>
+            <div><Label htmlFor="adminpage-course-code-1">Course Code</Label><Input id="adminpage-course-code-1" value={cCode} onChange={(e) => setCCode(e.target.value)} placeholder="CS504" /></div>
+            <div><Label htmlFor="adminpage-credits-1">Credits</Label><Input id="adminpage-credits-1" type="number" value={cCredits} onChange={(e) => setCCredits(e.target.value)} /></div>
           </div>
-          <div><Label>Course Name</Label><Input value={cName} onChange={(e) => setCName(e.target.value)} /></div>
+          <div><Label htmlFor="adminpage-course-name-1">Course Name</Label><Input id="adminpage-course-name-1" value={cName} onChange={(e) => setCName(e.target.value)} /></div>
           <div className="grid grid-cols-2 gap-3">
-            <div><Label>Department</Label><Select value={cDept} onChange={(e) => setCDept(e.target.value)}>{departments.map((d) => <option key={d.id} value={d.id}>{d.code}</option>)}</Select></div>
-            <div><Label>Semester</Label><Select value={cSem} onChange={(e) => setCSem(e.target.value)}>{semesters.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select></div>
+            <div><Label htmlFor="adminpage-department-2">Department</Label><Select id="adminpage-department-2" value={cDept} onChange={(e) => setCDept(e.target.value)}>{departments.map((d) => <option key={d.id} value={d.id}>{d.code}</option>)}</Select></div>
+            <div><Label htmlFor="adminpage-semester-2">Semester</Label><Select id="adminpage-semester-2" value={cSem} onChange={(e) => setCSem(e.target.value)}>{semesters.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select></div>
           </div>
           <div className="flex justify-end gap-2"><Button variant="outline" onClick={() => setCourseOpen(false)}>Cancel</Button><Button onClick={() => createCourseMutation.mutate()}>Create</Button></div>
         </div>
@@ -611,14 +611,14 @@ export const AdminPage: React.FC = () => {
       {/* Timetable Modal */}
       <Modal open={slotOpen} onOpenChange={setSlotOpen} title="Add Timetable Slot">
         <div className="space-y-3">
-          <div><Label>Course</Label><Select value={slotCourseId} onChange={(e) => setSlotCourseId(e.target.value)}>{(coursesData?.courses ?? []).map((c) => <option key={c.id} value={c.id}>{c.code} — {c.name}</option>)}</Select></div>
-          <div><Label>Faculty</Label><Select value={slotFacultyId} onChange={(e) => setSlotFacultyId(e.target.value)}>{facultyUsers.map((f) => <option key={f.id} value={f.facultyProfile!.id}>{f.fullName}</option>)}</Select></div>
+          <div><Label htmlFor="adminpage-course-1">Course</Label><Select id="adminpage-course-1" value={slotCourseId} onChange={(e) => setSlotCourseId(e.target.value)}>{(coursesData?.courses ?? []).map((c) => <option key={c.id} value={c.id}>{c.code} — {c.name}</option>)}</Select></div>
+          <div><Label htmlFor="adminpage-faculty-1">Faculty</Label><Select id="adminpage-faculty-1" value={slotFacultyId} onChange={(e) => setSlotFacultyId(e.target.value)}>{facultyUsers.map((f) => <option key={f.id} value={f.facultyProfile!.id}>{f.fullName}</option>)}</Select></div>
           <div className="grid grid-cols-3 gap-2">
-            <div><Label>Day (1-7)</Label><Input type="number" min={1} max={7} value={slotDay} onChange={(e) => setSlotDay(e.target.value)} /></div>
-            <div><Label>Start</Label><Input value={slotStart} onChange={(e) => setSlotStart(e.target.value)} /></div>
-            <div><Label>End</Label><Input value={slotEnd} onChange={(e) => setSlotEnd(e.target.value)} /></div>
+            <div><Label htmlFor="adminpage-day-1-7-1">Day (1-7)</Label><Input id="adminpage-day-1-7-1" type="number" min={1} max={7} value={slotDay} onChange={(e) => setSlotDay(e.target.value)} /></div>
+            <div><Label htmlFor="adminpage-start-1">Start</Label><Input id="adminpage-start-1" value={slotStart} onChange={(e) => setSlotStart(e.target.value)} /></div>
+            <div><Label htmlFor="adminpage-end-1">End</Label><Input id="adminpage-end-1" value={slotEnd} onChange={(e) => setSlotEnd(e.target.value)} /></div>
           </div>
-          <div><Label>Room</Label><Input value={slotRoom} onChange={(e) => setSlotRoom(e.target.value)} /></div>
+          <div><Label htmlFor="adminpage-room-1">Room</Label><Input id="adminpage-room-1" value={slotRoom} onChange={(e) => setSlotRoom(e.target.value)} /></div>
           <div className="flex justify-end gap-2"><Button variant="outline" onClick={() => setSlotOpen(false)}>Cancel</Button><Button onClick={() => createSlotMutation.mutate()}>Add Slot</Button></div>
         </div>
       </Modal>
@@ -626,9 +626,9 @@ export const AdminPage: React.FC = () => {
       {/* KB Modal */}
       <Modal open={kbOpen} onOpenChange={setKbOpen} title="Add CampusAI Knowledge Document">
         <div className="space-y-3">
-          <div><Label>Document Title</Label><Input value={kbTitle} onChange={(e) => setKbTitle(e.target.value)} /></div>
-          <div><Label>Category</Label><Input value={kbCat} onChange={(e) => setKbCat(e.target.value)} /></div>
-          <div><Label>Content</Label><Textarea className="min-h-[140px]" value={kbContent} onChange={(e) => setKbContent(e.target.value)} /></div>
+          <div><Label htmlFor="adminpage-document-title-1">Document Title</Label><Input id="adminpage-document-title-1" value={kbTitle} onChange={(e) => setKbTitle(e.target.value)} /></div>
+          <div><Label htmlFor="adminpage-category-1">Category</Label><Input id="adminpage-category-1" value={kbCat} onChange={(e) => setKbCat(e.target.value)} /></div>
+          <div><Label htmlFor="adminpage-content-1">Content</Label><Textarea id="adminpage-content-1" className="min-h-[140px]" value={kbContent} onChange={(e) => setKbContent(e.target.value)} /></div>
           <div>
             <Label>Allowed Roles</Label>
             <div className="flex gap-4 text-xs">
@@ -658,11 +658,12 @@ const SettingRow: React.FC<{ settingKey: string; initialValue: string; descripti
   onSave,
 }) => {
   const [val, setVal] = useState(initialValue);
+  const inputId = React.useId();
   return (
     <div className="space-y-1">
-      <Label>{settingKey}</Label>
+      <Label htmlFor={inputId}>{settingKey}</Label>
       <div className="flex gap-2">
-        <Input value={val} onChange={(e) => setVal(e.target.value)} />
+        <Input id={inputId} value={val} onChange={(e) => setVal(e.target.value)} />
         <Button size="sm" variant="outline" onClick={() => onSave(val)}>Save</Button>
       </div>
       {description && <p className="text-[11px] text-muted-foreground">{description}</p>}

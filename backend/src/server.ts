@@ -1,12 +1,21 @@
 import http from 'http';
 import { createApp } from './app';
-import { env } from './config/env';
+import { env, isProduction } from './config/env';
 import { prisma } from './config/prisma';
 import { initSocketServer } from './realtime/socket';
 import { logger } from './utils/logger';
 
 async function start() {
   await prisma.$connect();
+  if (isProduction && process.env.DEMO_MODE !== 'true') {
+    const demoSeed = await prisma.auditLog.findFirst({
+      where: { action: 'SYSTEM_SEEDED', entityType: 'System' },
+      select: { id: true },
+    });
+    if (demoSeed) {
+      throw new Error('The production API cannot start with a seeded demo database. Use a fresh production database.');
+    }
+  }
   const app = createApp();
   const server = http.createServer(app);
   initSocketServer(server);

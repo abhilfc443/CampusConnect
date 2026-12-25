@@ -35,9 +35,11 @@ eventsRouter.get(
     const statusParam = typeof req.query.status === 'string' && req.query.status ? (req.query.status as EventStatus) : undefined;
     const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
     const mine = req.query.mine === 'true';
+    const upcoming = req.query.upcoming === 'true';
 
     const where: Prisma.EventWhereInput = {
       ...(category ? { category } : {}),
+      ...(upcoming ? { startTime: { gte: new Date() } } : {}),
       ...(mine
         ? { registrations: { some: { userId: user.id, status: { not: RegistrationStatus.CANCELLED } } } }
         : {}),
@@ -50,11 +52,11 @@ eventsRouter.get(
         : {}),
       ...(search
         ? {
-            OR: [
+            AND: [{ OR: [
               { title: { contains: search, mode: 'insensitive' } },
               { description: { contains: search, mode: 'insensitive' } },
               { location: { contains: search, mode: 'insensitive' } },
-            ],
+            ] }],
           }
         : {}),
     };

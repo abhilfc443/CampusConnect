@@ -34,16 +34,16 @@ export const ActivateAccountPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center bg-background px-4 py-10">
+    <div className="auth-page min-h-screen flex flex-col justify-center px-4 py-10">
       <div className="mx-auto w-full max-w-md space-y-5">
-        <div className="flex flex-col items-center text-center">
+        <div className="auth-recovery-heading flex flex-col items-center text-center">
           <Link to="/" className="mb-3"><Logo /></Link>
-          <h1 className="text-xl font-bold">Activate Invited Account</h1>
+          <h1 className="page-heading">Activate Invited Account</h1>
           <p className="text-xs text-muted-foreground mt-1">Enter your invitation token and set a strong password.</p>
         </div>
         <Card className="p-6">
           <form onSubmit={handleSubmit} className="space-y-4">
-            {error && <p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
+            {error && <p role="alert" className="form-error">{error}</p>}
             <div>
               <Label htmlFor="invite-token">Invitation Token</Label>
               <Input id="invite-token" value={token} onChange={(e) => setToken(e.target.value)} required />
@@ -61,7 +61,7 @@ export const ActivateAccountPage: React.FC = () => {
             </Button>
           </form>
           <div className="mt-4 text-center text-xs">
-            <Link to="/login" className="text-indigo-600 hover:underline">Back to Sign In</Link>
+            <Link to="/login" className="text-primary hover:underline">Back to Sign In</Link>
           </div>
         </Card>
       </div>
@@ -72,10 +72,13 @@ export const ActivateAccountPage: React.FC = () => {
 export const ForgotPasswordPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const [result, setResult] = useState<{ message: string; devResetToken?: string } | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
+    setResult(null);
     setLoading(true);
     try {
       const res = await apiRequest<{ message: string; devResetToken?: string }>('/auth/forgot-password', {
@@ -83,18 +86,20 @@ export const ForgotPasswordPage: React.FC = () => {
         body: JSON.stringify({ email }),
       });
       setResult(res.data);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'Unable to request a password reset.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center bg-background px-4 py-10">
+    <div className="auth-page min-h-screen flex flex-col justify-center px-4 py-10">
       <div className="mx-auto w-full max-w-md space-y-5">
-        <div className="flex flex-col items-center text-center">
+        <div className="auth-recovery-heading flex flex-col items-center text-center">
           <Link to="/" className="mb-3"><Logo /></Link>
-          <h1 className="text-xl font-bold">Reset Password</h1>
-          <p className="text-xs text-muted-foreground mt-1">Request a password reset token for your active account.</p>
+          <h1 className="page-heading">Reset Password</h1>
+          <p className="text-xs text-muted-foreground mt-1">Use your campus email to request help accessing your account.</p>
         </div>
         <Card className="p-6 space-y-4">
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -106,6 +111,7 @@ export const ForgotPasswordPage: React.FC = () => {
               {loading ? 'Processing...' : 'Request Reset Token'}
             </Button>
           </form>
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           {result && (
             <div className="rounded-lg border bg-muted/50 p-3 text-xs space-y-2">
               <p>{result.message}</p>
@@ -115,7 +121,7 @@ export const ForgotPasswordPage: React.FC = () => {
                   <code className="block break-all rounded bg-card p-2 border">{result.devResetToken}</code>
                   <Link
                     to={`/reset-password?token=${result.devResetToken}`}
-                    className="inline-block font-medium text-indigo-600 hover:underline"
+                    className="inline-block font-medium text-primary hover:underline"
                   >
                     Continue to Reset Password →
                   </Link>
@@ -124,7 +130,7 @@ export const ForgotPasswordPage: React.FC = () => {
             </div>
           )}
           <div className="text-center text-xs">
-            <Link to="/login" className="text-indigo-600 hover:underline">Back to Sign In</Link>
+            <Link to="/login" className="text-primary hover:underline">Back to Sign In</Link>
           </div>
         </Card>
       </div>
@@ -160,15 +166,15 @@ export const ResetPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center bg-background px-4 py-10">
+    <div className="auth-page min-h-screen flex flex-col justify-center px-4 py-10">
       <div className="mx-auto w-full max-w-md space-y-5">
-        <div className="flex flex-col items-center text-center">
+        <div className="auth-recovery-heading flex flex-col items-center text-center">
           <Link to="/" className="mb-3"><Logo /></Link>
-          <h1 className="text-xl font-bold">Set New Password</h1>
+          <h1 className="page-heading">Set New Password</h1>
         </div>
         <Card className="p-6">
           <form onSubmit={handleSubmit} className="space-y-4">
-            {error && <p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
+            {error && <p role="alert" className="form-error">{error}</p>}
             <div>
               <Label htmlFor="token">Reset Token</Label>
               <Input id="token" value={token} onChange={(e) => setToken(e.target.value)} required />

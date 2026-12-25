@@ -178,7 +178,7 @@ export async function generateCampusAiResponse(
       answer:
         "I couldn't find verified information in your authorized campus knowledge base, announcements, or approved events to answer that question. Please check with your department office or submit an administrative inquiry.",
       citations: [],
-      mode: env.GEMINI_API_KEY ? 'gemini' : 'grounded-fallback',
+      mode: 'grounded-fallback',
     };
   }
 
@@ -199,10 +199,10 @@ ${contextBlocks.join('\n\n---\n\n')}
 User Question: ${question}`;
 
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${env.GEMINI_MODEL}:generateContent?key=${env.GEMINI_API_KEY}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${env.GEMINI_MODEL}:generateContent`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
           signal: AbortSignal.timeout(12000),
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemInstruction }] },

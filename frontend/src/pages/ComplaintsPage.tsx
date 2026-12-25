@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, MessageSquareWarning, Plus, Search, Sparkles } from 'lucide-react';
-import { Badge, Button, Card, EmptyState, Input, Label, Select, Skeleton, Textarea } from '@/components/ui/primitives';
+import { Badge, Button, Card, EmptyState, Input, Label, LoadError, Select, Skeleton, Textarea } from '@/components/ui/primitives';
 import { Modal } from '@/components/ui/Modal';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
@@ -40,7 +40,7 @@ export const ComplaintsPage: React.FC = () => {
   const [files, setFiles] = useState<FileList | null>(null);
   const [aiNote, setAiNote] = useState<string | null>(null);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['complaints', search, statusFilter, categoryFilter],
     queryFn: async () => {
       const q = new URLSearchParams();
@@ -96,7 +96,7 @@ export const ComplaintsPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Complaints & Grievance Desk</h1>
+          <h1 className="page-heading">Complaints & Grievance Desk</h1>
           <p className="text-xs text-muted-foreground mt-1">
             {user?.role === 'ADMIN'
               ? 'Manage, assign, and monitor SLA resolution across all campus tickets'
@@ -110,11 +110,11 @@ export const ComplaintsPage: React.FC = () => {
 
       {/* Filters */}
       <div className="flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-[200px]">
+        <div className="relative flex-1 min-w-0 sm:min-w-[200px]">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input className="pl-9" placeholder="Search ticket ID or title..." value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input aria-label="Search tickets" className="pl-9" placeholder="Search ticket ID or title..." value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
-        <Select className="w-40" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+        <Select aria-label="Filter complaints by status" className="w-40" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
           <option value="">All Statuses</option>
           <option value="SUBMITTED">Submitted</option>
           <option value="UNDER_REVIEW">Under Review</option>
@@ -123,7 +123,7 @@ export const ComplaintsPage: React.FC = () => {
           <option value="RESOLVED">Resolved</option>
           <option value="CLOSED">Closed</option>
         </Select>
-        <Select className="w-44" value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
+        <Select aria-label="Filter complaints by category" className="w-44" value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
           <option value="">All Categories</option>
           {CATEGORIES.map((c) => (
             <option key={c} value={c}>{c.replace(/_/g, ' ')}</option>
@@ -131,7 +131,7 @@ export const ComplaintsPage: React.FC = () => {
         </Select>
       </div>
 
-      {isLoading ? (
+      {isError ? <LoadError title="Could not load tickets." retry={refetch} /> : isLoading ? (
         <div className="space-y-3"><Skeleton className="h-24" /><Skeleton className="h-24" /></div>
       ) : complaints.length === 0 ? (
         <EmptyState
@@ -143,11 +143,11 @@ export const ComplaintsPage: React.FC = () => {
         <div className="space-y-3">
           {complaints.map((c) => (
             <Link key={c.id} to={`/complaints/${c.id}`} className="block">
-              <Card className="p-4 hover:border-indigo-400 transition-colors">
+              <Card data-priority={c.priority} className="notice-panel p-4 transition-colors hover:border-primary/50">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400">{c.ticketNumber}</span>
+                      <span className="text-xs font-mono font-semibold text-primary">{c.ticketNumber}</span>
                       <Badge variant="neutral">{c.category.replace(/_/g, ' ')}</Badge>
                       <Badge variant={c.priority === 'CRITICAL' || c.priority === 'HIGH' ? 'danger' : 'warning'}>{c.priority}</Badge>
                       {c.isOverdue && (
@@ -191,21 +191,21 @@ export const ComplaintsPage: React.FC = () => {
               disabled={title.trim().length < 3 || description.trim().length < 5 || suggestMutation.isPending}
               className="gap-1.5"
             >
-              <Sparkles className="h-3.5 w-3.5 text-indigo-600" />Suggest (AI)
+              <Sparkles className="h-3.5 w-3.5 text-primary" />Suggest (AI)
             </Button>
           </div>
-          {aiNote && <p className="text-[11px] text-indigo-600 dark:text-indigo-400">{aiNote}</p>}
+          {aiNote && <p className="text-[11px] text-primary">{aiNote}</p>}
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>Category</Label>
-              <Select value={category} onChange={(e) => setCategory(e.target.value as ComplaintCategory)}>
+              <Label htmlFor="complaintspage-category-1">Category</Label>
+              <Select id="complaintspage-category-1" aria-label="Category filter" value={category} onChange={(e) => setCategory(e.target.value as ComplaintCategory)}>
                 {CATEGORIES.map((c) => <option key={c} value={c}>{c.replace(/_/g, ' ')}</option>)}
               </Select>
             </div>
             <div>
-              <Label>Priority</Label>
-              <Select value={priority} onChange={(e) => setPriority(e.target.value as ComplaintPriority)}>
+              <Label htmlFor="complaintspage-priority-1">Priority</Label>
+              <Select id="complaintspage-priority-1" aria-label="Priority filter" value={priority} onChange={(e) => setPriority(e.target.value as ComplaintPriority)}>
                 <option value="LOW">LOW</option>
                 <option value="MEDIUM">MEDIUM</option>
                 <option value="HIGH">HIGH</option>
@@ -215,8 +215,8 @@ export const ComplaintsPage: React.FC = () => {
           </div>
 
           <div>
-            <Label>Attachments (optional, up to 3 files)</Label>
-            <Input type="file" multiple onChange={(e) => setFiles(e.target.files)} />
+            <Label htmlFor="complaintspage-attachments-optional-up-to-3-files-1">Attachments (optional, up to 3 files)</Label>
+            <Input id="complaintspage-attachments-optional-up-to-3-files-1" type="file" multiple onChange={(e) => setFiles(e.target.files)} />
           </div>
 
           <div className="flex justify-end gap-2 pt-2">

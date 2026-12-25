@@ -46,13 +46,74 @@ jobs:
         working-directory: backend
         run: npm test
 
-  frontend-build:
+  frontend-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Install & build frontend
+      - name: Install, test & build frontend
         working-directory: frontend
-        run: npm ci && npm run build
+        run: npm ci && npm test && npm run build
+
+  browser-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: campusconnect_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/campusconnect_e2e?schema=public
+      JWT_ACCESS_SECRET: ci-browser-access-secret-key-min-32-chars
+      JWT_REFRESH_SECRET: ci-browser-refresh-secret-key-min-32-chars
+      PORT: 5000
+      FRONTEND_URL: http://localhost:5173
+      VITE_API_URL: http://localhost:5000/api/v1
+      VITE_SOCKET_URL: http://localhost:5000
+      DEMO_MODE: "true"
+      VITE_DEMO_MODE: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install locked dependencies
+        run: |
+          npm ci
+          npm ci --prefix backend
+          npm ci --prefix frontend
+      - name: Prepare isolated browser-test database
+        run: |
+          npm --prefix backend run prisma:generate
+          npm run db:setup-demo
+      - name: Build application and install Chromium
+        run: |
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: Run Playwright against the built app
+        shell: bash
+        run: |
+          export PLAYWRIGHT_CHROMIUM_PATH
+          PLAYWRIGHT_CHROMIUM_PATH="$(node -p "require('@playwright/test').chromium.executablePath()")"
+          (cd backend && exec node dist/server.js) > "$RUNNER_TEMP/campus-api.log" 2>&1 &
+          api=$!
+          (cd frontend && exec ./node_modules/.bin/vite preview --port 5173 --strictPort) > "$RUNNER_TEMP/campus-web.log" 2>&1 &
+          web=$!
+          trap 'kill "$api" "$web" 2>/dev/null || true' EXIT
+          if ! curl --retry 20 --retry-all-errors --retry-delay 1 -fsS localhost:5000/api/v1/health > /dev/null ||
+             ! curl --retry 20 --retry-all-errors --retry-delay 1 -fsS localhost:5173/login > /dev/null; then
+            cat "$RUNNER_TEMP/campus-api.log" "$RUNNER_TEMP/campus-web.log"
+            exit 1
+          fi
+          npm run test:e2e

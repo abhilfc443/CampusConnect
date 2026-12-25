@@ -100,7 +100,7 @@ export const ComplaintDetailPage: React.FC = () => {
   if (error || !data?.complaint) {
     return (
       <Card className="p-6 text-center space-y-3">
-        <p className="text-sm font-semibold text-red-600">Unable to load this complaint (missing or unauthorized).</p>
+        <p className="text-sm font-semibold text-red-700 dark:text-red-300">Unable to load this complaint (missing or unauthorized).</p>
         <Link to="/complaints"><Button variant="outline" size="sm">Back to Complaints</Button></Link>
       </Card>
     );
@@ -115,7 +115,7 @@ export const ComplaintDetailPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex items-center gap-3">
         <Link to="/complaints"><Button variant="ghost" size="sm" className="gap-1"><ArrowLeft className="h-4 w-4" />Back</Button></Link>
-        <span className="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400">{c.ticketNumber}</span>
+        <span className="text-xs font-mono font-semibold text-primary">{c.ticketNumber}</span>
         <Badge variant={c.status === 'RESOLVED' || c.status === 'CLOSED' ? 'success' : 'default'}>{c.status.replace(/_/g, ' ')}</Badge>
       </div>
 
@@ -135,8 +135,8 @@ export const ComplaintDetailPage: React.FC = () => {
             <p className="text-sm text-muted-foreground whitespace-pre-line">{c.description}</p>
 
             {c.aiConfidenceNote && (
-              <div className="rounded-lg border border-indigo-200 dark:border-indigo-900 bg-indigo-50/40 dark:bg-indigo-950/30 p-3 text-xs flex items-start gap-2">
-                <Sparkles className="h-4 w-4 text-indigo-600 shrink-0 mt-0.5" />
+              <div className="rounded-lg border border-border bg-accent p-3 text-xs flex items-start gap-2">
+                <Sparkles className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                 <div>
                   <span className="font-semibold">AI Suggestion:</span> {c.aiSuggestedCategory?.replace(/_/g, ' ')} · {c.aiSuggestedPriority}
                   <p className="text-muted-foreground mt-0.5">{c.aiConfidenceNote}</p>
@@ -182,7 +182,7 @@ export const ComplaintDetailPage: React.FC = () => {
               </div>
 
               <div className="border-t pt-4 space-y-2">
-                <Textarea placeholder="Write an update or reply..." value={commentBody} onChange={(e) => setCommentBody(e.target.value)} />
+                <Textarea aria-label="Comment" placeholder="Write an update or reply..." value={commentBody} onChange={(e) => setCommentBody(e.target.value)} />
                 <div className="flex items-center justify-between">
                   {isStaff ? (
                     <label className="flex items-center gap-2 text-xs">
@@ -205,15 +205,15 @@ export const ComplaintDetailPage: React.FC = () => {
             <Card className="p-5 space-y-3">
               <h3 className="text-sm font-semibold">Assign Department & Priority</h3>
               <div>
-                <Label>Department</Label>
-                <Select value={assignDeptId} onChange={(e) => setAssignDeptId(e.target.value)}>
+                <Label htmlFor="complaintdetailpage-department-1">Department</Label>
+                <Select id="complaintdetailpage-department-1" value={assignDeptId} onChange={(e) => setAssignDeptId(e.target.value)}>
                   <option value="">Unassigned</option>
                   {(meta?.departments ?? []).map((d) => <option key={d.id} value={d.id}>{d.code} — {d.name}</option>)}
                 </Select>
               </div>
               <div>
-                <Label>Override Priority</Label>
-                <Select value={assignPriority} onChange={(e) => setAssignPriority(e.target.value as ComplaintPriority)}>
+                <Label htmlFor="complaintdetailpage-override-priority-1">Override Priority</Label>
+                <Select id="complaintdetailpage-override-priority-1" value={assignPriority} onChange={(e) => setAssignPriority(e.target.value as ComplaintPriority)}>
                   <option value="LOW">LOW</option>
                   <option value="MEDIUM">MEDIUM</option>
                   <option value="HIGH">HIGH</option>
@@ -227,7 +227,7 @@ export const ComplaintDetailPage: React.FC = () => {
           {isStaff && (
             <Card className="p-5 space-y-3">
               <h3 className="text-sm font-semibold">Update Ticket Status</h3>
-              <Textarea placeholder="Status transition note (optional)..." value={statusNote} onChange={(e) => setStatusNote(e.target.value)} />
+              <Textarea aria-label="Status transition note" placeholder="Status transition note (optional)..." value={statusNote} onChange={(e) => setStatusNote(e.target.value)} />
               <div className="flex flex-wrap gap-2">
                 {NEXT_STATUSES[c.status].map((nextSt) => (
                   <Button key={nextSt} size="sm" variant="outline" onClick={() => statusMutation.mutate({ status: nextSt, note: statusNote })}>
@@ -251,15 +251,15 @@ export const ComplaintDetailPage: React.FC = () => {
               </Button>
               {!c.satisfactionRating && (
                 <div className="space-y-2 border-t pt-3">
-                  <Label>Rate Resolution (1–5)</Label>
-                  <Select value={rating} onChange={(e) => setRating(e.target.value)}>
+                  <Label htmlFor="complaintdetailpage-rate-resolution-1-5-1">Rate Resolution (1–5)</Label>
+                  <Select id="complaintdetailpage-rate-resolution-1-5-1" value={rating} onChange={(e) => setRating(e.target.value)}>
                     <option value="5">5 — Resolved Greatly</option>
                     <option value="4">4 — Good</option>
                     <option value="3">3 — Okay</option>
                     <option value="2">2 — Slow</option>
                     <option value="1">1 — Unsatisfactory</option>
                   </Select>
-                  <Textarea placeholder="Feedback..." value={ratingFeedback} onChange={(e) => setRatingFeedback(e.target.value)} />
+                  <Textarea aria-label="Feedback" placeholder="Feedback..." value={ratingFeedback} onChange={(e) => setRatingFeedback(e.target.value)} />
                   <Button size="sm" className="w-full" onClick={() => feedbackMutation.mutate()}>Submit Rating</Button>
                 </div>
               )}
@@ -268,7 +268,7 @@ export const ComplaintDetailPage: React.FC = () => {
 
           <Card className="p-5">
             <h3 className="text-sm font-semibold mb-3">Status Timeline</h3>
-            <div className="space-y-3 border-l-2 border-indigo-200 dark:border-indigo-900 pl-3">
+            <div className="complaint-timeline space-y-3 border-l-2 border-border pl-4">
               {(c.statusHistory ?? []).map((h) => (
                 <div key={h.id} className="text-xs">
                   <p className="font-semibold">{h.toStatus.replace(/_/g, ' ')}</p>

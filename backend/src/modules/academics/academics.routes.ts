@@ -196,7 +196,7 @@ academicsRouter.get(
         const attended = courseRecords.filter(
           (r) => r.status === AttendanceStatus.PRESENT || r.status === AttendanceStatus.LATE || r.status === AttendanceStatus.EXCUSED
         ).length;
-        const percentage = total > 0 ? Math.round((attended / total) * 1000) / 10 : 100;
+        const percentage = total > 0 ? Math.round((attended / total) * 1000) / 10 : null;
         return {
           courseId: course.id,
           courseCode: course.code,
@@ -216,7 +216,7 @@ academicsRouter.get(
 
       const overallTotal = subjectSummary.reduce((acc, s) => acc + s.totalSessions, 0);
       const overallAttended = subjectSummary.reduce((acc, s) => acc + s.attendedSessions, 0);
-      const overallPercentage = overallTotal > 0 ? Math.round((overallAttended / overallTotal) * 1000) / 10 : 100;
+      const overallPercentage = overallTotal > 0 ? Math.round((overallAttended / overallTotal) * 1000) / 10 : null;
 
       return sendSuccess(res, { overallPercentage, subjects: subjectSummary });
     }

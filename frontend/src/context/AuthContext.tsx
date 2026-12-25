@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { io, Socket } from 'socket.io-client';
 import { apiRequest, setAccessToken } from '@/lib/api';
 import type { User } from '@/types';
@@ -18,11 +19,13 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || window.location.origin;
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [socket, setSocket] = useState<Socket | null>(null);
   const [onlineUserIds, setOnlineUserIds] = useState<string[]>([]);
   const socketRef = useRef<Socket | null>(null);
+  const bootstrapRequest = useRef<ReturnType<typeof apiRequest<{ user: User; accessToken: string }>> | null>(null);
 
   const connectSocket = useCallback((token: string | null) => {
     if (socketRef.current) {
@@ -30,6 +33,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       socketRef.current = null;
     }
     if (!token) {
+      setOnlineUserIds([]);
       setSocket(null);
       return;
     }
@@ -47,30 +51,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setSocket(s);
   }, []);
 
-  const bootstrap = useCallback(async () => {
-    try {
-      const { data } = await apiRequest<{ user: User; accessToken: string }>('/auth/refresh', {
-        method: 'POST',
-        skipAuthRefresh: true,
-      });
-      setAccessToken(data.accessToken);
-      setUser(data.user);
-      connectSocket(data.accessToken);
-    } catch {
-      setAccessToken(null);
-      setUser(null);
-      connectSocket(null);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [connectSocket]);
-
   useEffect(() => {
-    bootstrap();
+    let active = true;
+    bootstrapRequest.current ??= apiRequest<{ user: User; accessToken: string }>('/auth/refresh', {
+      method: 'POST',
+      skipAuthRefresh: true,
+    });
+
+    void bootstrapRequest.current
+      .then(({ data }) => {
+        if (!active) return;
+        setAccessToken(data.accessToken);
+        setUser(data.user);
+        connectSocket(data.accessToken);
+      })
+      .catch(() => {
+        if (!active) return;
+        setAccessToken(null);
+        setUser(null);
+        connectSocket(null);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
     return () => {
+      active = false;
       socketRef.current?.disconnect();
     };
-  }, [bootstrap]);
+  }, [connectSocket]);
 
   const login = async (email: string, password: string) => {
     const { data } = await apiRequest<{ user: User; accessToken: string }>('/auth/login', {
@@ -78,6 +87,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       body: JSON.stringify({ email, password }),
       skipAuthRefresh: true,
     });
+    queryClient.clear();
     setAccessToken(data.accessToken);
     setUser(data.user);
     connectSocket(data.accessToken);
@@ -88,6 +98,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       await apiRequest('/auth/logout', { method: 'POST', skipAuthRefresh: true });
     } finally {
+      queryClient.clear();
       setAccessToken(null);
       setUser(null);
       connectSocket(null);
