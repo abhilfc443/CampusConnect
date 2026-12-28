@@ -129,8 +129,8 @@ eventsRouter.post(
     if (endTime <= startTime) {
       throw new AppError(400, 'Event end time must be after start time', 'INVALID_TIME_RANGE');
     }
-    if (registrationDeadline > endTime) {
-      throw new AppError(400, 'Registration deadline must be before event end time', 'INVALID_DEADLINE');
+    if (registrationDeadline > startTime) {
+      throw new AppError(400, 'Registration deadline must be at or before event start time', 'INVALID_DEADLINE');
     }
 
     const isAdmin = req.user!.role === Role.ADMIN;
