@@ -55,4 +55,4 @@ jobs:
           node-version: 20
       - name: Install & build frontend
         working-directory: frontend
-        run: npm ci && npm run build
+        run: npm ci && npm test && npm run build
